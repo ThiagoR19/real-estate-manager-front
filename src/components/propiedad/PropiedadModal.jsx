@@ -5,72 +5,19 @@ import { useEffect, useRef, useState } from "react";
 import { Boton, mostrarAviso } from "../index";
 import { api } from "../../services/api.js";
 import { createPortal } from "react-dom";
+import HistorialContratos from "./contratos/HistorialContratos.jsx";
+import GestionContrato from "./contratos/GestionContrato.jsx";
 import "./PropiedadModal.css";
+import "./contratos/Contratos.css";
 
-function contratoVacio() {
-  return {
-    fechaInicio: "",
-    fechaFin: "",
-    mesesAumento: "",
-    tipo: "Alquiler",
-    estado: "Borrador",
-    montoInicial: "",
-    tipoAumento: "",
-    aumentoFijo: "",
-  };
-}
-
-function buscarEstadoContrato(tipo, estados) {
-  const nombreEstado = tipo === "Venta" ? "Vendida" : "Alquilada";
-  return estados.find((estado) => estado.nombre === nombreEstado);
-}
-
-function prepararDatosContrato(contrato) {
-  const datos = {
-    fechaInicio: null,
-    fechaFin: null,
-    mesesAumento: null,
-    tipo: contrato.tipo,
-    estado: "Borrador",
-    montoInicial: null,
-    tipoAumento: null,
-    aumentoFijo: null,
-  };
-
-  if (contrato.tipo === "Venta") return datos;
-
-  datos.fechaInicio = contrato.fechaInicio || null;
-  datos.fechaFin = contrato.fechaFin || null;
-  datos.mesesAumento = contrato.mesesAumento === "" ? null : Number(contrato.mesesAumento);
-  datos.estado = contrato.estado;
-  datos.montoInicial = contrato.montoInicial === "" ? null : Number(contrato.montoInicial);
-  datos.tipoAumento = contrato.tipoAumento || null;
-
-  if (contrato.tipoAumento === "FIJO" && contrato.aumentoFijo !== "") {
-    datos.aumentoFijo = Number(contrato.aumentoFijo);
-  }
-
-  return datos;
-}
-
-function prepararDatosPropiedad(formulario, catalogos) {
-  let idEstadoComercial = formulario.idEstadoComercial;
-  let datosContrato = null;
-
-  if (formulario.contratoHabilitado) {
-    const estadoContrato = buscarEstadoContrato(formulario.contrato.tipo, catalogos.estados);
-    idEstadoComercial = estadoContrato?.id ?? idEstadoComercial;
-    datosContrato = prepararDatosContrato(formulario.contrato);
-  }
-
+function prepararDatosPropiedad(formulario) {
   return {
     nombre: formulario.nombre.trim(),
     idTipo: Number(formulario.idTipo),
-    idEstadoComercial: Number(idEstadoComercial),
+    idEstadoComercial: Number(formulario.idEstadoComercial),
     idAgente: formulario.idAgente ? Number(formulario.idAgente) : null,
     idPropietario: formulario.idPropietario ? Number(formulario.idPropietario) : null,
     servicios: formulario.servicios,
-    datosContrato,
     descripcion: formulario.descripcion.trim() || null,
     ubicacion: formulario.ubicacion.trim() || null,
     habitaciones: Number(formulario.habitaciones),
@@ -84,26 +31,13 @@ function prepararDatosPropiedad(formulario, catalogos) {
 }
 
 function formularioInicial(propiedad, catalogos) {
-  const contrato = propiedad?.datosContrato;
-  const estadoContrato = contrato && buscarEstadoContrato(contrato.tipo, catalogos.estados);
   return {
     nombre: propiedad?.nombre || "",
     idTipo: propiedad?.idTipo || catalogos.tipos[0]?.id || "",
-    idEstadoComercial: estadoContrato?.id || propiedad?.idEstadoComercial || catalogos.estados[0]?.id || "",
+    idEstadoComercial: propiedad?.idEstadoComercial || catalogos.estados[0]?.id || "",
     idAgente: propiedad?.idAgente || "",
     idPropietario: propiedad?.idPropietario || "",
     servicios: propiedad?.servicios || [],
-    contratoHabilitado: Boolean(contrato),
-    contrato: {
-      fechaInicio: contrato?.fechaInicio || "",
-      fechaFin: contrato?.fechaFin || "",
-      mesesAumento: contrato?.mesesAumento ?? "",
-      tipo: contrato?.tipo || "Alquiler",
-      estado: contrato?.estado || "Borrador",
-      montoInicial: contrato?.montoInicial ?? "",
-      tipoAumento: contrato?.tipoAumento || "",
-      aumentoFijo: contrato?.aumentoFijo ?? "",
-    },
     tituloDocumento: "",
     descripcion: propiedad?.descripcion || "",
     ubicacion: propiedad?.ubicacion || "",
@@ -139,6 +73,7 @@ function Campo({ label, children, className = "" }) {
 export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onClose, onSubmit }) {
   const [formulario, setFormulario] = useState(() => formularioInicial(propiedad, catalogos));
   const [section, setSection] = useState("information");
+  const [versionContratos, setVersionContratos] = useState(0);
   const [guardando, setGuardando] = useState(false);
   const { isClosing, close } = useClosingTransition(onClose);
   const photoInput = useRef(null);
@@ -173,32 +108,18 @@ export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onC
     const { name: nombre, value, type, checked } = event.target;
     const valor = type === "checkbox" ? checked : value;
 
-    setFormulario((actual) => {
-      const actualizado = { ...actual, [nombre]: valor };
-
-      if (nombre === "idEstadoComercial" && actual.documentos.length === 0) {
-        actualizado.contratoHabilitado = false;
-        actualizado.contrato = contratoVacio();
-      }
-
-      return actualizado;
-    });
+    setFormulario((actual) => ({ ...actual, [nombre]: valor }));
   }
 
-  function actualizarContrato(event) {
-    const { name: nombre, value: valor } = event.target;
-
-    setFormulario((actual) => {
-      const contrato = { ...actual.contrato, [nombre]: valor };
-      const estadoContrato = buscarEstadoContrato(contrato.tipo, catalogos.estados);
-
-      return {
-        ...actual,
-        contratoHabilitado: true,
-        idEstadoComercial: estadoContrato?.id ?? actual.idEstadoComercial,
-        contrato,
-      };
-    });
+  async function contratoCambiado() {
+    setVersionContratos((actual) => actual + 1);
+    if (!propiedad) return;
+    try {
+      const actualizada = await api.propiedad(propiedad.id);
+      setFormulario((actual) => ({ ...actual, idEstadoComercial: actualizada.idEstadoComercial }));
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   function alternarServicio(id) {
@@ -251,32 +172,13 @@ export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onC
   }
 
   function quitarDocumento(indice) {
-    setFormulario((actual) => {
-      const documentos = actual.documentos.filter((_, i) => i !== indice);
-      const actualizado = { ...actual, documentos };
-
-      if (documentos.length === 0) {
-        actualizado.contratoHabilitado = false;
-        actualizado.contrato = contratoVacio();
-      }
-
-      return actualizado;
-    });
+    setFormulario((actual) => ({ ...actual, documentos: actual.documentos.filter((_, i) => i !== indice) }));
   }
 
   function validarFormulario() {
-    const contrato = formulario.contrato;
-    const fechasInvertidas = contrato.fechaInicio && contrato.fechaFin && contrato.fechaFin < contrato.fechaInicio;
-
-    if (formulario.contratoHabilitado && contrato.tipo === "Alquiler" && fechasInvertidas) {
-      setSection("documentation");
-      mostrarAviso({ tipo: "error", titulo: "Fechas inválidas", mensaje: "La fecha de fin debe ser posterior al inicio." });
-      return false;
-    }
-
     const documentoSinTitulo = formulario.documentos.some((documento) => !documento.titulo.trim());
     if (documentoSinTitulo) {
-      setSection("documentation");
+      setSection("document");
       mostrarAviso({ tipo: "error", titulo: "Falta un nombre", mensaje: "Cada documento debe tener un nombre." });
       return false;
     }
@@ -325,7 +227,7 @@ export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onC
     let propiedadGuardada;
 
     try {
-      const datos = prepararDatosPropiedad(formulario, catalogos);
+      const datos = prepararDatosPropiedad(formulario);
       if (propiedad) {
         propiedadGuardada = await api.actualizarPropiedad(propiedad.id, datos);
       } else {
@@ -394,19 +296,24 @@ export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onC
             >
               Información
             </Boton>
-            <Boton
-              type="button"
-              role="tab"
-              aria-selected={section === "documentation"}
-              className={section === "documentation" ? "is-active" : ""}
-              onClick={() => setSection("documentation")}
-            >
-              Documentación
-            </Boton>
+            {[["history", "Historial"], ["document", "Documento"]].map(([clave, texto]) => (
+              <Boton
+                key={clave}
+                type="button"
+                role="tab"
+                aria-selected={section === clave}
+                className={section === clave ? "is-active" : ""}
+                disabled={!propiedad || guardando}
+                title={propiedad ? undefined : "Guardá la propiedad para gestionar sus contratos"}
+                onClick={() => setSection(clave)}
+              >
+                {texto}
+              </Boton>
+            ))}
           </div>
         </header>
+        {section === "information" ? (
         <form onSubmit={enviarFormulario}>
-          {section === "information" ? (
             <div className="propiedad-modal__information" role="tabpanel" aria-label="Información">
               <div className="propiedad-modal__column propiedad-modal__column--main">
                 <section className="propiedad-modal__card propiedad-modal__card--main">
@@ -564,8 +471,6 @@ export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onC
                         name="idEstadoComercial"
                         value={formulario.idEstadoComercial}
                         onChange={actualizarCampo}
-                        disabled={formulario.contratoHabilitado && formulario.documentos.length > 0}
-                        title={formulario.contratoHabilitado && formulario.documentos.length > 0 ? "El estado se define por el tipo de contrato" : undefined}
                       >
                         {catalogos.estados.map((status) => (
                           <option key={status.id} value={status.id}>
@@ -631,62 +536,10 @@ export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onC
                   })}
                 </div>
               </section>
-            </div>
-          ) : (
-            <div className="propiedad-modal__documentation" role="tabpanel" aria-label="Documentación">
-              <section className="propiedad-modal__card">
-                <div className="propiedad-modal__card-heading">
-                  <span>1</span>
-                  <h3>Datos principales del contrato</h3>
-                </div>
-                <div className="propiedad-modal__card-body propiedad-modal__contract-grid">
-                  <p className="propiedad-modal__contract-note">Estos datos se guardan como borrador de la propiedad hasta completar el contrato con sus participantes.</p>
-                  <Campo label="Tipo">
-                    <select className="propiedad-modal__plain-input" name="tipo" value={formulario.contrato.tipo} onChange={actualizarContrato}>
-                      <option value="Alquiler">Alquiler</option>
-                      <option value="Venta">Venta</option>
-                    </select>
-                  </Campo>
-                  {formulario.contrato.tipo === "Alquiler" && (
-                    <>
-                      <Campo label="Fecha inicio">
-                        <input className="propiedad-modal__plain-input" type="date" name="fechaInicio" value={formulario.contrato.fechaInicio} onChange={actualizarContrato} />
-                      </Campo>
-                      <Campo label="Fecha fin">
-                        <input className="propiedad-modal__plain-input" type="date" name="fechaFin" min={formulario.contrato.fechaInicio || undefined} value={formulario.contrato.fechaFin} onChange={actualizarContrato} />
-                      </Campo>
-                      <Campo label="Meses de aumento">
-                        <input className="propiedad-modal__plain-input" type="number" min="1" max="120" name="mesesAumento" value={formulario.contrato.mesesAumento} onChange={actualizarContrato} />
-                      </Campo>
-                      <Campo label="Estado">
-                        <select className="propiedad-modal__plain-input" name="estado" value={formulario.contrato.estado} onChange={actualizarContrato}>
-                          <option value="Borrador">Borrador</option>
-                          <option value="Vigente">Activo</option>
-                          <option value="Finalizado">Finalizado</option>
-                        </select>
-                      </Campo>
-                      <Campo label="Monto inicial acordado">
-                        <input className="propiedad-modal__plain-input" type="number" min="0" step="0.01" name="montoInicial" value={formulario.contrato.montoInicial} onChange={actualizarContrato} />
-                      </Campo>
-                      <Campo label="Tipo de aumento">
-                        <select className="propiedad-modal__plain-input" name="tipoAumento" value={formulario.contrato.tipoAumento} onChange={actualizarContrato}>
-                          <option value="">Sin aumento</option>
-                          <option value="FIJO">Fijo</option>
-                          <option value="INDEC">INDEC</option>
-                        </select>
-                      </Campo>
-                      <Campo label="Aumento fijo">
-                        <input className="propiedad-modal__plain-input" type="number" min="0" step="0.01" name="aumentoFijo"
-                          value={formulario.contrato.aumentoFijo} onChange={actualizarContrato} disabled={formulario.contrato.tipoAumento !== "FIJO"} />
-                      </Campo>
-                    </>
-                  )}
-                </div>
-              </section>
               <section className="propiedad-modal__card propiedad-modal__card--documents">
                 <div className="propiedad-modal__card-heading">
-                  <span>2</span>
-                  <h3>Documentación</h3>
+                  <span>6</span>
+                  <h3>Otros documentos de la propiedad</h3>
                 </div>
                 <div className="propiedad-modal__card-body propiedad-modal__documents-body">
                   <div className="propiedad-modal__document-add-row">
@@ -725,7 +578,6 @@ export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onC
                 </div>
               </section>
             </div>
-          )}
           <footer className="propiedad-modal__actions">
             <button
               className="propiedad-modal__cancel"
@@ -745,6 +597,20 @@ export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onC
             />
           </footer>
         </form>
+        ) : (
+          <div className="propiedad-modal__contratos">
+            {section === "history"
+              ? <HistorialContratos idPropiedad={propiedad.id} version={versionContratos} />
+              : (
+                <div className="propiedad-modal__documentation" role="tabpanel" aria-label="Documento">
+                  <GestionContrato propiedad={propiedad} catalogos={catalogos} version={versionContratos} alCambiar={contratoCambiado} />
+                </div>
+              )}
+            <footer className="propiedad-modal__actions">
+              <button className="propiedad-modal__cancel" type="button" onClick={close}>Cerrar</button>
+            </footer>
+          </div>
+        )}
       </section>
     </div>,
     document.body,

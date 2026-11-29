@@ -7,7 +7,7 @@ import usePagosYCobros, { CONCEPTO_ALQUILER, calcularLiquidacion, estaIncluida, 
 import { obtenerComprobanteCobro } from "../../services/cobros";
 import { obtenerComprobantePago } from "../../services/pagos";
 import { TIPOS_COMPROBANTE, validarComprobante } from "../../utils/comprobantes.js";
-import { DialogoComprobante } from "../pagos/Comprobante";
+import { DialogoComprobante, VistaComprobante } from "../pagos/Comprobante";
 import "./PagosYCobros.css";
 
 const GRUPOS = [
@@ -285,14 +285,15 @@ function PanelRevisionPago({ revision, guardando, onVolver, onAprobar, onRechaza
               <p>Motivo del rechazo: {comprobante.motivoRechazo}</p>
             )}
             {comprobante ? (
-              <button
-                className="pagos-agente__review-receipt"
-                type="button"
-                onClick={() => setComprobanteAbierto(true)}
-              >
-                <img className="pagos-agente__icon" src={fileLinesIcon} alt="" aria-hidden="true" />
-                Abrir comprobante
-              </button>
+              <div className="pagos-agente__review-imagen">
+                <VistaComprobante
+                  cargar={obtenerComprobantePago}
+                  id={pago.id}
+                  nombre={comprobante.nombreArchivo}
+                  version={comprobante.id}
+                  onAbrir={() => setComprobanteAbierto(true)}
+                />
+              </div>
             ) : <p>Sin comprobante</p>}
           </div>
           {comprobanteAbierto && comprobante && (
@@ -660,14 +661,15 @@ export default function PagosYCobros() {
                     aria-label={esLocatario ? "Comprobante del inquilino" : "Comprobante de la liquidación"}
                   >
                     {detalle.comprobante ? (
-                      <button
-                        className="pagos-agente__receipt-preview"
-                        type="button"
-                        onClick={() => setComprobanteAbierto(true)}
-                      >
-                        <img className="pagos-agente__icon" src={fileLinesIcon} alt="" aria-hidden="true" />
-                        Abrir comprobante
-                      </button>
+                      <div className="pagos-agente__receipt-preview pagos-agente__receipt-imagen">
+                        <VistaComprobante
+                          cargar={esLocatario ? obtenerComprobantePago : obtenerComprobanteCobro}
+                          id={detalle.registro.id}
+                          nombre={detalle.comprobante.nombre}
+                          version={detalle.comprobante.fecha}
+                          onAbrir={() => setComprobanteAbierto(true)}
+                        />
+                      </div>
                     ) : (
                       <div className="pagos-agente__receipt-preview">
                         <img className="pagos-agente__icon" src={imageIcon} alt="" aria-hidden="true" />

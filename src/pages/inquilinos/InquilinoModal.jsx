@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { addressCardIcon, envelopeIcon, locationDotIcon, phoneIcon, userIcon } from "../../assets/icons";
 import { SelectDesplegable, Boton, mostrarAviso } from "../../components";
 import useClosingTransition from "../../hooks/useClosingTransition.js";
-import SelectorPropiedad from "../../components/propiedad/SelectorPropiedad.jsx";
 import "./InquilinoModal.css";
 
 const opcionesEstado = ["Activo", "Inactivo"];
@@ -18,7 +17,6 @@ function formularioInicial(inquilino) {
       direccion: "",
       dni: "",
       activo: true,
-      idPropiedad: null,
     };
   }
 
@@ -30,7 +28,6 @@ function formularioInicial(inquilino) {
     direccion: inquilino.direccion || "",
     dni: inquilino.dni || "",
     activo: Boolean(inquilino.activo),
-    idPropiedad: inquilino.idPropiedad || null,
   };
 }
 
@@ -238,11 +235,15 @@ export default function InquilinoModal({ isOpen, mode, inquilino, onClose, onSub
                 />
               </Campo>
 
-              {esEdicion && <div className="inquilino-modal__field" role="group" aria-label="Propiedad">
-                <span className="inquilino-modal__label">Propiedad</span>
-                <SelectorPropiedad valor={formulario.idPropiedad}
-                  propiedadInicial={inquilino?.idPropiedad ? { id: inquilino.idPropiedad, nombre: inquilino.propiedad, ubicacion: inquilino.propiedadUbicacion } : null}
-                  alCambiar={(idPropiedad) => setFormulario((actual) => ({ ...actual, idPropiedad }))} />
+              {esEdicion && <div className="inquilino-modal__field" role="group" aria-label="Propiedad según contrato">
+                <span className="inquilino-modal__label">Propiedad según contrato</span>
+                <p className="inquilino-modal__propiedad-contrato">
+                  {!inquilino?.propiedad
+                    ? "Sin contrato. Se asigna al crear el contrato desde la propiedad."
+                    : inquilino.idContrato
+                      ? `${inquilino.propiedad} · Contrato #${inquilino.idContrato} (${inquilino.estadoContrato})`
+                      : `${inquilino.propiedad} · Asignada sin contrato. Creá el contrato desde la propiedad.`}
+                </p>
               </div>}
 
               {esEdicion && <Campo label="Estado">

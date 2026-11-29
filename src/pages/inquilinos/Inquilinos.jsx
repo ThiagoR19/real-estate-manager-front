@@ -251,9 +251,6 @@ export default function Inquilinos() {
           ...body,
           dni: undefined,
           activo: formulario.activo,
-          ...(formulario.idPropiedad && Number(formulario.idPropiedad) !== Number(existing.idPropiedad)
-            ? { idPropiedad: Number(formulario.idPropiedad) }
-            : {}),
         })
       : await api.crearInquilino(body);
     const result = { inquilino: raw, activationUrl: enlaceActivacion(raw.activacion) };

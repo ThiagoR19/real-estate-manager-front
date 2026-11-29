@@ -1,0 +1,303 @@
+.propiedad-modal__contratos {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.propiedad-modal__history {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.contrato-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  padding-bottom: 18px;
+}
+
+.contrato-item {
+  border: 1px solid var(--bordes);
+  border-radius: 10px;
+  background: var(--blanc);
+  overflow: hidden;
+}
+
+.contrato-item.is-vigente {
+  border-color: var(--azulClaro);
+  box-shadow: 0 0 0 1px var(--azulClaro);
+}
+
+.contrato-item__cabecera {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "estado titulo flecha"
+    "estado periodo flecha"
+    "estado personas flecha";
+  align-items: center;
+  gap: 2px 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--azulOsc);
+  text-align: left;
+  cursor: pointer;
+}
+
+.contrato-item__cabecera:hover {
+  background: var(--casiBlanc);
+}
+
+.contrato-item__cabecera .contrato-estado { grid-area: estado; }
+.contrato-item__cabecera strong { grid-area: titulo; font-size: 14px; }
+.contrato-item__cabecera small { color: var(--azulGris); font-size: 12px; }
+.contrato-item__cabecera small:nth-of-type(1) { grid-area: periodo; }
+.contrato-item__cabecera small:nth-of-type(2) { grid-area: personas; }
+.contrato-item__flecha { grid-area: flecha; color: var(--azulGris); }
+
+.contrato-estado {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--bordes2);
+  color: var(--azulGris);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.contrato-estado--vigente { background: var(--verdeClaroInfo); color: var(--verdeOscInfo); }
+.contrato-estado--borrador { background: var(--azulClaroInfo); color: var(--azulOscInfo); }
+.contrato-estado--rescindido,
+.contrato-estado--anulado { background: var(--rojoClaroInfo); color: var(--rojoOscInfo); }
+.contrato-estado--finalizado { background: var(--naranjClaroInfo); color: var(--naranjOscInfo); }
+
+.contrato-detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-top: 1px solid var(--bordes);
+  background: var(--casiBlanc);
+}
+
+.contrato-detalle__datos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.contrato-dato dt {
+  color: var(--azulGris);
+  font-size: 11px;
+}
+
+.contrato-dato dd {
+  margin: 2px 0 0;
+  color: var(--azulOsc);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.contrato-detalle__bloque strong,
+.contrato-documento__fila strong {
+  color: var(--azulOsc);
+  font-size: 13px;
+}
+
+.contrato-detalle__condiciones {
+  margin: 4px 0 0;
+  color: var(--azulOsc);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.contrato-participantes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contrato-participantes li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--bordes);
+  border-radius: 999px;
+  background: var(--blanc);
+  color: var(--azulOsc);
+  font-size: 12px;
+}
+
+.contrato-participantes li span {
+  color: var(--azulGris);
+  font-size: 11px;
+}
+
+.contrato-documento {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--azulGris);
+  border-radius: 10px;
+  background: var(--blanc);
+}
+
+.contrato-documento__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--azulGris);
+  font-size: 12px;
+}
+
+.contrato-documento__fila span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contrato-documento__vista {
+  width: 100%;
+  height: 420px;
+  border: 1px solid var(--bordes);
+  border-radius: 8px;
+}
+
+.contrato-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.contrato-acciones button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--bordes);
+  border-radius: 8px;
+  background: var(--blanc);
+  color: var(--azulOsc);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.contrato-acciones button:hover:not(:disabled) { background: var(--casiBlanc); }
+.contrato-acciones button:disabled { cursor: not-allowed; opacity: 0.6; }
+
+.contrato-acciones .contrato-acciones__principal {
+  border-color: var(--azulClaro);
+  background: var(--azulClaro);
+  color: var(--blanc);
+}
+
+.contrato-acciones .contrato-acciones__principal:hover:not(:disabled) { background: var(--azulMedio); }
+
+.contrato-acciones .contrato-acciones__peligro {
+  border-color: var(--rojoOscInfo);
+  background: var(--rojoOscInfo);
+  color: var(--blanc);
+}
+
+.contrato-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 12px;
+  padding-bottom: 18px;
+}
+
+.contrato-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.contrato-form__ancho {
+  grid-column: 1 / -1;
+}
+
+.contrato-form__condiciones {
+  min-height: 80px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.contrato-form__participantes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.contrato-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  color: var(--azulOsc);
+}
+
+.contrato-resumen small {
+  color: var(--azulGris);
+}
+
+.contrato-subform {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--bordes);
+  border-radius: 10px;
+  background: var(--casiBlanc);
+  color: var(--azulOsc);
+}
+
+.contrato-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.contrato-selector__ayuda {
+  color: var(--azulGris);
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .contrato-detalle__datos,
+  .contrato-form__participantes {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .contrato-documento__vista { height: 320px; }
+}
+
+@media (max-width: 480px) {
+  .contrato-detalle__datos,
+  .contrato-form__participantes {
+    grid-template-columns: 1fr;
+  }
+
+  .contrato-item__cabecera {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "estado flecha"
+      "titulo flecha"
+      "periodo flecha"
+      "personas flecha";
+  }
+}

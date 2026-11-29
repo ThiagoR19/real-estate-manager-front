@@ -374,3 +374,13 @@
     animation: none;
   }
 }
+
+.inquilino-modal__propiedad-contrato {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--bordes);
+  border-radius: 8px;
+  background: var(--casiBlanc);
+  color: var(--azulOsc);
+  font-size: 13px;
+}

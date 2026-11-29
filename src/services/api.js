@@ -15,6 +15,7 @@ import { perfil, actualizarPerfil, actualizarContrasena, actualizarFotoPerfil } 
 import { miInmobiliaria, actualizarMiInmobiliaria } from "./miInmobiliaria.js";
 import { notificaciones, marcarNotificacionLeida } from "./notificaciones.js";
 import { documentosContrato, descargarDocumento } from "./documentos.js";
+import { crearContrato, modificarContrato, renovarContrato, rescindirContrato, subirDocumentoContrato, reemplazarDocumentoContrato, archivoDocumento } from "./contratos.js";
 import { cobros, cobro, descargarComprobanteCobro } from "./cobros.js";
 import { contratos, reportes } from "./propiedadesPropietario.js";
 import { obtenerDashboard } from "./dashboard.js";
@@ -103,6 +104,13 @@ export const api = {
   subirImagenesReporte,
   documentosContrato,
   descargarDocumento,
+  crearContrato,
+  modificarContrato,
+  renovarContrato,
+  rescindirContrato,
+  subirDocumentoContrato,
+  reemplazarDocumentoContrato,
+  archivoDocumento,
   notificaciones,
   marcarNotificacionLeida,
   todosLosAdministradores,
