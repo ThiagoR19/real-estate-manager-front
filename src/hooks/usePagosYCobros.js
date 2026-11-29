@@ -60,6 +60,7 @@ function armarLineas(conceptos, guardadas, montoInicial, preseleccionado) {
     nombre: concepto.nombre,
     monto: String(montos.get(concepto.id) ?? montoInicial(concepto)),
     checked: guardadas ? montos.has(concepto.id) : preseleccionado(concepto),
+    ...(concepto.temporal && { tono: "blue" }),
   }));
 }
 
@@ -318,7 +319,7 @@ export default function usePagosYCobros() {
 
     setGuardando(true);
     try {
-      const concepto = await api.crearConceptoPago({ nombre });
+      const concepto = await api.crearConceptoPago({ nombre, temporal });
       cambiarDetalle(({ lineas }) => ({
         lineas: [...lineas, { idConcepto: concepto.id, nombre: concepto.nombre, monto, checked: true, tono }],
       }));
