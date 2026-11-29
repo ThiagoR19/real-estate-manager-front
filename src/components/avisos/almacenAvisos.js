@@ -28,3 +28,14 @@ export function suscribirAvisos(oyente) {
 export function leerAvisos() {
   return avisos;
 }
+
+let contenedor = null;
+
+export function registrarContenedorAvisos(elemento) {
+  contenedor = elemento;
+  avisar();
+}
+
+export function leerContenedorAvisos() {
+  return contenedor;
+}

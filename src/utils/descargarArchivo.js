@@ -34,13 +34,14 @@ export async function obtenerArchivo(ruta) {
   }
 }
 
+let pedirDescarga = null;
+
+export function registrarDescargador(descargador) {
+  pedirDescarga = descargador;
+}
+
 export function descargarBlob(archivo, nombre) {
-  const url = URL.createObjectURL(archivo);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = nombre;
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  pedirDescarga?.({ url: URL.createObjectURL(archivo), nombre });
 }
 
 export async function descargarArchivo(ruta, nombre) {

@@ -1,6 +1,6 @@
 import { crearListadoPaginado } from "./listadoPaginado.js";
-import { http, request } from "../utils/request.js";
-import { limpiarSesion, obtenerSesion } from "../utils/sesion.js";
+import { request } from "../utils/request.js";
+import { descargarArchivo } from "../utils/descargarArchivo.js";
 
 export const inquilinos = crearListadoPaginado("/inquilinos", { filtrosPermitidos: ["idPropiedad", "estado", "contrato", "vencimiento"] });
 export const propiedadesConInquilinos = () => request("/inquilinos/propiedades").then(({ data }) => data);
@@ -20,36 +20,5 @@ export function subirArchivosInquilino(id, tipo, archivos) {
 
 export const eliminarArchivoInquilino = (id, tipo, archivoId) => request(`/inquilinos/${id}/archivos/${tipo}/${archivoId}`, { method: "DELETE" });
 
-export async function descargarDocumentoInquilino(id, archivo) {
-  try {
-    const { data } = await http.get(`/inquilinos/${id}/archivos/documentos/${archivo.id}`, {
-      headers: { Authorization: `Bearer ${obtenerSesion()?.token || ""}` },
-      responseType: "blob",
-    });
-    const url = URL.createObjectURL(data);
-    const link = window.document.createElement("a");
-    link.href = url;
-    link.download = archivo.fileName;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  } catch (error) {
-    const status = error.response?.status;
-    if (status === 401) {
-      limpiarSesion();
-      window.location.assign("/login");
-    }
-    let payload = error.response?.data;
-    if (payload instanceof Blob) {
-      try {
-        payload = JSON.parse(await payload.text());
-      } catch (parseError) {
-        console.log(parseError);
-      }
-    }
-    throw new Error(
-      payload?.error?.mensaje ||
-      (status ? `Error HTTP ${status}` : "No se pudo conectar con el servidor."),
-      { cause: error },
-    );
-  }
-}
+export const descargarDocumentoInquilino = (id, archivo) =>
+  descargarArchivo(`/inquilinos/${id}/archivos/documentos/${archivo.id}`, archivo.fileName);

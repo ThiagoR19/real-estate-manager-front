@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { addressCardIcon, buildingColumnsIcon, linkIcon, trashCanIcon, userIcon } from "../../assets/icons";
 import { GestionModal, AccionesModal, CampoModal, EntradaModal, mostrarAviso } from "../../components";
 import "./InmobiliariaModal.css";
@@ -11,6 +11,7 @@ function formatearVencimiento(fecha) {
 
 function Invitacion({ inmobiliaria, invitacion, onClose }) {
   const [copiado, setCopiado] = useState(false);
+  const campoEnlace = useRef(null);
 
   async function copiar(event) {
     event.preventDefault();
@@ -19,7 +20,7 @@ function Invitacion({ inmobiliaria, invitacion, onClose }) {
       setCopiado(true);
       mostrarAviso({ tipo: "exito", titulo: "Enlace copiado", mensaje: "Compartilo con el administrador." });
     } catch {
-      event.currentTarget.querySelector("input")?.select();
+      campoEnlace.current?.select();
       mostrarAviso({
         tipo: "advertencia",
         titulo: "No se pudo copiar",
@@ -41,6 +42,7 @@ function Invitacion({ inmobiliaria, invitacion, onClose }) {
           <div className="inmobiliaria-modal__field inmobiliaria-modal__invitacion">
             <CampoModal label="Enlace de invitación">
               <EntradaModal
+                ref={campoEnlace}
                 icon={linkIcon}
                 value={invitacion.enlace}
                 readOnly

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { leerContenedorAvisos, suscribirAvisos } from "./almacenAvisos";
 import "./AvisoEnlaceActivacion.css";
 
 const TIEMPO_CIERRE = 260;
@@ -12,6 +13,7 @@ export default function AvisoEnlaceActivacion({ message, url, onDismiss }) {
 function AvisoEnlaceActivacionContenido({ message, url, onDismiss }) {
   const [closing, setClosing] = useState(false);
   const [copyError, setCopyError] = useState("");
+  const contenedor = useSyncExternalStore(suscribirAvisos, leerContenedorAvisos);
   const timeoutRef = useRef(null);
   const autoCloseRef = useRef(null);
   const closingRef = useRef(false);
@@ -51,7 +53,7 @@ function AvisoEnlaceActivacionContenido({ message, url, onDismiss }) {
     }
   }
 
-  const container = document.getElementById("contenedor-avisos");
+  const container = contenedor;
   if (!container) return null;
 
   return createPortal(

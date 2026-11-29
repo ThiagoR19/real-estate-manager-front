@@ -10,17 +10,11 @@ const enlaces = [
   { texto: "Comprar", href: "/propiedades-publicas?filter=buy" },
   { texto: "Alquilar", href: "/propiedades-publicas?filter=rent" },
   { texto: "Nosotros", href: "/sobre-nosotros" },
-  { texto: "Contacto", href: "#contacto" },
 ];
 
 export default function NavegacionPortada({ className = "", URLLogo }) {
   const [ubicacion] = useLocation();
   const { texto, setTexto, abierto, inputRef, buscar, cerrarSiSale, cerrarConEscape } = useBuscadorZona();
-
-  const irAContacto = (e) => {
-    e.preventDefault();
-    document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" });
-  };
 
   return (
     <header className={`NavegacionPortada ${className}`} role="banner">
@@ -33,16 +27,7 @@ export default function NavegacionPortada({ className = "", URLLogo }) {
           const activo = href === ubicacion;
           const clase = `NavegacionPortada__nav-link ${activo ? "NavegacionPortada__nav-link--activo" : ""}`;
 
-          return href.startsWith("#") ? (
-            <a
-              key={texto}
-              href={href}
-              className={clase}
-              onClick={href === "#contacto" ? irAContacto : undefined}
-            >
-              {texto}
-            </a>
-          ) : (
+          return (
             <Link
               key={texto}
               href={href}

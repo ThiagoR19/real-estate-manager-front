@@ -1,4 +1,4 @@
-import ControlesHistorial from "../../components/paginacion/ControlesHistorial.jsx";
+import CargaAlFinal from "../../components/paginacion/CargaAlFinal.jsx";
 import { useEffect, useRef, useState } from "react";
 import { buildingColumnsIcon, calendarIcon, checkIcon, commentsIcon, downloadIcon, fileLinesIcon, imageIcon, optionsIcon, paperPlaneIcon, plusIconWhite, xIcon } from "../../assets/icons";
 import { Boton, mostrarAviso } from "../../components";
@@ -318,7 +318,6 @@ export default function Pagos() {
   if (items === null) {
     return (
       <main id="vista-pago" className="vista-pago--sin-periodos">
-        <ControlesHistorial historial={historial} />
         <section className="vista-pago__empty-page" aria-label="Zona de pago">
           <p role="status">Cargando zona de pago…</p>
         </section>
@@ -338,6 +337,19 @@ export default function Pagos() {
               </button>
             )}
           </header>
+          {!pagoSeleccionado && contratos.length > 1 && (
+            <label className="vista-pago__empty-propiedad">
+              <span>Ver historial de</span>
+              <select
+                value={contrato?.idContrato ?? ""}
+                onChange={(event) => historial.elegirContrato(Number(event.target.value))}
+              >
+                {contratos.map((item) => (
+                  <option key={item.idContrato} value={item.idContrato}>{item.etiqueta}</option>
+                ))}
+              </select>
+            </label>
+          )}
           {historial.error && (
             <p role="alert">
               No pudimos cargar el historial de pagos.{" "}
@@ -376,7 +388,6 @@ export default function Pagos() {
 
   return (
     <main id="vista-pago">
-      <ControlesHistorial historial={historial} />
       <div className="pago-movil__toolbar">
         <SelectDesplegable
           {...selector}
@@ -452,6 +463,7 @@ export default function Pagos() {
               </section>
             );
           })}
+          <CargaAlFinal {...historial.cargarMasPeriodos} />
         </div>
       </aside>
       <section className="vista-pago__workspace pagos__workspace">

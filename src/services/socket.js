@@ -1,6 +1,11 @@
 import { io } from "socket.io-client";
+<<<<<<< HEAD
 import { obtenerSesion } from "../utils/sesion.js";
 import { apiBase } from "../utils/request.js";
+=======
+import { apiBase } from "../utils/request.js";
+import { obtenerSesion } from "../utils/sesion.js";
+>>>>>>> 62c80cface8c543e82b95f506429064859c5d2b8
 
 const servidor = /^https?:\/\//.test(apiBase) ? new URL(apiBase).origin : undefined;
 let socket = null;

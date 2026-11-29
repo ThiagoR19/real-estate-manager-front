@@ -1,5 +1,5 @@
 import { guardarSesion } from "../../utils/sesion.js";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Skeleton, PanelImagen, CampoTexto, BotonPrincipal, TextoLegal, AccesoGoogle, mostrarAviso } from "../../components";
 import { inicioDelRol } from "../../layouts/navegacion.js";
@@ -14,7 +14,8 @@ export default function Login() {
   const [googleCredential, setGoogleCredential] = useState("");
   const [cuentasGoogle, setCuentasGoogle] = useState([]);
   const [cuentasPassword, setCuentasPassword] = useState([]);
-  const credencialesPassword = useRef(null);
+  const [credenciales, setCredenciales] = useState({ usuario: "", password: "" });
+  const cambiar = (campo) => (valor) => setCredenciales((actuales) => ({ ...actuales, [campo]: valor }));
 
   const [fromRegister] = useState(() => window.history.state?.fromRegister === true);
 
@@ -26,12 +27,8 @@ export default function Login() {
     e.preventDefault();
     setSubmitState("enviando");
     setCuentasPassword([]);
-    const form = new FormData(e.currentTarget);
-    const usuario = String(form.get("email") || "").trim();
-    const password = String(form.get("password") || "");
-    credencialesPassword.current = { usuario, password };
     try {
-      const session = await api.login(usuario, password);
+      const session = await api.login(credenciales.usuario.trim(), credenciales.password);
       if (session.cuentas) {
         setCuentasPassword(session.cuentas);
         setSubmitState("inactivo");
@@ -47,11 +44,9 @@ export default function Login() {
   };
 
   const completarPassword = async (idUsuario) => {
-    if (!credencialesPassword.current) return;
     setSubmitState("enviando");
     try {
-      const { usuario, password } = credencialesPassword.current;
-      const session = await api.login(usuario, password, idUsuario);
+      const session = await api.login(credenciales.usuario.trim(), credenciales.password, idUsuario);
       guardarSesion(session);
       navigate(inicioDelRol(Number(session.usuario?.rol)), { replace: true });
     } catch (error) {
@@ -94,6 +89,8 @@ export default function Login() {
             autoComplete="username"
             required
             className="login__field"
+            valor={credenciales.usuario}
+            alCambiar={cambiar("usuario")}
           />
 
           <CampoTexto
@@ -106,7 +103,9 @@ export default function Login() {
             required
             conOjo
             className="login__field Login-pass"
-          ></CampoTexto>
+            valor={credenciales.password}
+            alCambiar={cambiar("password")}
+          />
 
           <BotonPrincipal
             texto="Ingresar"

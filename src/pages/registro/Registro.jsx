@@ -16,11 +16,14 @@ const DURACION_SALIDA = 900;
 
 export default function Registro() {
   const panelRef = useRef(null);
+  const marcaRef = useRef(null);
 
   const [saliendo, setSaliendo] = useState(false);
   const [variablesSalida, setVariablesSalida] = useState({});
   const [error, setError] = useState("");
   const [status, setStatus] = useState("inactivo");
+  const [formulario, setFormulario] = useState({ usuario: "", password: "", confirmacion: "" });
+  const cambiar = (campo) => (valor) => setFormulario((actual) => ({ ...actual, [campo]: valor }));
   const draft = obtenerBorradorRegistro();
   const [, navegar] = useLocation();
 
@@ -38,11 +41,9 @@ export default function Registro() {
   const enviarFormulario = async (e) => {
     e.preventDefault();
     if (!draft?.verificacion) return;
-    const form = new FormData(e.currentTarget);
-    const password = String(form.get("registro-password") || "");
-    const confirmation = String(form.get("registro-confirmar") || "");
-    const usuario = String(form.get("registro-usuario") || "").trim();
-    if (password !== confirmation) {
+    const { password, confirmacion } = formulario;
+    const usuario = formulario.usuario.trim();
+    if (password !== confirmacion) {
       setError("Las contraseñas no coinciden.");
       return;
     }
@@ -81,7 +82,7 @@ export default function Registro() {
     if (saliendo) return;
 
     const panel = panelRef.current;
-    const marca = panel.querySelector(".Registro__marca").getBoundingClientRect();
+    const marca = marcaRef.current.getBoundingClientRect();
     const esMobile = window.matchMedia("(max-width: 768px)").matches;
 
 
@@ -104,7 +105,7 @@ export default function Registro() {
       style={variablesSalida}
     >
       <section className="Registro__panel" ref={panelRef}>
-        <Marca oscura className="Registro__marca" />
+        <Marca oscura className="Registro__marca" ref={marcaRef} />
 
         <form className="Registro__formulario" onSubmit={enviarFormulario}>
           <header className="Registro__encabezado">
@@ -124,6 +125,8 @@ export default function Registro() {
               autoComplete="username"
               required
               className="Registro__campo-email"
+              valor={formulario.usuario}
+              alCambiar={cambiar("usuario")}
             />
 
             <CampoTexto
@@ -136,6 +139,8 @@ export default function Registro() {
               required
               minLength={8}
               conOjo
+              valor={formulario.password}
+              alCambiar={cambiar("password")}
             ><small>Al menos 8 caracteres, con mayúscula, minúscula y número.</small></CampoTexto>
 
             <CampoTexto
@@ -148,6 +153,8 @@ export default function Registro() {
               required
               minLength={8}
               conOjo
+              valor={formulario.confirmacion}
+              alCambiar={cambiar("confirmacion")}
             />
           </div> : <p className="Registro__error">Para crear tu cuenta, abrí el enlace de invitación y verificá tu DNI.</p>}
 

@@ -278,6 +278,12 @@ body:has(#dashboard-inquilino) .navbar__search {
   margin-top: 34px;
 }
 
+.dashboard-inquilino__alquiler + .dashboard-inquilino__alquiler {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--bordes);
+}
+
 .dashboard-inquilino__rental-label {
   margin: 0 0 3px;
   font-size: 18px;

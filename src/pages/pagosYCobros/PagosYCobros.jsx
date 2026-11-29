@@ -1,4 +1,3 @@
-import PaginacionServidor from "../../components/paginacion/PaginacionServidor.jsx";
 import { useEffect, useState } from "react";
 import { angleDownIcon, checkIcon, circleInfoIcon, fileLinesIcon, imageIcon, paperPlaneIcon, plusIconWhite, xIcon } from "../../assets/icons";
 import { PanelDeslizable, mostrarAviso } from "../../components";
@@ -7,7 +6,7 @@ import usePagosYCobros, { CONCEPTO_ALQUILER, calcularLiquidacion, estaIncluida, 
 import { obtenerComprobanteCobro } from "../../services/cobros";
 import { obtenerComprobantePago } from "../../services/pagos";
 import { TIPOS_COMPROBANTE, validarComprobante } from "../../utils/comprobantes.js";
-import { DialogoComprobante } from "../pagos/Comprobante";
+import { DialogoComprobante, VistaComprobante } from "../pagos/Comprobante";
 import "./PagosYCobros.css";
 
 const GRUPOS = [
@@ -46,11 +45,6 @@ function formatearFecha(value) {
 
 function formatearFechaHora(value) {
   return new Date(value).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" });
-}
-
-function formatearPeriodo(periodo) {
-  const [anio, mes] = periodo.split("-").map(Number);
-  return `${MESES[mes - 1]} ${anio}`;
 }
 
 function soloNumeros(valor) {
@@ -157,47 +151,6 @@ function PanelPersonas({ personas, query, persona, idContrato, onSelect, guardan
   );
 }
 
-function ColaRevision({ pendientes, idSeleccionado, onSelect, onRefresh, alCambiarPagina, ocupado }) {
-  const { items, error, paginacion } = pendientes ?? {};
-
-  return (
-    <details className="pagos-agente__queue" open>
-      <summary>
-        <span>Pagos pendientes de revisión</span>
-        {items && !error && <span className="pagos-agente__queue-count">{paginacion?.total ?? "—"}</span>}
-      </summary>
-      <div className="pagos-agente__queue-body">
-        {items?.length ? (
-          <ul>
-            {items.map((pago) => (
-              <li key={pago.id}>
-                <button
-                  type="button"
-                  onClick={() => onSelect(pago.id)}
-                  disabled={ocupado}
-                  aria-current={idSeleccionado === pago.id || undefined}
-                >
-                  <strong>{pago.nombre} {pago.apellido}</strong>
-                  <span>{pago.propiedad} · {formatearPeriodo(pago.periodo)}</span>
-                  <span className="pagos-agente__queue-action">Revisar</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p role="status">
-            {!pendientes ? "Cargando pagos…" : error || "No hay pagos pendientes de revisión."}
-          </p>
-        )}
-        <PaginacionServidor paginacion={paginacion} alCambiar={alCambiarPagina} />
-        <button className="pagos-agente__queue-refresh" type="button" disabled={!pendientes} onClick={onRefresh}>
-          Actualizar
-        </button>
-      </div>
-    </details>
-  );
-}
-
 function FormularioRechazo({ guardando, onCancelar, onRechazar }) {
   const [motivo, setMotivo] = useState("");
 
@@ -229,95 +182,12 @@ function FormularioRechazo({ guardando, onCancelar, onRechazar }) {
   );
 }
 
-function PanelRevisionPago({ revision, guardando, onVolver, onAprobar, onRechazar }) {
-  const [rechazando, setRechazando] = useState(false);
-  const [comprobanteAbierto, setComprobanteAbierto] = useState(false);
-  const pago = revision?.pago;
-  const comprobante = pago?.comprobantes?.[0];
-  const enRevision = pago?.estado === "En revision";
-  const moneda = pago?.moneda;
-  const mostrarImporte = moneda ? (monto) => formatearMoneda(monto, moneda) : (monto) =>
-    Number(monto).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-  return (
-    <section className="pagos-agente__review" aria-label="Detalle del pago en revisión" aria-busy={!revision}>
-      <button className="pagos-agente__queue-refresh" type="button" disabled={guardando} onClick={onVolver}>
-        Volver a la gestión por persona
-      </button>
-      {!pago ? (
-        <p role="status">{revision?.error || "Cargando detalle…"}</p>
-      ) : (
-        <>
-          <div className="pagos-agente__review-heading">
-            <div>
-              <h2>{pago.nombre} {pago.apellido}</h2>
-              <p>{pago.propiedad} · {formatearPeriodo(pago.periodo)}</p>
-              <p role="status">Estado: {ESTADOS_PAGO[pago.estado] ?? pago.estado}</p>
-            </div>
-            {enRevision && (
-              <div className="pagos-agente__decisions">
-                <BotonDecision type="rejected" disabled={guardando} onClick={() => setRechazando(true)}>
-                  Rechazar pago
-                </BotonDecision>
-                <BotonDecision type="approved" disabled={guardando} onClick={onAprobar}>
-                  Aprobar pago
-                </BotonDecision>
-              </div>
-            )}
-          </div>
-          {rechazando && enRevision && (
-            <FormularioRechazo
-              guardando={guardando}
-              onRechazar={onRechazar}
-              onCancelar={() => setRechazando(false)}
-            />
-          )}
-          <div className="pagos-agente__review-detail">
-            <dl>
-              {pago.fechaPago && <div><dt>Fecha de pago</dt><dd>{formatearFecha(pago.fechaPago)}</dd></div>}
-              {pago.conceptos?.map(({ idConcepto, nombre, monto }) => (
-                <div key={idConcepto}><dt>{nombre}</dt><dd>{mostrarImporte(monto)}</dd></div>
-              ))}
-              <div><dt>Monto total</dt><dd><strong>{mostrarImporte(pago.monto)}</strong></dd></div>
-            </dl>
-            {pago.detalle && <p>{pago.detalle}</p>}
-            {comprobante?.motivoRechazo && pago.estado === "Rechazado" && (
-              <p>Motivo del rechazo: {comprobante.motivoRechazo}</p>
-            )}
-            {comprobante ? (
-              <button
-                className="pagos-agente__review-receipt"
-                type="button"
-                onClick={() => setComprobanteAbierto(true)}
-              >
-                <img className="pagos-agente__icon" src={fileLinesIcon} alt="" aria-hidden="true" />
-                Abrir comprobante
-              </button>
-            ) : <p>Sin comprobante</p>}
-          </div>
-          {comprobanteAbierto && comprobante && (
-            <DialogoComprobante
-              cargar={obtenerComprobantePago}
-              id={pago.id}
-              nombre={comprobante.nombreArchivo}
-              version={comprobante.id}
-              onCerrar={() => setComprobanteAbierto(false)}
-            />
-          )}
-        </>
-      )}
-    </section>
-  );
-}
-
 export default function PagosYCobros() {
   const esMovil = useConsultaMedia("(max-width: 1024px)");
   const datos = usePagosYCobros();
-  const { personas, persona, contrato, detalle, cargando, guardando, error, pendientes, idRevision, revision } = datos;
+  const { personas, persona, contrato, detalle, cargando, guardando, error } = datos;
   const [query, setQuery] = useState("");
   const [peopleOpen, setPeopleOpen] = useState(false);
-  const [adding, setAdding] = useState("");
-  const [newConcept, setNewConcept] = useState({ label: "", amount: "" });
   const [rechazando, setRechazando] = useState(false);
   const [comprobanteAbierto, setComprobanteAbierto] = useState(false);
 
@@ -333,12 +203,11 @@ export default function PagosYCobros() {
   const moneda = detalle?.contrato?.moneda ?? "ARS";
   const alquiler = detalle?.lineas.find((linea) => linea.nombre === CONCEPTO_ALQUILER);
   const conceptos = detalle?.lineas.filter((linea) => linea.nombre !== CONCEPTO_ALQUILER) ?? [];
-  const incluidas = detalle?.lineas.filter(estaIncluida) ?? [];
+  const incluidas = detalle?.lineas.filter((linea) => estaIncluida(linea) && linea.nombre.trim()) ?? [];
   const liquidacion = detalle && !esLocatario ? calcularLiquidacion(detalle) : null;
   const total = liquidacion?.neto ?? incluidas.reduce((suma, linea) => suma + parseAmount(linea.monto), 0);
 
   function cerrarFormularios() {
-    cerrarFormularioConcepto();
     setRechazando(false);
     setComprobanteAbierto(false);
   }
@@ -352,31 +221,6 @@ export default function PagosYCobros() {
   function elegirPeriodo(anio, mes) {
     cerrarFormularios();
     datos.cambiarPeriodo(anio, mes);
-  }
-
-  function elegirPendiente(id) {
-    cerrarFormularios();
-    setPeopleOpen(false);
-    datos.elegirRevision(id);
-  }
-
-  function abrirFormularioConcepto(tipo) {
-    setAdding(tipo);
-  }
-
-  function cerrarFormularioConcepto() {
-    setAdding("");
-    setNewConcept({ label: "", amount: "" });
-  }
-
-  async function enviarConcepto(event) {
-    event.preventDefault();
-    const label = newConcept.label.trim();
-    if (!label || parseAmount(newConcept.amount) <= 0) {
-      mostrarAviso({ tipo: "advertencia", titulo: "Datos incompletos", mensaje: "Ingresá un concepto y un importe mayor a cero." });
-      return;
-    }
-    if (await datos.agregarConcepto(label, newConcept.amount.trim(), adding === "temporary")) cerrarFormularioConcepto();
   }
 
   function subirComprobante(event) {
@@ -434,25 +278,7 @@ export default function PagosYCobros() {
         )}
 
         <section className="pagos-agente__workspace" aria-label="Gestión de pagos y cobros">
-          <ColaRevision
-            pendientes={pendientes}
-            alCambiarPagina={datos.cambiarPaginaPendientes}
-            idSeleccionado={idRevision}
-            onSelect={elegirPendiente}
-            onRefresh={datos.actualizarPendientes}
-            ocupado={guardando}
-          />
-          {idRevision && (
-            <PanelRevisionPago
-              key={idRevision}
-              revision={revision}
-              guardando={guardando}
-              onVolver={() => datos.elegirRevision(null)}
-              onAprobar={datos.aprobar}
-              onRechazar={datos.rechazar}
-            />
-          )}
-          {!idRevision && (!persona ? (
+          {!persona ? (
             <p className="pagos-agente__feedback" role="status">
               {!personas ? "Cargando personas…" : error || "No hay contratos de alquiler vigentes."}
             </p>
@@ -531,13 +357,13 @@ export default function PagosYCobros() {
                 </div>
               )}
             </div>
-          ))}
-          {!idRevision && persona && !detalle && (
+          )}
+          {persona && !detalle && (
             <p className="pagos-agente__feedback" role="status">
               {cargando ? "Cargando detalle…" : error || "No se pudo cargar el detalle."}
             </p>
           )}
-          {!idRevision && detalle && (
+          {detalle && (
             <>
               {rechazando && detalle.puedeRechazar && (
                 <FormularioRechazo
@@ -569,17 +395,36 @@ export default function PagosYCobros() {
                           <div
                             className={`pagos-agente__concept pagos-agente__concept--${tono}${linea.checked ? " is-selected" : ""}`}
                             key={linea.idConcepto}
+                            onBlur={linea.borrador ? (event) => {
+                              if (!event.currentTarget.contains(event.relatedTarget)) datos.confirmarBorrador(linea.idConcepto);
+                            } : undefined}
                           >
                             <input
                               id={id}
                               type="checkbox"
                               checked={linea.checked}
                               disabled={bloqueado}
+                              aria-label={linea.borrador ? "Incluir concepto" : undefined}
                               onChange={(event) =>
-                                datos.actualizarLinea(linea.idConcepto, { checked: event.target.checked })
+                                !event.target.checked && linea.temporal
+                                  ? datos.quitarLinea(linea.idConcepto)
+                                  : datos.actualizarLinea(linea.idConcepto, { checked: event.target.checked })
                               }
                             />
-                            <label htmlFor={id}>{linea.nombre}</label>
+                            {linea.borrador ? (
+                              <input
+                                className="pagos-agente__concept-name"
+                                autoFocus
+                                value={linea.nombre}
+                                disabled={bloqueado}
+                                maxLength={255}
+                                placeholder={linea.temporal ? "Concepto temporal" : "Concepto nuevo"}
+                                aria-label="Nombre del concepto"
+                                onChange={(event) => datos.actualizarLinea(linea.idConcepto, { nombre: event.target.value })}
+                              />
+                            ) : (
+                              <label htmlFor={id} title={linea.nombre}>{linea.nombre}</label>
+                            )}
                             <input
                               className="pagos-agente__amount"
                               type="text"
@@ -589,7 +434,8 @@ export default function PagosYCobros() {
                               onChange={(event) =>
                                 datos.actualizarLinea(linea.idConcepto, { monto: soloNumeros(event.target.value) })
                               }
-                              aria-label={`Importe de ${linea.nombre}`}
+                              placeholder="0,00"
+                              aria-label={`Importe de ${linea.nombre || "concepto"}`}
                             />
                             <span
                               className="pagos-agente__info"
@@ -603,71 +449,30 @@ export default function PagosYCobros() {
                       })}
                     </div>
                     <div className="pagos-agente__concept-actions">
-                      <button type="button" disabled={bloqueado} onClick={() => abrirFormularioConcepto("permanent")}>
+                      <button type="button" disabled={bloqueado} onClick={() => datos.agregarBorrador(false)}>
                         <img className="pagos-agente__icon" src={plusIconWhite} alt="" aria-hidden="true" />
                         Nuevo concepto
                       </button>
-                      <button type="button" disabled={bloqueado} onClick={() => abrirFormularioConcepto("temporary")}>
+                      <button type="button" disabled={bloqueado} onClick={() => datos.agregarBorrador(true)}>
                         <img className="pagos-agente__icon" src={plusIconWhite} alt="" aria-hidden="true" />
                         Concepto temporal
                       </button>
                     </div>
-                    {adding && !bloqueado && (
-                      <form className="pagos-agente__new-concept" onSubmit={enviarConcepto}>
-                        <label>
-                          <span>Concepto {adding === "temporary" ? "temporal" : "nuevo"}</span>
-                          <input
-                            autoFocus
-                            value={newConcept.label}
-                            onChange={(event) => setNewConcept((actual) => ({ ...actual, label: event.target.value }))}
-                            placeholder="Nombre"
-                          />
-                        </label>
-                        <label>
-                          <span>Importe</span>
-                          <input
-                            inputMode="decimal"
-                            value={newConcept.amount}
-                            onChange={(event) =>
-                              setNewConcept((actual) => ({ ...actual, amount: soloNumeros(event.target.value) }))
-                            }
-                            placeholder="0,00"
-                          />
-                        </label>
-                        <div>
-                          <button type="button" onClick={cerrarFormularioConcepto}>
-                            Cancelar
-                          </button>
-                          <button type="submit">Agregar</button>
-                        </div>
-                      </form>
-                    )}
-                    {(!bloqueado || detalle.nota) && (
-                      <label className="pagos-agente__note">
-                        <span>Detalle de administración</span>
-                        <textarea
-                          value={detalle.nota}
-                          maxLength={255}
-                          rows={2}
-                          disabled={bloqueado}
-                          onChange={(event) => datos.cambiarNota(event.target.value)}
-                        />
-                      </label>
-                    )}
                   </div>
                   <aside
                     className={`pagos-agente__receipt${detalle.comprobante ? " has-receipt" : ""}`}
                     aria-label={esLocatario ? "Comprobante del inquilino" : "Comprobante de la liquidación"}
                   >
                     {detalle.comprobante ? (
-                      <button
-                        className="pagos-agente__receipt-preview"
-                        type="button"
-                        onClick={() => setComprobanteAbierto(true)}
-                      >
-                        <img className="pagos-agente__icon" src={fileLinesIcon} alt="" aria-hidden="true" />
-                        Abrir comprobante
-                      </button>
+                      <div className="pagos-agente__receipt-preview pagos-agente__receipt-imagen">
+                        <VistaComprobante
+                          cargar={esLocatario ? obtenerComprobantePago : obtenerComprobanteCobro}
+                          id={detalle.registro.id}
+                          nombre={detalle.comprobante.nombre}
+                          version={detalle.comprobante.fecha}
+                          onAbrir={() => setComprobanteAbierto(true)}
+                        />
+                      </div>
                     ) : (
                       <div className="pagos-agente__receipt-preview">
                         <img className="pagos-agente__icon" src={imageIcon} alt="" aria-hidden="true" />

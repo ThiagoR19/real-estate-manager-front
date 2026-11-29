@@ -1,10 +1,11 @@
-import useListadoPaginado from "./useListadoPaginado.js";
 import { useEffect, useState } from "react";
 import { api } from "../services/api";
 import { mostrarAviso } from "../components/avisos/almacenAvisos";
 
 export const CONCEPTO_ALQUILER = "Alquiler mensual";
 const PAGO_EDITABLE = ["Pendiente", "Rechazado"];
+let siguienteBorrador = 0;
+const mismoNombre = (a, b) => a.trim().toLocaleLowerCase("es-AR") === b.trim().toLocaleLowerCase("es-AR");
 
 export function parseAmount(value) {
   const normalized = String(value).trim().replace(/[^\d,.-]/g, "");
@@ -60,6 +61,7 @@ function armarLineas(conceptos, guardadas, montoInicial, preseleccionado) {
     nombre: concepto.nombre,
     monto: String(montos.get(concepto.id) ?? montoInicial(concepto)),
     checked: guardadas ? montos.has(concepto.id) : preseleccionado(concepto),
+    ...(concepto.temporal && { temporal: true, tono: "blue" }),
   }));
 }
 
@@ -120,15 +122,10 @@ export default function usePagosYCobros() {
   const hoy = new Date();
   const [personas, setPersonas] = useState(null);
   const [seleccion, setSeleccion] = useState(null);
-  const [idRevision, setIdRevision] = useState(null);
   const [anio, setAnio] = useState(hoy.getFullYear());
   const [mes, setMes] = useState(hoy.getMonth() + 1);
   const [recargas, setRecargas] = useState(0);
-  const [intentosPendientes, setIntentosPendientes] = useState(0);
   const [estado, setEstado] = useState(null);
-  const [estadoRevision, setEstadoRevision] = useState(null);
-  const listaPendientes = useListadoPaginado(api.pagos, { filtros: { estado: "En revision" }, limite: 12, version: `${intentosPendientes}|${recargas}` });
-  const pendientes = listaPendientes.cargando ? null : { items: listaPendientes.datos, error: listaPendientes.error, paginacion: listaPendientes.paginacion };
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
 
@@ -138,7 +135,6 @@ export default function usePagosYCobros() {
   const clave = contrato ? `${persona.id}|${contrato.idContrato}|${periodo}|${recargas}` : null;
   const cargando = Boolean(clave) && estado?.clave !== clave;
   const detalle = estado?.clave === clave ? estado.detalle : null;
-  const revision = estadoRevision?.id === idRevision && estadoRevision.recargas === recargas ? estadoRevision : null;
 
   useEffect(() => {
     let activo = true;
@@ -162,18 +158,6 @@ export default function usePagosYCobros() {
 
 
   useEffect(() => {
-    if (!idRevision) return undefined;
-    let activo = true;
-    api.pago(idRevision)
-      .then((pago) => activo && setEstadoRevision({ id: idRevision, recargas, pago }))
-      .catch((error) => activo && setEstadoRevision({ id: idRevision, recargas, error: error.message }));
-
-    return () => {
-      activo = false;
-    };
-  }, [idRevision, recargas]);
-
-  useEffect(() => {
     if (!clave) return undefined;
     let activo = true;
     const pedido = persona.tipo === "Locatario" ? detalleDePago(contrato, periodo) : detalleDeCobro(persona, contrato, periodo);
@@ -190,14 +174,7 @@ export default function usePagosYCobros() {
   }, [clave, persona, contrato, periodo]);
 
   function elegir(nuevaPersona, nuevoContrato) {
-    setIdRevision(null);
     setSeleccion({ idPersona: nuevaPersona.id, idContrato: nuevoContrato.idContrato });
-  }
-
-  function elegirRevision(id) {
-    if (id === idRevision) return;
-    setEstadoRevision(null);
-    setIdRevision(id);
   }
 
   function cambiarPeriodo(nuevoAnio, nuevoMes) {
@@ -216,6 +193,58 @@ export default function usePagosYCobros() {
     cambiarDetalle(({ lineas }) => ({
       lineas: lineas.map((linea) => (linea.idConcepto === idConcepto ? { ...linea, ...cambios } : linea)),
     }));
+  }
+
+  function quitarLinea(idConcepto) {
+    cambiarDetalle(({ lineas }) => ({ lineas: lineas.filter((linea) => linea.idConcepto !== idConcepto) }));
+  }
+
+  // Un concepto en borrador se escribe en línea y se crea recién al enviar el pago o la liquidación.
+  function agregarBorrador(temporal) {
+    siguienteBorrador += 1;
+    const borrador = { idConcepto: `borrador-${siguienteBorrador}`, nombre: "", monto: "", checked: true, borrador: true, temporal };
+    cambiarDetalle(({ lineas }) => ({ lineas: [...lineas, temporal ? { ...borrador, tono: "blue" } : borrador] }));
+  }
+
+  // Sin nombre se descarta; si repite un concepto existente, se usa ese.
+  function confirmarBorrador(idConcepto) {
+    cambiarDetalle(({ lineas }) => {
+      const borrador = lineas.find((linea) => linea.idConcepto === idConcepto);
+      if (!borrador?.borrador) return {};
+      const resto = lineas.filter((linea) => linea !== borrador);
+      if (!borrador.nombre.trim()) return { lineas: resto };
+      const existente = resto.find((linea) => mismoNombre(linea.nombre, borrador.nombre));
+      if (!existente) return { lineas: lineas.map((linea) => (linea === borrador ? { ...linea, nombre: linea.nombre.trim() } : linea)) };
+      return {
+        lineas: resto.map((linea) => (linea === existente ? { ...linea, checked: true, monto: borrador.monto || linea.monto } : linea)),
+      };
+    });
+  }
+
+  async function crearBorradores() {
+    const borradores = detalle.lineas.filter((linea) => linea.borrador && linea.nombre.trim());
+    const creados = new Map();
+    const conCreados = (lineas) => lineas
+      .filter((linea) => !linea.borrador || linea.nombre.trim())
+      .map((linea) => {
+        const concepto = creados.get(linea.idConcepto);
+        return concepto ? { ...linea, idConcepto: concepto.id, nombre: concepto.nombre, borrador: false } : linea;
+      });
+    if (!borradores.length) return conCreados(detalle.lineas);
+
+    setGuardando(true);
+    try {
+      for (const borrador of borradores) {
+        creados.set(borrador.idConcepto, await api.crearConceptoPago({ nombre: borrador.nombre.trim(), temporal: borrador.temporal }));
+      }
+      return conCreados(detalle.lineas);
+    } catch (error) {
+      mostrarAviso({ tipo: "error", titulo: "No se pudo crear el concepto", mensaje: error.message });
+      return null;
+    } finally {
+      if (creados.size) cambiarDetalle(({ lineas }) => ({ lineas: conCreados(lineas) }));
+      setGuardando(false);
+    }
   }
 
   async function ejecutar(accion, titulo, mensaje) {
@@ -238,12 +267,10 @@ export default function usePagosYCobros() {
     cambiarDetalle(() => ({ porcentaje }));
   }
 
-  function cambiarNota(nota) {
-    cambiarDetalle(() => ({ nota }));
-  }
-
-  function enviar() {
-    const conceptos = detalle.lineas
+  async function enviar() {
+    const lineas = await crearBorradores();
+    if (!lineas) return false;
+    const conceptos = lineas
       .filter(estaIncluida)
       .map((linea) => ({ idConcepto: linea.idConcepto, monto: parseAmount(linea.monto) }));
     const registro = detalle.registro;
@@ -288,13 +315,13 @@ export default function usePagosYCobros() {
   }
 
   function aprobar() {
-    if (idRevision || persona.tipo === "Locatario") return decidirPago();
+    if (persona.tipo === "Locatario") return decidirPago();
     return ejecutar(() => api.marcarCobroPagado(detalle.registro.id), "Liquidación pagada", `${persona.nombre}: la liquidación se marcó como pagada.`);
   }
 
   function decidirPago(motivo) {
-    const pago = idRevision ? revision.pago : detalle.registro;
-    const nombre = idRevision ? `${pago.nombre} ${pago.apellido}` : persona.nombre;
+    const pago = detalle.registro;
+    const nombre = persona.nombre;
     const comprobante = pago.comprobantes?.[0];
     const idComprobante = pago.estado === "En revision" && comprobante?.estado === "PENDIENTE"
       ? comprobante.id
@@ -304,44 +331,12 @@ export default function usePagosYCobros() {
       : ejecutar(() => api.aprobarPago(pago.id, undefined, idComprobante), "Pago aprobado", `Se aprobó el pago de ${nombre}.`);
   }
 
-  async function agregarConcepto(nombre, monto, temporal) {
-    const tono = temporal ? "blue" : "green";
-    const existente = detalle.lineas.find(
-      (linea) => linea.nombre.toLocaleLowerCase("es-AR") === nombre.toLocaleLowerCase("es-AR"),
-    );
-
-    if (existente) {
-      actualizarLinea(existente.idConcepto, { monto, checked: true, tono });
-      mostrarAviso({ tipo: "info", titulo: "Concepto agregado", mensaje: `${existente.nombre} se agregó al detalle.` });
-      return true;
-    }
-
-    setGuardando(true);
-    try {
-      const concepto = await api.crearConceptoPago({ nombre });
-      cambiarDetalle(({ lineas }) => ({
-        lineas: [...lineas, { idConcepto: concepto.id, nombre: concepto.nombre, monto, checked: true, tono }],
-      }));
-      mostrarAviso({ tipo: "info", titulo: "Concepto agregado", mensaje: `${concepto.nombre} se agregó al detalle.` });
-      return true;
-    } catch (error) {
-      mostrarAviso({ tipo: "error", titulo: "No se pudo agregar el concepto", mensaje: error.message });
-      return false;
-    } finally {
-      setGuardando(false);
-    }
-  }
-
   function subirComprobanteCobro(archivo) {
     return ejecutar(
       () => api.subirComprobanteCobro(detalle.registro.id, archivo),
       "Comprobante cargado",
       "El comprobante quedó asociado a la liquidación.",
     );
-  }
-
-  function actualizarPendientes() {
-    setIntentosPendientes((cantidad) => cantidad + 1);
   }
 
   return {
@@ -355,21 +350,16 @@ export default function usePagosYCobros() {
     cargando,
     guardando,
     error: error || (!cargando ? estado?.error : ""),
-    pendientes,
-    cambiarPaginaPendientes: listaPendientes.cambiarPagina,
-    idRevision,
-    revision,
-    elegirRevision,
-    actualizarPendientes,
     elegir,
     cambiarPeriodo,
     actualizarLinea,
+    quitarLinea,
+    agregarBorrador,
+    confirmarBorrador,
     cambiarComision,
-    cambiarNota,
     enviar,
     aprobar,
     rechazar: decidirPago,
-    agregarConcepto,
     subirComprobanteCobro,
   };
 }

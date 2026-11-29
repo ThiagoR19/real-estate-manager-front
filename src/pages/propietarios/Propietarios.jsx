@@ -23,7 +23,7 @@ const prepararPropietario = (propietario) => ({
   correo: propietario.correo || "",
   telefono: propietario.telefono || "",
   direccion: propietario.direccion || "",
-  unidad: "",
+  unidad: propietario.cantidadPropiedades > 1 ? `y ${propietario.cantidadPropiedades - 1} más` : "",
   estado: propietario.activo ? "Activo" : "Inactivo",
 });
 
@@ -41,8 +41,8 @@ function FilaPropietario({ propietario, onEdit, onDelete, onGenerateActivation }
         <div className="propietarios__person">
           <span className={`propietarios__avatar ${avatarClass(propietario.nombre, propietario.apellido)}`}>{propietario.iniciales}</span>
           <span className="propietarios__person-copy">
-            <strong>{propietario.nombreCompleto}</strong>
-            <small>DNI {propietario.dni}</small>
+            <strong title={propietario.nombreCompleto}>{propietario.nombreCompleto}</strong>
+            <small title={`DNI ${propietario.dni}`}>DNI {propietario.dni}</small>
           </span>
         </div>
       </td>
@@ -66,8 +66,8 @@ function FilaPropietario({ propietario, onEdit, onDelete, onGenerateActivation }
         <div className="propietarios__propiedad">
           <img className="propietarios__propiedad-image" src={propertyImage} alt="" />
           <span>
-            <strong>{propietario.propiedad || "Sin propiedad asignada"}</strong>
-            <small>{propietario.unidad}</small>
+            <strong title={propietario.propiedad || "Sin propiedad asignada"}>{propietario.propiedad || "Sin propiedad asignada"}</strong>
+            <small title={propietario.unidad || undefined}>{propietario.unidad}</small>
           </span>
         </div>
       </td>

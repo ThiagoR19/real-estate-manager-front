@@ -1023,3 +1023,24 @@
     transition: none;
   }
 }
+
+.cobros__empty-propiedad {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+  color: #213d92;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cobros__empty-propiedad select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #c9d5e6;
+  border-radius: 8px;
+  background: #fff;
+  color: #213d92;
+  font: inherit;
+  font-weight: 500;
+}
