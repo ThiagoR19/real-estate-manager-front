@@ -43,13 +43,6 @@ function DetallePropiedad({ propiedad }) {
     { label: "Agente asignado", value: propiedad.agente || "A confirmar", icon: userIcon },
   ];
 
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = propiedad.nombre;
-    return () => {
-      document.title = previousTitle;
-    };
-  }, [propiedad.nombre]);
 
   function cambiarImagen(direction) {
     setActiveImage((current) => (current + direction + fotos.length) % fotos.length);
@@ -65,6 +58,7 @@ function DetallePropiedad({ propiedad }) {
 
   return (
     <>
+      <title>{propiedad.nombre}</title>
       <h1>{propiedad.nombre}</h1>
 
       <div className="propiedad-publica__layout">

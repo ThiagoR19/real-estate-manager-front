@@ -16,6 +16,7 @@ const DURACION_SALIDA = 900;
 
 export default function Registro() {
   const panelRef = useRef(null);
+  const marcaRef = useRef(null);
 
   const [saliendo, setSaliendo] = useState(false);
   const [variablesSalida, setVariablesSalida] = useState({});
@@ -81,7 +82,7 @@ export default function Registro() {
     if (saliendo) return;
 
     const panel = panelRef.current;
-    const marca = panel.querySelector(".Registro__marca").getBoundingClientRect();
+    const marca = marcaRef.current.getBoundingClientRect();
     const esMobile = window.matchMedia("(max-width: 768px)").matches;
 
 
@@ -104,7 +105,7 @@ export default function Registro() {
       style={variablesSalida}
     >
       <section className="Registro__panel" ref={panelRef}>
-        <Marca oscura className="Registro__marca" />
+        <Marca oscura className="Registro__marca" ref={marcaRef} />
 
         <form className="Registro__formulario" onSubmit={enviarFormulario}>
           <header className="Registro__encabezado">

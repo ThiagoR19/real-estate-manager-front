@@ -2,9 +2,9 @@ import "./Marca.css";
 
 import { agiLogo } from "../../assets/icons";
 
-export default function Marca({ oscura = false, className = "" }) {
+export default function Marca({ oscura = false, className = "", ref }) {
   return (
-    <div className={`Marca ${oscura ? "Marca--oscura" : ""} ${className}`}>
+    <div ref={ref} className={`Marca ${oscura ? "Marca--oscura" : ""} ${className}`}>
       <span className="Marca__logo">
         <img src={agiLogo} alt="Logo AGI" />
       </span>
