@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import useListadoPaginado from "./useListadoPaginado.js";
+import useListadoInfinito from "./useListadoInfinito.js";
 import { api } from "../services/api.js";
 
 const MESES = [
@@ -64,12 +65,12 @@ export default function useHistorialPeriodos(listar, consultar, tipo = "pagos") 
   const contratos = etiquetarContratos(catalogo.datos.map((contrato) => ({ ...contrato, idContrato: contrato.id })));
   const idContrato = contratoElegido ?? contratos[0]?.idContrato;
   const filtros = { idContrato, anio: anio || undefined };
-  const listado = useListadoPaginado(listar, { filtros, limite: 12, habilitada: Boolean(idContrato), version: recargas });
+  const listado = useListadoInfinito(listar, { filtros, limite: 12, habilitada: Boolean(idContrato), version: recargas });
   const totalContrato = useListadoPaginado(listar, { filtros: { idContrato }, limite: 1, habilitada: Boolean(idContrato), version: recargas });
   const aprobados = useListadoPaginado(listar, { filtros: { idContrato, estado: tipo === "cobros" ? "Liquidado" : "Aprobado" }, limite: 1, habilitada: Boolean(idContrato), version: recargas });
   const rechazados = useListadoPaginado(listar, { filtros: { idContrato, estado: tipo === "cobros" ? "Pendiente" : "Rechazado" }, limite: 1, habilitada: Boolean(idContrato), version: recargas });
   const enviados = useListadoPaginado(listar, { filtros: { idContrato, enviados: "1" }, limite: 1, habilitada: Boolean(idContrato) && tipo === "pagos", version: recargas });
-  const cargando = catalogo.cargando || listado.cargando;
+  const cargando = catalogo.cargando || (listado.cargando && !listado.datos.length);
   const items = cargando ? null : listado.datos;
   const delContrato = listado.datos;
   const seleccionado = delContrato.find((item) => item.id === periodoElegido || item.periodo === periodoElegido) ?? delContrato[0] ?? null;
@@ -111,8 +112,8 @@ export default function useHistorialPeriodos(listar, consultar, tipo = "pagos") 
   }
   return {
     items, error: catalogo.error || listado.error, contratos, contrato, delContrato, anios, anio,
-    cambiarAnio: setAnio, seleccionado, detalle, cargando,
-    catalogo, listado,
+    seleccionado, detalle, cargando,
+    cargarMasPeriodos: { activa: listado.hayMas && !listado.cargando && !listado.error, alLlegar: listado.cargarMas },
     totales: { total: totalContrato.paginacion?.total, aprobados: aprobados.paginacion?.total, rechazados: rechazados.paginacion?.total, enviados: enviados.paginacion?.total },
     errorResumen: totalContrato.error || aprobados.error || rechazados.error || enviados.error,
     cargandoDetalle: Boolean(clave) && estado.clave !== clave,

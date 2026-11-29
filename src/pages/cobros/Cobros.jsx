@@ -1,4 +1,4 @@
-import ControlesHistorial from "../../components/paginacion/ControlesHistorial.jsx";
+import CargaAlFinal from "../../components/paginacion/CargaAlFinal.jsx";
 import { useEffect, useRef, useState } from "react";
 import { buildingColumnsIcon, calendarIcon, checkIcon, downloadIcon, fileLinesIcon, imageIcon, optionsIcon, paperPlaneIcon, xIcon, } from "../../assets/icons";
 import { Boton, mostrarAviso } from "../../components";
@@ -90,10 +90,22 @@ export default function Cobros() {
   if (!items || !items.length || !cobroSeleccionado) {
     return (
       <main id="cobros" className="cobros--sin-periodos">
-        <ControlesHistorial historial={historial} />
         <section className="cobros__empty-page">
           <h1>Zona de cobro</h1>
-          <p role="status">{historial.error || (items ? "Todavía no tenés liquidaciones registradas." : "Cargando cobros…")}</p>
+          {items && contratos.length > 1 && (
+            <label className="cobros__empty-propiedad">
+              <span>Propiedad</span>
+              <select
+                value={contrato?.idContrato ?? ""}
+                onChange={(event) => historial.elegirContrato(Number(event.target.value))}
+              >
+                {contratos.map((item) => (
+                  <option key={item.idContrato} value={item.idContrato}>{item.etiqueta}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <p role="status">{historial.error || (items ? "Todavía no tenés liquidaciones registradas en esta propiedad." : "Cargando cobros…")}</p>
           {historial.error && <Boton text="Reintentar" onClick={historial.recargar} />}
         </section>
       </main>
@@ -104,7 +116,6 @@ export default function Cobros() {
 
   return (
     <main id="cobros">
-      <ControlesHistorial historial={historial} />
       <div className="pago-movil__toolbar">
         <SelectDesplegable
           label="Propiedad"
@@ -233,6 +244,7 @@ export default function Cobros() {
               </section>
             );
           })}
+          <CargaAlFinal {...historial.cargarMasPeriodos} />
         </div>
       </aside>
 
