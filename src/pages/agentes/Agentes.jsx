@@ -67,18 +67,26 @@ function FilaAgente({ agente, onEdit, onDelete, onGenerateActivation }) {
   );
 }
 
+const CAMPOS_AGENTE = ["nombre", "apellido", "correo", "telefono", "direccion", "dni"];
+
 function AgenteModal({ agente, areas, onClose, onSubmit }) {
+  const [formulario, setFormulario] = useState(() => Object.fromEntries(CAMPOS_AGENTE.map((campo) => [campo, agente?.[campo] || ""])));
   const [areaId, setAreaId] = useState(String(agente?.idArea ?? ""));
   const selectedArea = areas.find((area) => String(area.id) === areaId);
+  const campo = (nombre) => ({
+    name: nombre,
+    value: formulario[nombre],
+    onChange: (evento) => setFormulario((actual) => ({ ...actual, [nombre]: evento.target.value })),
+  });
 
   async function enviarFormulario(event) {
     event.preventDefault();
-    const body = Object.fromEntries(new FormData(event.currentTarget));
+    const body = { ...formulario };
     if (agente) {
       delete body.dni;
       for (const key of Object.keys(body)) if (body[key] === "") body[key] = null;
     }
-    body.idArea = body.idArea ? Number(body.idArea) : null;
+    body.idArea = selectedArea ? Number(areaId) : null;
 
     try {
       await onSubmit(body);
@@ -97,25 +105,24 @@ function AgenteModal({ agente, areas, onClose, onSubmit }) {
         <div className="gestion-modal__card">
           <div className="gestion-modal__fields">
             <CampoModal label="Nombre">
-              <EntradaModal name="nombre" defaultValue={agente?.nombre || ""} placeholder="Nombre" required={!agente} />
+              <EntradaModal {...campo("nombre")} placeholder="Nombre" required={!agente} />
             </CampoModal>
             <CampoModal label="Apellido">
-              <EntradaModal name="apellido" defaultValue={agente?.apellido || ""} placeholder="Apellido" required={!agente} />
+              <EntradaModal {...campo("apellido")} placeholder="Apellido" required={!agente} />
             </CampoModal>
             <CampoModal label="Correo">
-              <EntradaModal name="correo" type="email" defaultValue={agente?.correo || ""} placeholder="ejemplo@gmail.com" />
+              <EntradaModal {...campo("correo")} type="email" placeholder="ejemplo@gmail.com" />
             </CampoModal>
             <CampoModal label="Teléfono">
-              <EntradaModal name="telefono" defaultValue={agente?.telefono || ""} placeholder="2133 123123" />
+              <EntradaModal {...campo("telefono")} placeholder="2133 123123" />
             </CampoModal>
             <CampoModal label="Dirección">
-              <EntradaModal name="direccion" defaultValue={agente?.direccion || ""} placeholder="Av. San Martín 12" />
+              <EntradaModal {...campo("direccion")} placeholder="Av. San Martín 12" />
             </CampoModal>
             <CampoModal label="DNI">
-              <EntradaModal name="dni" defaultValue={agente?.dni || ""} placeholder="12123123" required pattern="[0-9]{7,8}" inputMode="numeric" readOnly={Boolean(agente)} />
+              <EntradaModal {...campo("dni")} placeholder="12123123" required pattern="[0-9]{7,8}" inputMode="numeric" readOnly={Boolean(agente)} />
             </CampoModal>
             <CampoModal label="Zona">
-              <input type="hidden" name="idArea" value={selectedArea ? areaId : ""} />
               <ModalSelect
                 label="Zona"
                 icon={locationDotIcon}

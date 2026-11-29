@@ -31,13 +31,16 @@ const passwordFields = [
   },
 ];
 
-const Campo = memo(function Campo({ field, placeholder }) {
+const CAMBIOS_VACIOS = Object.fromEntries([...personalFields, ...passwordFields].map(({ id }) => [id, ""]));
+
+const Campo = memo(function Campo({ field, placeholder, valor, alCambiar }) {
   return (
     <label className="perfil__field" htmlFor={field.id}>
       <span className="perfil__field-label">{field.label}</span>
       <span className="perfil__field-control">
         <img className="perfil__field-icon" src={field.icon} alt="" />
-        <input id={field.id} name={field.id} placeholder={placeholder} required={field.required} />
+        <input id={field.id} name={field.id} placeholder={placeholder} required={field.required}
+          value={valor} onChange={(evento) => alCambiar(field.id, evento.target.value)} />
       </span>
     </label>
   );
@@ -61,7 +64,7 @@ const CampoSoloLectura = memo(function CampoSoloLectura({ field, value }) {
   );
 });
 
-const CampoContrasena = memo(function CampoContrasena({ field, visible, onToggle }) {
+const CampoContrasena = memo(function CampoContrasena({ field, visible, onToggle, valor, alCambiar }) {
   return (
     <label className="perfil__field" htmlFor={field.id}>
       <span className="perfil__field-label">
@@ -75,6 +78,8 @@ const CampoContrasena = memo(function CampoContrasena({ field, visible, onToggle
           type={visible ? "text" : "password"}
           placeholder={field.placeholder}
           required={field.required}
+          value={valor}
+          onChange={(evento) => alCambiar(field.id, evento.target.value)}
         />
         <button
           className="perfil__password-toggle"
@@ -97,7 +102,12 @@ export default function Perfil() {
   const [photoUploading, setPhotoUploading] = useState(false);
   const [photoLoadError, setPhotoLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [cambios, setCambios] = useState(CAMBIOS_VACIOS);
   const [, navigate] = useLocation();
+
+  const cambiarCampo = useCallback((id, valor) => {
+    setCambios((actuales) => ({ ...actuales, [id]: valor }));
+  }, []);
 
   const showProfile = useCallback((updated, token) => {
     setProfile(updated);
@@ -133,16 +143,13 @@ export default function Perfil() {
 
   const enviarFormulario = async (e) => {
     e.preventDefault();
-    const form = e.currentTarget;
     setSaving(true);
 
-    const values = Object.fromEntries(new FormData(form));
+    const payload = Object.fromEntries(personalFields.map(({ id }) => [id, cambios[id].trim()]).filter(([, value]) => value !== ""),);
 
-    const payload = Object.fromEntries(personalFields.map(({ id }) => [id, String(values[id] ?? "").trim()]).filter(([, value]) => value !== ""),);
-
-    const contraseñaActual = values["current-password"];
-    const contraseñaNueva = values["new-password"];
-    const confirmarContraseña = values["confirm-password"];
+    const contraseñaActual = cambios["current-password"];
+    const contraseñaNueva = cambios["new-password"];
+    const confirmarContraseña = cambios["confirm-password"];
 
     try {
       if (Object.keys(payload).length > 0) {
@@ -163,7 +170,7 @@ export default function Perfil() {
         contraseñaNueva ||
         confirmarContraseña
       ) {
-        form.reset();
+        setCambios(CAMBIOS_VACIOS);
         mostrarAviso({ tipo: "exito", titulo: "Cambios guardados", mensaje: "La información de tu perfil se actualizó correctamente." });
       }
     } catch (error) {
@@ -307,6 +314,8 @@ export default function Perfil() {
                   key={field.id}
                   field={field}
                   placeholder={profile[field.id] ? profile[field.id] : field.label}
+                  valor={cambios[field.id]}
+                  alCambiar={cambiarCampo}
                 />
               ))}
               <CampoSoloLectura field={{ id: "dni", label: "DNI", icon: addressCardIcon }} value={profile.dni} />
@@ -335,6 +344,8 @@ export default function Perfil() {
                   field={field}
                   visible={Boolean(visiblePasswords[field.id])}
                   onToggle={togglePassword}
+                  valor={cambios[field.id]}
+                  alCambiar={cambiarCampo}
                 />
               ))}
             </div>
