@@ -19,7 +19,8 @@ export default function CampoTexto({
   maxLength,
   inputMode,
   pattern,
-  defaultValue,
+  valor,
+  alCambiar,
 }) {
   const [mostrar, setMostrar] = useState(false);
 
@@ -46,7 +47,8 @@ export default function CampoTexto({
           maxLength={maxLength}
           inputMode={inputMode}
           pattern={pattern}
-          defaultValue={defaultValue}
+          value={valor}
+          onChange={(evento) => alCambiar(evento.target.value)}
         />
 
         {conOjo && (

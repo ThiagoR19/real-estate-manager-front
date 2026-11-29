@@ -7,12 +7,6 @@ import { PublicPropertySkeleton } from "../../components/skeleton/PublicSkeleton
 import propertyImage from "../../assets/fondoCasa.png";
 import "./PropiedadPublica.css";
 
-function IconoPropiedad({ src, className = "" }) {
-  return (
-    <img className={`propiedad-publica__icon ${className}`} src={src} alt="" aria-hidden="true" />
-  );
-}
-
 function usarImagenPorDefecto(event) {
   if (event.currentTarget.dataset.porDefecto) return;
   event.currentTarget.dataset.porDefecto = "true";
@@ -24,7 +18,7 @@ function formatearPrecio(precio, moneda) {
   return `${moneda} ${new Intl.NumberFormat("es-AR").format(precio)}`;
 }
 
-function linkWhatsapp(telefono, nombrePropiedad) {
+function enlaceWhatsapp(telefono, nombrePropiedad) {
   const numero = telefono.replace(/\D/g, "");
   const texto = encodeURIComponent(`Hola, me interesa la propiedad "${nombrePropiedad}".`);
   return `https://wa.me/${numero}?text=${texto}`;
@@ -49,21 +43,14 @@ function DetallePropiedad({ propiedad }) {
     { label: "Agente asignado", value: propiedad.agente || "A confirmar", icon: userIcon },
   ];
 
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = propiedad.nombre;
-    return () => {
-      document.title = previousTitle;
-    };
-  }, [propiedad.nombre]);
 
-  function changeImage(direction) {
+  function cambiarImagen(direction) {
     setActiveImage((current) => (current + direction + fotos.length) % fotos.length);
   }
 
-  function contactAgent() {
+  function contactarAgente() {
     if (propiedad.telefonoAgente) {
-      window.open(linkWhatsapp(propiedad.telefonoAgente, propiedad.nombre), "_blank", "noopener");
+      window.open(enlaceWhatsapp(propiedad.telefonoAgente, propiedad.nombre), "_blank", "noopener");
       return;
     }
     mostrarAviso({ tipo: "info", titulo: "Contacto no disponible", mensaje: "Esta propiedad no tiene un teléfono de contacto publicado." });
@@ -71,6 +58,7 @@ function DetallePropiedad({ propiedad }) {
 
   return (
     <>
+      <title>{propiedad.nombre}</title>
       <h1>{propiedad.nombre}</h1>
 
       <div className="propiedad-publica__layout">
@@ -88,7 +76,7 @@ function DetallePropiedad({ propiedad }) {
                     className="propiedad-publica__gallery-arrow propiedad-publica__gallery-arrow--previous"
                     type="button"
                     aria-label="Imagen anterior"
-                    onClick={() => changeImage(-1)}
+                    onClick={() => cambiarImagen(-1)}
                   >
                     <img className="izquierda" src={angleDownIcon} alt="" />
                   </button>
@@ -96,14 +84,14 @@ function DetallePropiedad({ propiedad }) {
                     className="propiedad-publica__gallery-arrow propiedad-publica__gallery-arrow--next"
                     type="button"
                     aria-label="Imagen siguiente"
-                    onClick={() => changeImage(1)}
+                    onClick={() => cambiarImagen(1)}
                   >
                     <img className="derecha" src={angleDownIcon} alt="" />
                   </button>
                 </>
               )}
               <span className="propiedad-publica__gallery-counter">
-                <IconoPropiedad src={cameraIcon} />
+                <img className="propiedad-publica__icon" src={cameraIcon} alt="" aria-hidden="true" />
                 {activeImage + 1}/{fotos.length}
               </span>
             </div>
@@ -130,7 +118,7 @@ function DetallePropiedad({ propiedad }) {
             {stats.map((stat) => (
               <article className="propiedad-publica__stat-card" key={stat.label}>
                 <span className="propiedad-publica__stat-icon-wrap">
-                  <IconoPropiedad src={stat.icon} />
+                  <img className="propiedad-publica__icon" src={stat.icon} alt="" aria-hidden="true" />
                 </span>
                 <strong>{stat.label}</strong>
                 <span className="propiedad-publica__stat-value">{stat.value ?? "-"}</span>
@@ -145,7 +133,7 @@ function DetallePropiedad({ propiedad }) {
             <small>
               {propiedad.tipo} · {propiedad.operacion}
             </small>
-            <button type="button" onClick={contactAgent}>
+            <button type="button" onClick={contactarAgente}>
               {propiedad.operacion}
             </button>
           </div>
@@ -156,7 +144,7 @@ function DetallePropiedad({ propiedad }) {
           <div className="propiedad-publica__details">
             {details.map((detail) => (
               <div className="propiedad-publica__detail-row" key={detail.label}>
-                <IconoPropiedad src={detail.icon} />
+                <img className="propiedad-publica__icon" src={detail.icon} alt="" aria-hidden="true" />
                 <strong>{detail.label}</strong>
                 <span>{detail.value}</span>
               </div>
@@ -168,12 +156,12 @@ function DetallePropiedad({ propiedad }) {
               <ul className="propiedad-publica__services-list">
                 {propiedad.servicios.map((servicio) => (
                   <li key={servicio.id}>
-                    <IconoPropiedad src={{
+                    <img className="propiedad-publica__icon" src={{
                       Agua: dropletIcon,
                       Gas: fireFlameSimpleIcon,
                       Luz: boltIcon,
                       Estacionamiento: carIcon,
-                    }[servicio.nombre] || checkIcon} />
+                    }[servicio.nombre] || checkIcon} alt="" aria-hidden="true" />
                     <span>{servicio.nombre}</span>
                   </li>
                 ))}
@@ -185,7 +173,7 @@ function DetallePropiedad({ propiedad }) {
         </section>
       </div>
 
-      <button className="propiedad-publica__contact" type="button" onClick={contactAgent}>
+      <button className="propiedad-publica__contact" type="button" onClick={contactarAgente}>
         <img src={whatsappIcon} alt="" />
         Contactar
       </button>
@@ -213,11 +201,11 @@ export default function PropiedadPublica() {
     let activo = true;
     api.propiedadPublica(id)
       .then((propiedad) => activo && setEstado({ id, propiedad }))
-      .catch((causa) => {
-        console.error(causa);
+      .catch((error) => {
+        console.error(error);
         if (activo) {
           setEstado({ id, propiedad: null });
-          mostrarAviso({ tipo: "error", titulo: "No se pudo cargar la propiedad", mensaje: causa.message });
+          mostrarAviso({ tipo: "error", titulo: "No se pudo cargar la propiedad", mensaje: error.message });
         }
       });
     return () => {

@@ -48,13 +48,9 @@ const filtrosDe = (operacion) => [
   },
 ];
 
-function paramsDeBusqueda(operacion, formulario) {
-  const datos = new FormData(formulario);
+function paramsDeBusqueda(operacion, filtros) {
   const params = new URLSearchParams({ filter: operacion === "Alquilar" ? "rent" : "buy" });
-
-  const ubicacion = datos.get("ubicacion");
-  const habitaciones = datos.get("habitaciones");
-  const presupuesto = datos.get("presupuesto");
+  const { ubicacion, habitaciones, presupuesto } = filtros;
 
   if (ubicacion) params.set("ubicacion", ubicacion);
   if (habitaciones) params.set("habitaciones", habitaciones);
@@ -71,6 +67,7 @@ function paramsDeBusqueda(operacion, formulario) {
 export default function BuscadorPropiedades({ className = "" }) {
   const [, navegar] = useLocation();
   const [operacion, setOperacion] = useState(operaciones[0]);
+  const [filtros, setFiltros] = useState({});
   const [direccion, setDireccion] = useState("derecha");
   const [indicador, setIndicador] = useState(null);
   const pestanasRef = useRef(null);
@@ -98,11 +95,12 @@ export default function BuscadorPropiedades({ className = "" }) {
       operaciones.indexOf(nombre) > operaciones.indexOf(operacion) ? "derecha" : "izquierda",
     );
     setOperacion(nombre);
+    setFiltros({});
   };
 
   const buscar = (e) => {
     e.preventDefault();
-    navegar(`/propiedades-publicas?${paramsDeBusqueda(operacion, e.currentTarget)}`);
+    navegar(`/propiedades-publicas?${paramsDeBusqueda(operacion, filtros)}`);
   };
 
   return (
@@ -135,7 +133,8 @@ export default function BuscadorPropiedades({ className = "" }) {
         className={`BuscadorPropiedades__campos BuscadorPropiedades__campos--desde-${direccion}`}
       >
         {filtrosDe(operacion).map((filtro) => (
-          <FiltroSelect key={filtro.id} {...filtro} />
+          <FiltroSelect key={filtro.id} {...filtro} valor={filtros[filtro.name] ?? ""}
+            alCambiar={(valor) => setFiltros((actuales) => ({ ...actuales, [filtro.name]: valor }))} />
         ))}
 
         <button type="submit" className="BuscadorPropiedades__boton">

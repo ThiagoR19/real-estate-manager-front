@@ -1,8 +1,12 @@
+import { assetUrl } from "../../utils/assetUrl.js";
 import { useEffect, useState } from "react";
 import { clockIcon, calendarIcon, envelopeIcon, locationDotIcon, magnifyingGlassIcon, peopleIcon, phoneIcon, plusIcon, xIcon } from "../../assets/icons";
-import { SelectDesplegable, Boton, PildoraResumen, GestionModal, AccionesModal, CampoModal, EntradaModal, ModalSelect, ConfirmarEliminacionModal, AccionesEntidad, AvisoEnlaceActivacion, Paginacion, usePaginacion, mostrarAviso } from "../../components";
+import { Boton, FiltroListado, PildoraResumen, GestionModal, AccionesModal, CampoModal, EntradaModal, ModalSelect, ConfirmarEliminacionModal, AccionesEntidad, AvisoEnlaceActivacion, mostrarAviso } from "../../components";
 import { api } from "../../services/api.js";
-import PageSkeleton from "../../components/skeleton/PageSkeleton";
+import useListadoPaginado from "../../hooks/useListadoPaginado.js";
+import useTotalListado from "../../hooks/useTotalListado.js";
+import EstadoListado from "../../components/paginacion/EstadoListado.jsx";
+import PaginacionServidor from "../../components/paginacion/PaginacionServidor.jsx";
 import avatarClass from "../../utils/avatarClass.js";
 import initials from "../../utils/initials.js";
 import "./Agentes.css";
@@ -12,66 +16,49 @@ function enlaceActivacion(activacion) {
   return activacion?.codigo ? `${window.location.origin}/activar?codigo=${encodeURIComponent(activacion.codigo)}` : "";
 }
 
-function FiltroZona({ value, onChange, zones }) {
-  return (
-    <SelectDesplegable
-      label="Zona"
-      placeholder="Zona"
-      value={value}
-      options={zones}
-      onChange={onChange}
-      icon={locationDotIcon}
-      className="agentes__filter"
-      triggerClassName="agentes__filter-trigger"
-      iconClassName="agentes__filter-icon"
-      chevronClassName="agentes__filter-chevron"
-    />
-  );
-}
-
-function FilaAgente({ agent, onEdit, onDelete, onGenerateActivation }) {
-  const name = `${agent.nombre || ""} ${agent.apellido || ""}`.trim() || `DNI ${agent.dni}`;
+function FilaAgente({ agente, onEdit, onDelete, onGenerateActivation }) {
+  const nombre = `${agente.nombre || ""} ${agente.apellido || ""}`.trim() || `DNI ${agente.dni}`;
   return (
     <tr>
       <td data-label="Agente">
         <div className="agentes__person">
-          <span className={`agentes__avatar ${avatarClass(agent.nombre, agent.apellido)}`}>
-            {agent.urlFotoPerfil ? (
-              <img src={api.urlRecurso(agent.urlFotoPerfil)} alt="" />
+          <span className={`agentes__avatar ${avatarClass(agente.nombre, agente.apellido)}`}>
+            {agente.urlFotoPerfil ? (
+              <img src={assetUrl(agente.urlFotoPerfil)} alt="" />
             ) : (
-              initials(agent.nombre, agent.apellido)
+              initials(agente.nombre, agente.apellido)
             )}
           </span>
           <span className="agentes__person-copy">
-            <strong>{name}</strong>
-            <small>DNI {agent.dni || "—"}</small>
+            <strong>{nombre}</strong>
+            <small>DNI {agente.dni || "—"}</small>
           </span>
         </div>
       </td>
       <td data-label="Correo">
         <span className="agentes__contact">
           <img src={envelopeIcon} alt="" />
-          {agent.correo || "—"}
+          {agente.correo || "—"}
         </span>
       </td>
       <td data-label="Teléfono">
         <span className="agentes__contact">
           <img src={phoneIcon} alt="" />
-          {agent.telefono || "—"}
+          {agente.telefono || "—"}
         </span>
       </td>
       <td data-label="Zona">
-        <strong>{agent.zona || "Sin asignar"}</strong>
+        <strong>{agente.zona || "Sin asignar"}</strong>
       </td>
       <td data-label="Acciones" className="agentes__actions-cell">
         <AccionesEntidad
-          entity="agente"
-          name={name}
-          onEdit={() => onEdit(agent)}
-          onDelete={() => onDelete(agent)}
+          entidad="agente"
+          nombre={nombre}
+          onEdit={() => onEdit(agente)}
+          onDelete={() => onDelete(agente)}
           onGenerateActivation={
-            agent.estadoCuenta === "PENDIENTE_ACTIVACION"
-              ? () => onGenerateActivation(agent)
+            agente.estadoCuenta === "PENDIENTE_ACTIVACION"
+              ? () => onGenerateActivation(agente)
               : undefined
           }
         />
@@ -80,55 +67,62 @@ function FilaAgente({ agent, onEdit, onDelete, onGenerateActivation }) {
   );
 }
 
-function AgenteModal({ agent, areas, onClose, onSubmit }) {
-  const [areaId, setAreaId] = useState(String(agent?.idArea ?? ""));
-  const selectedArea = areas.find((area) => String(area.id) === areaId);
+const CAMPOS_AGENTE = ["nombre", "apellido", "correo", "telefono", "direccion", "dni"];
 
-  async function submit(event) {
+function AgenteModal({ agente, areas, onClose, onSubmit }) {
+  const [formulario, setFormulario] = useState(() => Object.fromEntries(CAMPOS_AGENTE.map((campo) => [campo, agente?.[campo] || ""])));
+  const [areaId, setAreaId] = useState(String(agente?.idArea ?? ""));
+  const selectedArea = areas.find((area) => String(area.id) === areaId);
+  const campo = (nombre) => ({
+    name: nombre,
+    value: formulario[nombre],
+    onChange: (evento) => setFormulario((actual) => ({ ...actual, [nombre]: evento.target.value })),
+  });
+
+  async function enviarFormulario(event) {
     event.preventDefault();
-    const body = Object.fromEntries(new FormData(event.currentTarget));
-    if (agent) {
+    const body = { ...formulario };
+    if (agente) {
       delete body.dni;
       for (const key of Object.keys(body)) if (body[key] === "") body[key] = null;
     }
-    body.idArea = body.idArea ? Number(body.idArea) : null;
+    body.idArea = selectedArea ? Number(areaId) : null;
 
     try {
       await onSubmit(body);
-    } catch (cause) {
+    } catch (error) {
       mostrarAviso({
         tipo: "error",
-        titulo: agent ? "No se pudo actualizar el agente" : "No se pudo crear el agente",
-        mensaje: cause.message,
+        titulo: agente ? "No se pudo actualizar el agente" : "No se pudo crear el agente",
+        mensaje: error.message,
       });
     }
   }
 
   return (
-    <GestionModal title={agent ? "Editar agente" : "Crear agente"} onClose={onClose}>
-      <form onSubmit={submit}>
+    <GestionModal title={agente ? "Editar agente" : "Crear agente"} onClose={onClose}>
+      <form onSubmit={enviarFormulario}>
         <div className="gestion-modal__card">
           <div className="gestion-modal__fields">
             <CampoModal label="Nombre">
-              <EntradaModal name="nombre" defaultValue={agent?.nombre || ""} placeholder="Nombre" required={!agent} />
+              <EntradaModal {...campo("nombre")} placeholder="Nombre" required={!agente} />
             </CampoModal>
             <CampoModal label="Apellido">
-              <EntradaModal name="apellido" defaultValue={agent?.apellido || ""} placeholder="Apellido" required={!agent} />
+              <EntradaModal {...campo("apellido")} placeholder="Apellido" required={!agente} />
             </CampoModal>
             <CampoModal label="Correo">
-              <EntradaModal name="correo" type="email" defaultValue={agent?.correo || ""} placeholder="ejemplo@gmail.com" />
+              <EntradaModal {...campo("correo")} type="email" placeholder="ejemplo@gmail.com" />
             </CampoModal>
             <CampoModal label="Teléfono">
-              <EntradaModal name="telefono" defaultValue={agent?.telefono || ""} placeholder="2133 123123" />
+              <EntradaModal {...campo("telefono")} placeholder="2133 123123" />
             </CampoModal>
             <CampoModal label="Dirección">
-              <EntradaModal name="direccion" defaultValue={agent?.direccion || ""} placeholder="Av. San Martín 12" />
+              <EntradaModal {...campo("direccion")} placeholder="Av. San Martín 12" />
             </CampoModal>
             <CampoModal label="DNI">
-              <EntradaModal name="dni" defaultValue={agent?.dni || ""} placeholder="12123123" required pattern="[0-9]{7,8}" inputMode="numeric" readOnly={Boolean(agent)} />
+              <EntradaModal {...campo("dni")} placeholder="12123123" required pattern="[0-9]{7,8}" inputMode="numeric" readOnly={Boolean(agente)} />
             </CampoModal>
             <CampoModal label="Zona">
-              <input type="hidden" name="idArea" value={selectedArea ? areaId : ""} />
               <ModalSelect
                 label="Zona"
                 icon={locationDotIcon}
@@ -139,92 +133,80 @@ function AgenteModal({ agent, areas, onClose, onSubmit }) {
             </CampoModal>
           </div>
         </div>
-        <AccionesModal onClose={onClose} submitText={agent ? "Guardar cambios" : "Crear agente"} />
+        <AccionesModal onClose={onClose} submitText={agente ? "Guardar cambios" : "Crear agente"} />
       </form>
     </GestionModal>
   );
 }
 
 export default function Agentes() {
-  const [agents, setAgents] = useState([]);
   const [areas, setAreas] = useState([]);
-  const [visits, setVisits] = useState([]);
-  const [query, setQuery] = useState("");
-  const [zone, setZone] = useState("Todas las zonas");
+  const [errorAreas, setErrorAreas] = useState("");
+  const [revisionAreas, setRevisionAreas] = useState(0);
+  const [textoBusqueda, setTextoBusqueda] = useState("");
   const [modal, setModal] = useState(null);
-  const [pendingDelete, setPendingDelete] = useState(null);
-  const [notice, setNotice] = useState("");
-  const [activationUrl, setActivationUrl] = useState("");
+  const [pendienteEliminar, setPendienteEliminar] = useState(null);
+  const [aviso, setAviso] = useState("");
+  const [enlaceActivacionGenerado, setEnlaceActivacion] = useState("");
 
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const zones = ["Todas las zonas", ...new Set(areas.map((area) => area.nombre))];
-  const visibleAgents = agents.filter(
-    (agent) =>
-      [agent.nombre, agent.apellido, agent.dni, agent.correo, agent.zona].some((value) => String(value ?? "").toLowerCase().includes(query.toLowerCase()),) && (zone === zones[0] || agent.zona === zone),);
-  const today = new Date().toDateString();
-  const todayVisits = visits.filter((visit) => new Date(visit.fecha).toDateString() === today).length;
-  const cancelledVisits = visits.filter((visit) => visit.estado === "Cancelada").length;
-  const { page, totalPages, pageItems, setPage, resetPage } = usePaginacion(visibleAgents);
-
+  const [idArea, setIdArea] = useState();
+  const [version, setVersion] = useState(0);
+  const listado = useListadoPaginado(api.agentes, { busqueda: textoBusqueda, filtros: { idArea }, version });
+  const agentes = listado.datos;
+  const agentesActivos = useTotalListado(api.agentes, { estado: "ACTIVO" }, { version });
+  const agentesPendientes = useTotalListado(api.agentes, { estado: "PENDIENTE_ACTIVACION" }, { version });
+  const opcionesZona = areas.map((area) => ({ valor: area.id, etiqueta: area.nombre }));
+  const recargarTodo = () => setVersion((actual) => actual + 1);
+  const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
+  const visitasHoy = useListadoPaginado(api.visitas, { filtros: { desde: hoy, hasta: hoy }, limite: 1 });
+  const visitasCanceladas = useListadoPaginado(api.visitas, { filtros: { estado: "Cancelada" }, limite: 1 });
   useEffect(() => {
-    let active = true;
-    Promise.all([api.agentes(), api.areas(), api.todasLasVisitas()])
-      .then(([agentRows, areaRows, visitRows]) => {
-        if (!active) return;
-        setAgents(agentRows);
-        setAreas(areaRows);
-        setVisits(visitRows);
-      })
-      .catch((cause) => {
-        if (!active) return;
-        setError(cause.message);
-        mostrarAviso({ tipo: "error", titulo: "No se pudieron cargar los agentes", mensaje: cause.message });
-      })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
+    let activa = true;
+    api.areas().then((filas) => { if (activa) { setAreas(filas); setErrorAreas(""); } })
+      .catch((error) => { if (activa) setErrorAreas(error.message); });
+    return () => { activa = false; };
+  }, [revisionAreas]);
 
-  async function saveAgent(body) {
-    const result = modal.mode === "edit" ? await api.actualizarAgente(modal.person.id, body) : await api.crearAgente(body);
-    setAgents((current) => modal.mode === "edit" ? current.map((agent) => (agent.id === result.id ? result : agent)) : [...current, result],);
-
+  async function guardarAgente(body) {
+    const result =
+      modal.mode === "edit"
+        ? await api.actualizarAgente(modal.persona.id, body)
+        : await api.crearAgente(body);
+    recargarTodo();
     const urlActivacion = enlaceActivacion(result.activacion);
-    setActivationUrl(modal.mode === "edit" ? "" : urlActivacion);
-
-    setNotice(modal.mode === "edit" || !urlActivacion ? "" : "Agente creado. Copiá el enlace y compartilo para que active su cuenta.");
-
-    mostrarAviso({tipo: "exito", titulo: modal.mode === "edit" ? "Agente actualizado" : "Agente creado", mensaje: modal.mode === "edit" ? "Los datos del agente se guardaron." : "El agente ya está en la lista.",});
-
+    setEnlaceActivacion(modal.mode === "edit" ? "" : urlActivacion);
+    setAviso(modal.mode === "edit" || !urlActivacion ? "" : "Agente creado. Copiá el enlace y compartilo para que active su cuenta.");
+    mostrarAviso({
+      tipo: "exito",
+      titulo: modal.mode === "edit" ? "Agente actualizado" : "Agente creado",
+      mensaje: modal.mode === "edit" ? "Los datos del agente se guardaron." : "El agente ya está en la lista.",
+    });
     setModal(null);
   }
 
-  async function generateActivation(agent) {
+  async function generarEnlaceActivacion(agente) {
     try {
-      setError("");
-      const activacion = await api.generarEnlaceAgente(agent.id);
-      
-      setActivationUrl(enlaceActivacion(activacion));
-      setNotice(`Enlace nuevo para ${agent.nombre || `DNI ${agent.dni}`}. Compartilo con el agente para activar su cuenta.`);
-    } catch (cause) {
-      mostrarAviso({ tipo: "error", titulo: "No se pudo generar el enlace", mensaje: cause.message });
+      const activacion = await api.generarEnlaceAgente(agente.id);
+      setEnlaceActivacion(enlaceActivacion(activacion));
+      setAviso(`Enlace nuevo para ${agente.nombre || `DNI ${agente.dni}`}. Compartilo con el agente para activar su cuenta.`);
+    } catch (error) {
+      mostrarAviso({ tipo: "error", titulo: "No se pudo generar el enlace", mensaje: error.message });
     }
   }
 
-  async function deleteAgent() {
+  async function eliminarAgente() {
     try {
-      await api.eliminarAgente(pendingDelete.id);
-      setAgents((current) => current.filter((agent) => agent.id !== pendingDelete.id));
-      setPendingDelete(null);
-      setActivationUrl("");
-      setNotice("");
+      await api.eliminarAgente(pendienteEliminar.id);
+      recargarTodo();
+      setPendienteEliminar(null);
+      setEnlaceActivacion("");
+      setAviso("");
       mostrarAviso({ tipo: "exito", titulo: "Agente eliminado", mensaje: "El agente se eliminó correctamente." });
-    } catch (cause) {
-      mostrarAviso({ tipo: "error", titulo: "No se pudo eliminar el agente", mensaje: cause.message });
+    } catch (error) {
+      mostrarAviso({ tipo: "error", titulo: "No se pudo eliminar el agente", mensaje: error.message });
     }
   }
 
-  if (loading) return <PageSkeleton variant="table" title="agentes" />;
 
   return (
     <main id="agentes">
@@ -237,31 +219,33 @@ export default function Agentes() {
           <div className="agentes__summary" aria-label="Resumen de agentes">
             <PildoraResumen
               label="Agentes activos"
-              value={agents.filter((agent) => agent.estadoCuenta === "ACTIVO").length}
+              value={agentesActivos}
               icon={peopleIcon}
               tone="success"
             />
             <PildoraResumen
               label="Pendientes"
-              value={agents.filter((agent) => agent.estadoCuenta === "PENDIENTE_ACTIVACION").length}
+              value={agentesPendientes}
               icon={clockIcon}
               tone="warning"
             />
             <PildoraResumen
               label="Visitas de hoy"
-              value={todayVisits}
+              value={visitasHoy.paginacion?.total ?? "—"}
               icon={calendarIcon}
               tone="info"
             />
             <PildoraResumen
               label="Visitas canceladas"
-              value={cancelledVisits}
+              value={visitasCanceladas.paginacion?.total ?? "—"}
               icon={xIcon}
               tone="danger"
             />
           </div>
         </section>
 
+        <EstadoListado error={errorAreas} alReintentar={() => setRevisionAreas((actual) => actual + 1)} />
+        <EstadoListado error={visitasHoy.error || visitasCanceladas.error} alReintentar={() => { visitasHoy.recargar(); visitasCanceladas.recargar(); }} />
         <section className="agentes__toolbar" aria-label="Buscar y filtrar agentes">
           <label className="agentes__search">
             <img src={magnifyingGlassIcon} alt="" />
@@ -269,14 +253,16 @@ export default function Agentes() {
               type="search"
               placeholder="Buscar contacto..."
               aria-label="Buscar contacto"
-              value={query}
-              onChange={(event) => { setQuery(event.target.value); resetPage(); }}
+              value={textoBusqueda}
+              maxLength={255}
+              onChange={(event) => setTextoBusqueda(event.target.value)}
             />
           </label>
-          <FiltroZona value={zone} onChange={(value) => { setZone(value); resetPage(); }} zones={zones} />
+          <FiltroListado etiqueta="Zona" todos="Todas las zonas" opciones={opcionesZona} icono={locationDotIcon} prefijo="agentes"
+            valor={idArea} alCambiar={setIdArea} />
           <Boton
             className="agentes__new-button"
-            onClick={() => setModal({ mode: "create", person: null })}
+            onClick={() => setModal({ mode: "create", persona: null })}
             icon={plusIcon}
             text="Nuevo agente"
           />
@@ -295,52 +281,46 @@ export default function Agentes() {
                 </tr>
               </thead>
               <tbody>
-                {pageItems.map((agent) => (
+                {agentes.map((agente) => (
                   <FilaAgente
-                    key={agent.id}
-                    agent={agent}
-                    onEdit={(person) => setModal({ mode: "edit", person })}
-                    onDelete={setPendingDelete}
-                    onGenerateActivation={generateActivation}
+                    key={agente.id}
+                    agente={agente}
+                    onEdit={(persona) => setModal({ mode: "edit", persona })}
+                    onDelete={setPendienteEliminar}
+                    onGenerateActivation={generarEnlaceActivacion}
                   />
                 ))}
               </tbody>
             </table>
           </div>
-          {!visibleAgents.length && (
-            <p className="agentes__empty">No encontramos agentes con esos criterios.</p>
-          )}
-          <Paginacion page={page} totalPages={totalPages} total={visibleAgents.length} onPageChange={setPage} />
+          <EstadoListado cargando={listado.cargando} error={listado.error} alReintentar={listado.recargar} vacio={!agentes.length} />
+          <PaginacionServidor paginacion={listado.paginacion} alCambiar={listado.cambiarPagina} />
         </section>
       </div>
 
-      {notice && (
+      {aviso && (
         <AvisoEnlaceActivacion
-          message={notice}
-          url={activationUrl}
-          onDismiss={() => { setNotice(""); setActivationUrl(""); }}
+          message={aviso}
+          url={enlaceActivacionGenerado}
+          onDismiss={() => { setAviso(""); setEnlaceActivacion(""); }}
         />
       )}
-      {error && (
-        <p className="agentes__notice" role="alert">
-          {error}
-        </p>
-      )}
+
 
       {modal && (
         <AgenteModal
-          key={modal.person?.id ?? "new"}
-          agent={modal.person}
-          areas={areas.filter((area) => !modal.person || area.idInmobiliaria === modal.person.idInmobiliaria)}
+          key={modal.persona?.id ?? "new"}
+          agente={modal.persona}
+          areas={areas.filter((area) => !modal.persona || area.idInmobiliaria === modal.persona.idInmobiliaria)}
           onClose={() => setModal(null)}
-          onSubmit={saveAgent}
+          onSubmit={guardarAgente}
         />
       )}
       <ConfirmarEliminacionModal
-        isOpen={Boolean(pendingDelete)}
+        isOpen={Boolean(pendienteEliminar)}
         title="¿Seguro que desea eliminar un agente?"
-        onClose={() => setPendingDelete(null)}
-        onConfirm={deleteAgent}
+        onClose={() => setPendienteEliminar(null)}
+        onConfirm={eliminarAgente}
       />
     </main>
   );

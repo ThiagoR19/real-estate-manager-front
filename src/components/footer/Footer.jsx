@@ -7,7 +7,6 @@ const navegacion = [
   { texto: "Comprar", href: "/propiedades-publicas?filter=buy" },
   { texto: "Alquilar", href: "/propiedades-publicas?filter=rent" },
   { texto: "Nosotros", href: "/sobre-nosotros" },
-  { texto: "Contacto", href: "#contacto" },
 ];
 
 const legales = [{ texto: "Términos y condiciones", href: "/terminos" }];
@@ -18,16 +17,13 @@ function ColumnaEnlaces({ titulo, enlaces }) {
       <h3 className="Footer__titulo">{titulo}</h3>
 
       <ul className="Footer__lista">
-        {enlaces.map(({ texto, href }) => {
-          const Enlace = href.startsWith("#") ? "a" : Link;
-          return (
-            <li key={texto}>
-              <Enlace href={href} className="Footer__enlace">
-                {texto}
-              </Enlace>
-            </li>
-          );
-        })}
+        {enlaces.map(({ texto, href }) => (
+          <li key={texto}>
+            <Link href={href} className="Footer__enlace">
+              {texto}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );
@@ -37,7 +33,7 @@ export default function Footer({ className = "", anios, URLLogo, inmobiliaria })
   const anio = (new Date().getFullYear()) - anios
 
   return (
-    <footer className={`Footer ${className}`} id="contacto" data-sk-fondo>
+    <footer className={`Footer ${className}`} data-sk-fondo>
       <div className="Footer__contenido">
         <div className="Footer__marca">
           <img className="Footer__logo" src={URLLogo} alt="Kaiken Propiedades" />

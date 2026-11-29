@@ -1,17 +1,15 @@
 import { request } from "../utils/request.js";
+import { crearListadoPaginado } from "./listadoPaginado.js";
 
-export function visitas(filtros = {}) {
-  const query = new URLSearchParams(filtros).toString();
-  return request(`/visitas?${query}`);
-}
+export const visitas = crearListadoPaginado("/visitas", {
+  admiteBusqueda: false, filtrosPermitidos: ["desde", "hasta", "idAgente", "idCliente", "idPropiedad", "estado"],
+});
 
-export async function todasLasVisitas() {
-  const items = [];
-  for (let page = 1; ; page++) {
-    const result = await visitas({ page, limit: 10 });
-    items.push(...result.data);
-    if (page >= (result.paginacion?.paginas || 1)) return items;
-  }
+export async function visitasDelPeriodo({ filtros } = {}, { signal } = {}) {
+  if (!filtros?.desde || !filtros?.hasta) throw new Error("Indicá el período de la agenda.");
+  const parametros = new URLSearchParams({ desde: filtros.desde, hasta: filtros.hasta });
+  const { data } = await request(`/visitas/calendario?${parametros}`, { signal });
+  return { data, paginacion: { pagina: 1, limite: Math.max(1, data.length), total: data.length, paginas: data.length ? 1 : 0 } };
 }
 
 export const clientesVisitas = () => request("/visitas/clientes").then(({ data }) => data);

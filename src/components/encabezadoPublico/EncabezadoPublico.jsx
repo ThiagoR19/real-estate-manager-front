@@ -7,7 +7,6 @@ const enlaces = [
   { texto: "Inicio", href: "/inicio" },
   { texto: "Comprar", href: "/propiedades-publicas?filter=buy", filtro: "buy" },
   { texto: "Alquilar", href: "/propiedades-publicas?filter=rent", filtro: "rent" },
-  { texto: "Contacto", href: "/inicio#contacto" },
 ];
 
 function BuscadorZona({ filtroActivo }) {

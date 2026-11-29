@@ -1,3 +1,4 @@
+import { obtenerSesion } from "../../utils/sesion.js";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { bellIcon, calendarIcon, checkIcon, circleInfoIcon, commentsIcon, fileLinesIcon, penIcon, toolboxIcon, xIcon } from "../../assets/icons";
@@ -139,7 +140,8 @@ function DetalleContrato({ alquiler }) {
   );
 }
 
-function TarjetaEstadoAlquiler({ alquiler, pagos }) {
+function Alquiler({ alquiler }) {
+  const { pagos } = alquiler;
   const habilitados = pagos?.habilitados ?? 0;
   const resumenes = [
     { label: "Comprobantes enviados", value: pagos?.comprobantesEnviados, icon: fileLinesIcon, tone: "info" },
@@ -147,6 +149,25 @@ function TarjetaEstadoAlquiler({ alquiler, pagos }) {
     { label: "Pagos rechazados", value: pagos?.rechazados, icon: xIcon, tone: "danger" },
   ].map((item) => ({ ...item, value: `${item.value ?? 0}/${habilitados}` }));
 
+  return (
+    <article className="dashboard-inquilino__alquiler">
+      <p className="dashboard-inquilino__propiedad" title={alquiler.propiedad}>
+        {alquiler.propiedad}
+        {alquiler.propiedadUbicacion && <span> · {alquiler.propiedadUbicacion}</span>}
+      </p>
+      <DetalleContrato alquiler={alquiler} />
+
+      <h4>Resumen de pagos</h4>
+      <div className="dashboard-inquilino__pagos">
+        {resumenes.map((item) => (
+          <ResumenPago item={item} key={item.label} />
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function TarjetaEstadoAlquiler({ alquileres }) {
   return (
     <section
       className="dashboard-inquilino__card dashboard-inquilino__status"
@@ -162,21 +183,12 @@ function TarjetaEstadoAlquiler({ alquiler, pagos }) {
         </div>
       </header>
 
-      {alquiler ? (
+      {alquileres.length ? (
         <div className="dashboard-inquilino__status-content">
-          <p className="dashboard-inquilino__rental-label">Mi alquiler</p>
-          <p className="dashboard-inquilino__propiedad">
-            {alquiler.propiedad}
-            {alquiler.propiedadUbicacion && <span> · {alquiler.propiedadUbicacion}</span>}
-          </p>
-          <DetalleContrato alquiler={alquiler} />
-
-          <h4>Resumen de pagos</h4>
-          <div className="dashboard-inquilino__pagos">
-            {resumenes.map((item) => (
-              <ResumenPago item={item} key={item.label} />
-            ))}
-          </div>
+          <p className="dashboard-inquilino__rental-label">{alquileres.length > 1 ? "Mis alquileres" : "Mi alquiler"}</p>
+          {alquileres.map((alquiler) => (
+            <Alquiler alquiler={alquiler} key={alquiler.id} />
+          ))}
         </div>
       ) : (
         <div className="dashboard-inquilino__status-content">
@@ -243,7 +255,7 @@ export default function DashboardInquilino() {
   const [datos, setDatos] = useState(null);
   const [avisos, setAvisos] = useState(null);
   const [error, setError] = useState(false);
-  const nombre = api.obtenerSesion()?.usuario?.nombre;
+  const nombre = obtenerSesion()?.usuario?.nombre;
 
   useEffect(() => {
     let vigente = true;
@@ -254,13 +266,13 @@ export default function DashboardInquilino() {
       .then((respuesta) => {
         if (vigente) setDatos(respuesta);
       })
-      .catch((causa) => {
+      .catch((error) => {
         if (!vigente) return;
         setError(true);
         mostrarAviso({
           tipo: "error",
           titulo: "No se pudo cargar el panel",
-          mensaje: causa.mensaje ?? causa.message,
+          mensaje: error.mensaje ?? error.message,
           accion: { texto: "Recargar", onClick: () => window.location.reload() },
         });
       });
@@ -285,7 +297,7 @@ export default function DashboardInquilino() {
 
         <div className="dashboard-inquilino__grid">
           <TarjetaAgenda avisos={avisos ?? datos.notificaciones} />
-          <TarjetaEstadoAlquiler alquiler={datos.alquiler} pagos={datos.pagos} />
+          <TarjetaEstadoAlquiler alquileres={datos.alquileres ?? []} />
           <TarjetaReportes reportes={datos.reportes} />
         </div>
       </div>

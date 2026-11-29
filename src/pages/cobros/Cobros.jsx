@@ -1,3 +1,4 @@
+import ControlesHistorial from "../../components/paginacion/ControlesHistorial.jsx";
 import { useEffect, useRef, useState } from "react";
 import { buildingColumnsIcon, calendarIcon, checkIcon, downloadIcon, fileLinesIcon, imageIcon, optionsIcon, paperPlaneIcon, xIcon, } from "../../assets/icons";
 import { Boton, mostrarAviso } from "../../components";
@@ -14,15 +15,11 @@ const ESTADOS = {
   Anulado: { texto: "Anulado", tono: "neutral" },
 };
 
-function Icono({ src }) {
-  return <img className="cobros__icon" src={src} alt="" aria-hidden="true" />;
-}
-
 function TarjetaResumen({ icon, label, value, tone }) {
   return (
     <article className={`cobros__summary-card cobros__summary-card--${tone}`}>
       <span className="cobros__summary-icon">
-        <Icono src={icon} />
+        <img className="cobros__icon" src={icon} alt="" aria-hidden="true" />
       </span>
       <strong>{label}</strong>
       <b>{value}</b>
@@ -35,8 +32,8 @@ function estadoDe(cobro) {
 }
 
 export default function Cobros() {
-  const historial = useHistorialPeriodos(cobros, cobro);
-  const { items, contratos, contrato, delContrato, anios, detalle: cobroSeleccionado } = historial;
+  const historial = useHistorialPeriodos(cobros, cobro, "cobros");
+  const { items, contratos, contrato, anios, detalle: cobroSeleccionado } = historial;
   const [openYears, setOpenYears] = useState({});
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -46,18 +43,18 @@ export default function Cobros() {
   const estado = estadoDe(cobroSeleccionado);
   const hasReceipt = Boolean(cobroSeleccionado?.tieneComprobante);
   const comprobante = { cargar: obtenerComprobanteCobro, id: cobroSeleccionado?.id, nombre: cobroSeleccionado?.nombreArchivo, version: cobroSeleccionado?.fechaComprobante };
-  const contar = (condicion) => `${delContrato.filter(condicion).length}/${delContrato.length}`;
+  const contar = (cantidad) => `${cantidad ?? "—"}/${historial.totales.total ?? "—"}`;
 
   useEffect(() => {
     if (!timelineOpen && !summaryOpen) return undefined;
-    function closeOnEscape(event) {
+    function cerrarConEscape(event) {
       if (event.key === "Escape") {
         setTimelineOpen(false);
         setSummaryOpen(false);
       }
     }
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
+    document.addEventListener("keydown", cerrarConEscape);
+    return () => document.removeEventListener("keydown", cerrarConEscape);
   }, [timelineOpen, summaryOpen]);
 
   useEffect(() => {
@@ -67,24 +64,24 @@ export default function Cobros() {
     return () => boton?.focus();
   }, [timelineOpen]);
 
-  function chooseProperty(etiqueta) {
+  function elegirPropiedad(etiqueta) {
     historial.elegirContrato(contratos.find((item) => item.etiqueta === etiqueta).idContrato);
   }
 
-  function changeProperty(direction) {
+  function cambiarPropiedad(direction) {
     historial.moverContrato(direction);
   }
 
-  function choosePeriod(id) {
+  function elegirPeriodo(id) {
     historial.elegir(id);
     setTimelineOpen(false);
   }
 
-  function toggleYear(anio, abierto) {
+  function alternarAnio(anio, abierto) {
     setOpenYears((current) => ({ ...current, [anio]: !abierto }));
   }
 
-  function downloadReceipt() {
+  function descargarComprobante() {
     descargarComprobanteCobro(cobroSeleccionado.id, cobroSeleccionado.nombreArchivo).catch((error) =>
       mostrarAviso({ tipo: "error", titulo: "No se pudo descargar el comprobante", mensaje: error.message }),
     );
@@ -93,6 +90,7 @@ export default function Cobros() {
   if (!items || !items.length || !cobroSeleccionado) {
     return (
       <main id="cobros" className="cobros--sin-periodos">
+        <ControlesHistorial historial={historial} />
         <section className="cobros__empty-page">
           <h1>Zona de cobro</h1>
           <p role="status">{historial.error || (items ? "Todavía no tenés liquidaciones registradas." : "Cargando cobros…")}</p>
@@ -106,13 +104,14 @@ export default function Cobros() {
 
   return (
     <main id="cobros">
+      <ControlesHistorial historial={historial} />
       <div className="pago-movil__toolbar">
         <SelectDesplegable
           label="Propiedad"
           placeholder={contrato?.etiqueta}
           value={contrato?.etiqueta}
           options={propertyOptions}
-          onChange={chooseProperty}
+          onChange={elegirPropiedad}
           icon={buildingColumnsIcon}
           className="cobros__mobile-propiedad-select"
           triggerClassName="cobros__mobile-propiedad-trigger"
@@ -132,7 +131,7 @@ export default function Cobros() {
             setSummaryOpen(false);
           }}
         >
-          <Icono src={optionsIcon} />
+          <img className="cobros__icon" src={optionsIcon} alt="" aria-hidden="true" />
         </button>
       </div>
       {(timelineOpen || summaryOpen) && (
@@ -177,7 +176,7 @@ export default function Cobros() {
           <span className="pago-movil__chronology">Cronología</span>
         </h1>
         <div className="cobros__propiedad-row">
-          <button type="button" aria-label="Propiedad anterior" onClick={() => changeProperty(-1)}>
+          <button type="button" aria-label="Propiedad anterior" onClick={() => cambiarPropiedad(-1)}>
             ‹
           </button>
           <SelectDesplegable
@@ -185,14 +184,14 @@ export default function Cobros() {
             placeholder={contrato?.etiqueta}
             value={contrato?.etiqueta}
             options={propertyOptions}
-            onChange={chooseProperty}
+            onChange={elegirPropiedad}
             className="cobros__propiedad-select"
             triggerClassName="cobros__propiedad-trigger"
             valueClassName="cobros__propiedad-value"
             showChevron={false}
             blurOnSelect
           />
-          <button type="button" aria-label="Propiedad siguiente" onClick={() => changeProperty(1)}>
+          <button type="button" aria-label="Propiedad siguiente" onClick={() => cambiarPropiedad(1)}>
             ›
           </button>
         </div>
@@ -205,7 +204,7 @@ export default function Cobros() {
                 <button
                   className="cobros__year-toggle"
                   type="button"
-                  onClick={() => toggleYear(clave, abierto)}
+                  onClick={() => alternarAnio(clave, abierto)}
                   aria-expanded={abierto}
                 >
                   <strong>{anio}</strong>
@@ -221,7 +220,7 @@ export default function Cobros() {
                           className={`cobros__month cobros__month--${tono}${elegido ? " is-selected" : ""}`}
                           type="button"
                           key={item.id}
-                          onClick={() => choosePeriod(item.id)}
+                          onClick={() => elegirPeriodo(item.id)}
                           aria-pressed={elegido}
                         >
                           <strong>{nombreMes(item.periodo)}</strong>
@@ -252,13 +251,13 @@ export default function Cobros() {
           <TarjetaResumen
             icon={checkIcon}
             label="Liquidaciones cobradas"
-            value={contar((item) => item.estado === "Liquidado")}
+            value={contar(historial.totales.aprobados)}
             tone="green"
           />
           <TarjetaResumen
             icon={xIcon}
             label="Liquidaciones pendientes"
-            value={contar((item) => item.estado === "Pendiente")}
+            value={contar(historial.totales.rechazados)}
             tone="red"
           />
         </section>
@@ -267,7 +266,7 @@ export default function Cobros() {
           <article className="cobros__receipt-column">
             {hasReceipt && (
               <button className="pago-movil__open-receipt" type="button" onClick={() => setDialogo("comprobante")}>
-                <Icono src={imageIcon} />
+                <img className="cobros__icon" src={imageIcon} alt="" aria-hidden="true" />
                 Abrir comprobante
               </button>
             )}
@@ -275,11 +274,11 @@ export default function Cobros() {
               {hasReceipt ? (
                 <VistaComprobante {...comprobante} onAbrir={() => setDialogo("comprobante")} />
               ) : (
-                <div className="cobros__empty-receipt"><Icono src={fileLinesIcon} />Sin comprobante</div>
+                <div className="cobros__empty-receipt"><img className="cobros__icon" src={fileLinesIcon} alt="" aria-hidden="true" />Sin comprobante</div>
               )}
             </div>
             <div className={`cobros__receipt-status${hasReceipt ? " is-approved" : ""}`}>
-              <Icono src={fileLinesIcon} />
+              <img className="cobros__icon" src={fileLinesIcon} alt="" aria-hidden="true" />
               <span>
                 <strong>{hasReceipt ? "Comprobante cargado" : "Sin comprobante cargado"}</strong>
                 <small>
@@ -294,19 +293,19 @@ export default function Cobros() {
             <header className="cobros__detail-heading">
               <h2 id="cobros-title">{nombrePeriodo(cobroSeleccionado.periodo)}</h2>
               <span className={`cobros__status cobros__status--${estado.tono}`}>
-                {cobroSeleccionado.estado === "Liquidado" && <Icono src={checkIcon} />}
+                {cobroSeleccionado.estado === "Liquidado" && <img className="cobros__icon" src={checkIcon} alt="" aria-hidden="true" />}
                 {estado.texto}
               </span>
             </header>
             <div className="cobros__financials">
               <div className="cobros__facts">
                 <div>
-                  <span className="cobros__round-symbol" aria-hidden="true"><Icono src={calendarIcon} /></span>
+                  <span className="cobros__round-symbol" aria-hidden="true"><img className="cobros__icon" src={calendarIcon} alt="" aria-hidden="true" /></span>
                   <strong>Fecha de cobro:</strong>
                   <b>{formatearFecha(cobroSeleccionado.fechaPagoInquilino)}</b>
                 </div>
                 <div>
-                  <span className="cobros__round-symbol" aria-hidden="true"><Icono src={calendarIcon} /></span>
+                  <span className="cobros__round-symbol" aria-hidden="true"><img className="cobros__icon" src={calendarIcon} alt="" aria-hidden="true" /></span>
                   <strong>Fecha de liquidación:</strong>
                   <b>{formatearFecha(cobroSeleccionado.fechaCobro)}</b>
                 </div>
@@ -349,14 +348,14 @@ export default function Cobros() {
             </div>
             {cobroSeleccionado.detalle && (
               <aside className="cobros__admin-note">
-                <span><Icono src={fileLinesIcon} /></span>
+                <span><img className="cobros__icon" src={fileLinesIcon} alt="" aria-hidden="true" /></span>
                 <div><strong>Detalle de administración</strong><p>{cobroSeleccionado.detalle}</p></div>
               </aside>
             )}
             <div className="cobros__actions">
               {hasReceipt && (
-                <Boton className="cobros__download" onClick={downloadReceipt}>
-                  <Icono src={downloadIcon} />
+                <Boton className="cobros__download" onClick={descargarComprobante}>
+                  <img className="cobros__icon" src={downloadIcon} alt="" aria-hidden="true" />
                   <span>Descargar comprobante</span>
                 </Boton>
               )}

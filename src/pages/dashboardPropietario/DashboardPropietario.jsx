@@ -1,3 +1,4 @@
+import { obtenerSesion } from "../../utils/sesion.js";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { circleInfoIcon, commentsIcon, paperPlaneIcon, smailing, toolplumbing } from "../../assets/icons";
@@ -55,7 +56,7 @@ function porcentaje(parte, total) {
 }
 
 function ConversacionRapida({ chat }) {
-  const idUsuario = api.obtenerSesion()?.usuario?.id;
+  const idUsuario = obtenerSesion()?.usuario?.id;
   const [messages, setMessages] = useState(() => [...(chat?.mensajes ?? [])].reverse());
   const [draft, setDraft] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -68,7 +69,7 @@ function ConversacionRapida({ chat }) {
     if (messageList) messageList.scrollTop = messageList.scrollHeight;
   }, [messages]);
 
-  async function sendMessage(event) {
+  async function enviarMensaje(event) {
     event.preventDefault();
     const text = draft.trim();
     if (!text || enviando || !conversacion) return;
@@ -78,8 +79,8 @@ function ConversacionRapida({ chat }) {
       const mensaje = await api.enviarMensajeChat(conversacion.id, text);
       setMessages((currentMessages) => [...currentMessages, mensaje]);
       setDraft("");
-    } catch (causa) {
-      mostrarAviso({ tipo: "error", titulo: "No se pudo enviar", mensaje: causa.message });
+    } catch (error) {
+      mostrarAviso({ tipo: "error", titulo: "No se pudo enviar", mensaje: error.message });
     } finally {
       setEnviando(false);
     }
@@ -132,7 +133,7 @@ function ConversacionRapida({ chat }) {
         })}
       </div>
 
-      <form className="dashboard-propietario__chat-form" onSubmit={sendMessage}>
+      <form className="dashboard-propietario__chat-form" onSubmit={enviarMensaje}>
         <input
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -285,7 +286,7 @@ function AccesoReportes({ reportes }) {
 export default function DashboardPropietario() {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(false);
-  const nombre = api.obtenerSesion()?.usuario?.nombre;
+  const nombre = obtenerSesion()?.usuario?.nombre;
 
   useEffect(() => {
     let vigente = true;
@@ -294,13 +295,13 @@ export default function DashboardPropietario() {
       .then((respuesta) => {
         if (vigente) setDatos(respuesta);
       })
-      .catch((causa) => {
+      .catch((error) => {
         if (!vigente) return;
         setError(true);
         mostrarAviso({
           tipo: "error",
           titulo: "No se pudo cargar el panel",
-          mensaje: causa.mensaje ?? causa.message,
+          mensaje: error.mensaje ?? error.message,
           accion: { texto: "Recargar", onClick: () => window.location.reload() },
         });
       });

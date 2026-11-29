@@ -5,9 +5,10 @@ import { SobreNosotros, Inmobiliaria, Agentes, DashboardAgente, Chat, Cobros, Co
 
 import { Header, Navbar, LayoutPublico } from "./layouts/index.js";
 import { inicioDelRol, puedeEntrar } from "./layouts/navegacion.js";
-import { obtenerSesion } from "./services/login.js";
+import { obtenerSesion } from "./utils/sesion.js";
 import { ROLES, rolActual } from "./utils/roles.js";
 import { ContenedorAvisos } from "./components/index.js";
+import Descargador from "./components/descargador/Descargador.jsx";
 
 import "./App.css";
 import { api } from "./services/api.js";
@@ -40,12 +41,7 @@ function VistaConTransicion({ children, scrollAlInicio = false }) {
 
   useLayoutEffect(() => {
     if (!scrollAlInicio) return;
-    const destino = document.getElementById(window.location.hash.slice(1));
-    if (destino) {
-      destino.scrollIntoView({ behavior: "instant", block: "start" });
-    } else {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname, search, scrollAlInicio]);
 
   return (
@@ -151,6 +147,7 @@ function App() {
         </Route>
       </Switch>
       <ContenedorAvisos />
+      <Descargador />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { preinit } from "react-dom";
 import { mostrarAviso } from "../avisos/almacenAvisos";
 import { loginGoogleIcon } from "../../assets/icons";
 import "./AccesoGoogle.css";
@@ -9,30 +10,37 @@ const callbacks = new Map();
 let scriptPromise;
 let initialized = false;
 
+const SCRIPT_GOOGLE = "https://accounts.google.com/gsi/client";
+const ESPERA_MAXIMA = 15000;
+
 function cargarGoogle() {
   if (window.google?.accounts?.id) return Promise.resolve();
   if (!scriptPromise) {
     scriptPromise = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = "https://accounts.google.com/gsi/client";
-      script.async = true;
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("No se pudo cargar Google"));
-      document.head.appendChild(script);
+      const limite = setTimeout(() => {
+        scriptPromise = null;
+        reject(new Error("No se pudo cargar Google"));
+      }, ESPERA_MAXIMA);
+      window.onGoogleLibraryLoad = () => {
+        clearTimeout(limite);
+        resolve();
+      };
+      preinit(SCRIPT_GOOGLE, { as: "script" });
     });
   }
   return scriptPromise;
 }
 
-function cubrirBoton(capa) {
-  if (!capa?.offsetWidth || !capa.offsetHeight) return;
+function escalaParaCubrir(capa) {
+  if (!capa?.offsetWidth || !capa.offsetHeight) return null;
   const { offsetWidth: ancho, offsetHeight: alto } = capa.parentElement;
-  capa.style.transform = `scale(${ancho / capa.offsetWidth}, ${alto / capa.offsetHeight})`;
+  return `scale(${ancho / capa.offsetWidth}, ${alto / capa.offsetHeight})`;
 }
 
 export default function AccesoGoogle({ texto, className = "", onCredential, onError, modo }) {
   const container = useRef(null);
   const [unavailable, setUnavailable] = useState(false);
+  const [escala, setEscala] = useState(null);
   const disponible = clientIdValido && !unavailable;
   const mensajeNoDisponible = !clientId
     ? "Falta configurar VITE_GOOGLE_CLIENT_ID en el .env del frontend. Reiniciá Vite después de agregarla."
@@ -66,7 +74,7 @@ export default function AccesoGoogle({ texto, className = "", onCredential, onEr
         shape: "rectangular", width: 400,
       });
       const capa = container.current;
-      observador = new ResizeObserver(() => cubrirBoton(capa));
+      observador = new ResizeObserver(() => setEscala(escalaParaCubrir(capa)));
       observador.observe(capa.parentElement);
       observador.observe(capa);
     }).catch((error) => {
@@ -90,7 +98,7 @@ export default function AccesoGoogle({ texto, className = "", onCredential, onEr
         <button className="AccesoGoogle__boton" type="button" disabled={!disponible} tabIndex={-1} aria-hidden={disponible}>
           <span className="AccesoGoogle__icono"><img src={loginGoogleIcon} alt="" /></span>Google
         </button>
-        {disponible && <div className="AccesoGoogle__capaGoogle" ref={container} />}
+        {disponible && <div className="AccesoGoogle__capaGoogle" ref={container} style={escala ? { transform: escala } : undefined} />}
       </div>
       {!disponible && <p className="AccesoGoogle__noDisponible">{mensajeNoDisponible}</p>}
     </div>

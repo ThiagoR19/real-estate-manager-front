@@ -2,7 +2,8 @@ import { useState } from "react";
 import { fileLinesIcon, paperPlaneIcon } from "../../assets/icons";
 import { Boton } from "../../components";
 import { formatearMonto, nombrePeriodo } from "../../hooks/useHistorialPeriodos";
-import { registrarPagoConComprobante, TIPOS_COMPROBANTE, validarComprobante } from "../../services/pagos";
+import { registrarPagoConComprobante } from "../../services/pagos";
+import { TIPOS_COMPROBANTE, validarComprobante } from "../../utils/comprobantes.js";
 import { DialogoComprobante } from "./Comprobante";
 
 export default function RegistroPago({
@@ -42,9 +43,9 @@ export default function RegistroPago({
     try {
       const pago = await registrarPagoConComprobante(contrato.idContrato, periodo.periodo, archivo);
       onRegistrado(pago);
-    } catch (causa) {
-      if (causa.cause?.response?.status === 409) onPeriodoRegistrado(contrato.idContrato, periodo.periodo);
-      else setError(causa.message);
+    } catch (error) {
+      if (error.cause?.response?.status === 409) onPeriodoRegistrado(contrato.idContrato, periodo.periodo);
+      else setError(error.message);
     } finally {
       setEnviando(false);
     }
