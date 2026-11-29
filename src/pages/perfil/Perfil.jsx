@@ -1,3 +1,5 @@
+import { assetUrl } from "../../utils/assetUrl.js";
+import { obtenerSesion, guardarSesion } from "../../utils/sesion.js";
 import { memo, useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { addressCardIcon, cameraIcon, checkIcon, envelopeIcon, eyeIcon, eyeSlashIcon, locationDotIcon, lockIcon, phoneIcon, trashCanIcon, userIcon, infoToastIcon } from "../../assets/icons";
@@ -100,9 +102,9 @@ export default function Perfil() {
   const showProfile = useCallback((updated, token) => {
     setProfile(updated);
     setPhotoLoadError(false);
-    const session = api.obtenerSesion();
+    const session = obtenerSesion();
     if (session)
-      api.guardarSesion({
+      guardarSesion({
         ...session,
         token: token || session.token,
         usuario: {
@@ -118,7 +120,7 @@ export default function Perfil() {
     setVisiblePasswords((current) => ({ ...current, [id]: !current[id] }));
   }, []);
 
-  async function closeSession() {
+  async function cerrarSesion() {
     setLoggingOut(true);
     try {
       await api.cerrarSesion();
@@ -129,7 +131,7 @@ export default function Perfil() {
     }
   }
 
-  const handleSubmit = async (e) => {
+  const enviarFormulario = async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
     setSaving(true);
@@ -173,16 +175,16 @@ export default function Perfil() {
 
   const handlePhotoChange = async (event) => {
     const input = event.currentTarget;
-    const file = input.files?.[0];
-    if (!file) return;
+    const archivo = input.files?.[0];
+    if (!archivo) return;
 
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(archivo.type)) {
       mostrarAviso({ tipo: "advertencia", titulo: "Formato no permitido", mensaje: "Elegí una imagen JPEG, PNG o WebP." });
       input.value = "";
       return;
     }
 
-    if (file.size > 2 * 1024 * 1024) {
+    if (archivo.size > 2 * 1024 * 1024) {
       mostrarAviso({ tipo: "advertencia", titulo: "Imagen muy pesada", mensaje: "La imagen no puede superar los 2 MiB." });
       input.value = "";
       return;
@@ -190,7 +192,7 @@ export default function Perfil() {
 
     setPhotoUploading(true);
     try {
-      showProfile(await api.actualizarFotoPerfil(file));
+      showProfile(await api.actualizarFotoPerfil(archivo));
       mostrarAviso({ tipo: "exito", titulo: "Foto actualizada", mensaje: "Tu foto de perfil se actualizó correctamente." });
     } catch (error) {
       mostrarAviso({ tipo: "error", titulo: "No se pudo subir la foto", mensaje: error.message || "Intentá nuevamente." });
@@ -219,7 +221,7 @@ export default function Perfil() {
   }, [showProfile]);
 
   const iniciales = initials(profile.nombre, profile.apellido);
-  const profilePhotoUrl = profile.urlFotoPerfil && !photoLoadError ? api.urlRecurso(profile.urlFotoPerfil) : "";
+  const profilePhotoUrl = profile.urlFotoPerfil && !photoLoadError ? assetUrl(profile.urlFotoPerfil) : "";
   const cuentaGoogleSinContrasena = Number(profile.googleVinculado) === 1 && Number(profile.tieneContrasena) !== 1;
 
   return (
@@ -280,7 +282,7 @@ export default function Perfil() {
           </section>
         </aside>
 
-        <form id="perfil-form" className="perfil__content" onSubmit={handleSubmit}>
+        <form id="perfil-form" className="perfil__content" onSubmit={enviarFormulario}>
           <header className="perfil__content-header">
             <h2>Mi perfil</h2>
             <p>Administra tu información personal, seguridad y preferencias de cuenta</p>
@@ -345,7 +347,7 @@ export default function Perfil() {
           className="perfil__logout-button"
           icon={trashCanIcon}
           text={loggingOut ? "Cerrando sesión..." : "Cerrar sesión"}
-          onClick={closeSession}
+          onClick={cerrarSesion}
           disabled={loggingOut}
         />
         <Boton

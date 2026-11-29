@@ -1,164 +1,89 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { houseIcon, locationDotIcon, plusIcon, tagIcon } from "../../assets/icons";
-import { PropiedadModal, ConfirmarEliminacionModal, SelectDesplegable, Boton, TarjetaPropiedadSimple, Paginacion, usePaginacion, PROPERTY_PAGE_SIZE, mostrarAviso } from "../../components";
+import { PropiedadModal, ConfirmarEliminacionModal, Boton, FiltroListado, TarjetaPropiedadSimple, Paginacion, mostrarAviso } from "../../components";
 import { api } from "../../services/api.js";
-import PageSkeleton from "../../components/skeleton/PageSkeleton";
+import usePropiedadesPaginadas from "../../hooks/usePropiedadesPaginadas.js";
 import "./Propiedades.css";
 
-function FiltroSelect({ filter, value, onChange }) {
-  return (
-    <SelectDesplegable
-      label={filter.label}
-      placeholder={filter.label}
-      value={value}
-      options={filter.options}
-      onChange={onChange}
-      icon={filter.icon}
-      className="propiedades__filter"
-      triggerClassName="propiedades__filter-trigger"
-      iconClassName="propiedades__filter-icon"
-      valueClassName="propiedades__filter-label"
-      chevronClassName="propiedades__filter-chevron propiedades__icon"
-    />
-  );
-}
-
-function buildFilterOptions(catalogs, properties) {
-  return [
-    {
-      id: "type",
-      label: "Tipo",
-      icon: houseIcon,
-      options: ["Todos", ...catalogs.tipos.map((item) => item.nombre)],
-    },
-    {
-      id: "location",
-      label: "Ubicación",
-      icon: locationDotIcon,
-      options: ["Todas", ...new Set(properties.map((item) => item.ubicacion).filter(Boolean))],
-    },
-    {
-      id: "status",
-      label: "Estado",
-      icon: tagIcon,
-      options: ["Todos", ...catalogs.estados.map((item) => item.nombre)],
-    },
-  ];
-}
-
-function matchesFilters(property, filters, search) {
-  const searchableText = [property.nombre, property.ubicacion, property.descripcion]
-    .join(" ")
-    .toLocaleLowerCase("es-AR");
-
-  return (
-    (filters.type === "Todos" || property.tipo === filters.type) &&
-    (filters.location === "Todas" || property.ubicacion === filters.location) &&
-    (filters.status === "Todos" || property.estadoComercial === filters.status) &&
-    (!search || searchableText.includes(search))
-  );
-}
-
 export default function Propiedades() {
-  const [, navigate] = useLocation();
-  const [properties, setProperties] = useState([]);
-  const [catalogs, setCatalogs] = useState({ tipos: [], estados: [], agentes: [] });
-  const [filters, setFilters] = useState({ type: "Todos", status: "Todos", location: "Todas" });
+  const [, navegar] = useLocation();
+  const [catalogos, setCatalogos] = useState({ tipos: [], estados: [], agentes: [], ubicaciones: [] });
+  const [filtros, setFiltros] = useState({});
+  const [cargandoCatalogos, setCargandoCatalogos] = useState(true);
+  const [errorCatalogos, setErrorCatalogos] = useState("");
+  const [revisionCatalogos, setRevisionCatalogos] = useState(0);
   const [modal, setModal] = useState(null);
-  const [pendingDelete, setPendingDelete] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [search, setSearch] = useState("");
-  const filterItems = buildFilterOptions(catalogs, properties);
-  const visibleProperties = properties.filter((property) =>
-    matchesFilters(property, filters, search),
-  );
-  const { page, totalPages, pageItems, setPage, resetPage } = usePaginacion(visibleProperties, PROPERTY_PAGE_SIZE);
+  const [pendienteEliminar, setPendienteEliminar] = useState(null);
+  const [eliminando, setEliminando] = useState(false);
+  const { propiedades, paginacion, error, cargando, cambiarBusqueda, cambiarPagina, recargar: recargarListado } = usePropiedadesPaginadas(filtros);
+  const opcionesTipo = catalogos.tipos.map(({ id, nombre }) => ({ valor: id, etiqueta: nombre }));
+  const opcionesEstado = catalogos.estados.map(({ id, nombre }) => ({ valor: id, etiqueta: nombre }));
+  const opcionesUbicacion = (catalogos.ubicaciones ?? []).map((ubicacion) => ({ valor: ubicacion, etiqueta: ubicacion }));
+
+  function recargar() {
+    recargarListado();
+    setRevisionCatalogos((actual) => actual + 1);
+  }
+
+  function cambiarFiltro(nombre, valor) {
+    setFiltros((actuales) => ({ ...actuales, [nombre]: valor }));
+  }
 
   useEffect(() => {
-    const onSearch = (event) => {
-      setSearch(String(event.detail || "").toLocaleLowerCase("es-AR"));
-      setPage(1);
-    };
-    window.addEventListener("propiedad-search", onSearch);
-    return () => window.removeEventListener("propiedad-search", onSearch);
-  }, [setPage]);
+    const buscar = (evento) => cambiarBusqueda(evento.detail || "");
+    window.addEventListener("propiedad-search", buscar);
+    return () => window.removeEventListener("propiedad-search", buscar);
+  }, [cambiarBusqueda]);
 
   useEffect(() => {
-    let active = true;
-
-    Promise.all([api.propiedades(), api.catalogosPropiedades()])
-      .then(([rows, lists]) => {
-        if (!active) return;
-        setProperties(rows);
-        setCatalogs(lists);
-      })
-      .catch((cause) => {
-        if (active) {
-          setError(cause.message);
-          mostrarAviso({ tipo: "error", titulo: "No se pudieron cargar las propiedades", mensaje: cause.message });
+    let activa = true;
+    api.catalogosPropiedades()
+      .then((resultado) => {
+        if (activa) {
+          setCatalogos(resultado);
+          setErrorCatalogos("");
         }
       })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+      .catch((error) => { if (activa) setErrorCatalogos(error.message); })
+      .finally(() => { if (activa) setCargandoCatalogos(false); });
+    return () => { activa = false; };
+  }, [revisionCatalogos]);
 
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!loading && !error && (!catalogs.tipos.length || !catalogs.estados.length)) {
-      mostrarAviso({
-        tipo: "advertencia",
-        titulo: "Faltan datos para crear propiedades",
-        mensaje: "La base de datos necesita tipos y estados comerciales configurados.",
-      });
-    }
-  }, [catalogs.estados.length, catalogs.tipos.length, error, loading]);
-
-  async function openEdit(property) {
+  async function abrirEdicion(propiedad) {
     try {
-      setModal({ mode: "edit", property: await api.obtenerPropiedad(property.id) });
-    } catch (cause) {
-      mostrarAviso({ tipo: "error", titulo: "No se pudo abrir la propiedad", mensaje: cause.message });
+      setModal({ mode: "edit", propiedad: await api.obtenerPropiedad(propiedad.id) });
+    } catch (error) {
+      mostrarAviso({ tipo: "error", titulo: "No se pudo abrir la propiedad", mensaje: error.message });
     }
   }
 
-  function save(property, fileError) {
-    setProperties((current) => {
-      if (modal.mode === "edit") {
-        return current.map((item) => (item.id === property.id ? property : item))
-      } else {
-        return [property, ...current]
-      }
-    },);
+  function guardarPropiedad(propiedad, errorArchivos) {
     setModal(null);
-    if (fileError) {
-      const mensaje = `La propiedad se guardó, pero hubo un problema con sus archivos: ${fileError}`;
-      mostrarAviso({ tipo: "advertencia", titulo: "Propiedad guardada con observaciones", mensaje });
+    recargar();
+    if (errorArchivos) {
+      mostrarAviso({ tipo: "advertencia", titulo: "Propiedad guardada con observaciones", mensaje: `La propiedad se guardó, pero hubo un problema con sus archivos: ${errorArchivos}` });
     } else {
-      mostrarAviso({ tipo: "exito", titulo: "Propiedad guardada", mensaje: `${property.nombre} se guardó correctamente.` });
+      mostrarAviso({ tipo: "exito", titulo: "Propiedad guardada", mensaje: `${propiedad.nombre} se guardó correctamente.` });
     }
   }
 
-  async function remove() {
-    if (!pendingDelete) return;
-
+  async function eliminarPropiedad() {
+    if (!pendienteEliminar || eliminando) return;
+    setEliminando(true);
     try {
-      await api.eliminarPropiedad(pendingDelete.id);
-      setProperties((current) => current.filter((item) => item.id !== pendingDelete.id));
-      mostrarAviso({ tipo: "exito", titulo: "Propiedad eliminada", mensaje: `${pendingDelete.nombre} se eliminó.` });
-      setPendingDelete(null);
+      await api.eliminarPropiedad(pendienteEliminar.id);
+      recargar();
+      mostrarAviso({ tipo: "exito", titulo: "Propiedad eliminada", mensaje: `${pendienteEliminar.nombre} se eliminó.` });
     } catch (error) {
       mostrarAviso({ tipo: "error", titulo: "No se pudo eliminar la propiedad", mensaje: error.message });
-      setPendingDelete(null);
+    } finally {
+      setPendienteEliminar(null);
+      setEliminando(false);
     }
   }
 
-  if (loading) return <PageSkeleton variant="properties" />;
+  const puedeCrear = !cargandoCatalogos && !errorCatalogos && catalogos.tipos.length > 0 && catalogos.estados.length > 0;
 
   return (
     <main id="propiedades">
@@ -168,74 +93,50 @@ export default function Propiedades() {
           <p>Gestiona la información de todas las propiedades</p>
         </div>
         <div className="propiedades__toolbar" aria-label="Filtros de propiedades">
-          {filterItems.map((filter) => (
-            <FiltroSelect
-              key={filter.id}
-              filter={filter}
-              value={filters[filter.id]}
-              onChange={(value) => { setFilters((current) => ({ ...current, [filter.id]: value })); resetPage(); }}
-            />
-          ))}
-          <Boton
-            className="propiedades__new-button"
-            onClick={() => setModal({ mode: "create", property: null })}
-            disabled={!catalogs.tipos.length || !catalogs.estados.length}
-            icon={plusIcon}
-            text="Nueva Propiedad"
-          />
+          <FiltroListado etiqueta="Tipo" todos="Todos" opciones={opcionesTipo} icono={houseIcon} prefijo="propiedades"
+            valueClassName="propiedades__filter-label" chevronClassName="propiedades__filter-chevron propiedades__icon"
+            valor={filtros.idTipo} alCambiar={(valor) => cambiarFiltro("idTipo", valor)} />
+          <FiltroListado etiqueta="Ubicación" todos="Todas" opciones={opcionesUbicacion} icono={locationDotIcon} prefijo="propiedades"
+            valueClassName="propiedades__filter-label" chevronClassName="propiedades__filter-chevron propiedades__icon"
+            valor={filtros.ubicacion} alCambiar={(valor) => cambiarFiltro("ubicacion", valor)} />
+          <FiltroListado etiqueta="Estado" todos="Todos" opciones={opcionesEstado} icono={tagIcon} prefijo="propiedades"
+            valueClassName="propiedades__filter-label" chevronClassName="propiedades__filter-chevron propiedades__icon"
+            valor={filtros.idEstadoComercial} alCambiar={(valor) => cambiarFiltro("idEstadoComercial", valor)} />
+          <Boton className="propiedades__new-button" onClick={() => setModal({ mode: "create", propiedad: null })}
+            disabled={!puedeCrear} icon={plusIcon} text="Nueva Propiedad" />
         </div>
       </section>
 
-      {error && (
-        <p className="propiedades__feedback" role="alert">
-          {error}
+      {errorCatalogos && (
+        <p className="propiedades__nota" role="alert">
+          No se pudieron cargar los datos del formulario: {errorCatalogos}{" "}
+          <button type="button" onClick={() => { setCargandoCatalogos(true); setRevisionCatalogos((actual) => actual + 1); }}>Reintentar</button>
         </p>
       )}
-      {!loading && !error && (!catalogs.tipos.length || !catalogs.estados.length) && (
-        <p className="propiedades__feedback" role="alert">
-          Faltan tipos o estados comerciales en la base de datos para crear propiedades.
-        </p>
+      {!cargandoCatalogos && !errorCatalogos && !puedeCrear && (
+        <p className="propiedades__nota" role="alert">Faltan tipos o estados comerciales para crear propiedades.</p>
       )}
 
-      {loading ? (
-        <p className="propiedades__empty">Cargando propiedades...</p>
-      ) : (
-        <section className="propiedades__grid" aria-label="Listado de propiedades">
-          {visibleProperties.length ? (
-            pageItems.map((property) => (
-              <TarjetaPropiedadSimple
-                key={property.id}
-                property={property}
-                onEdit={openEdit}
-                onDelete={setPendingDelete}
-                onOpen={() => navigate("/propiedad/" + property.id)}
-              />
-            ))
-          ) : (
-            <p className="propiedades__empty">
-              No hay propiedades que coincidan con los filtros seleccionados.
-            </p>
-          )}
-        </section>
-      )}
-      {!loading && <Paginacion page={page} totalPages={totalPages} total={visibleProperties.length} onPageChange={setPage} pageSize={PROPERTY_PAGE_SIZE} mostrarTamanoPagina />}
+      <section className="propiedades__grid" aria-label="Listado de propiedades" aria-busy={cargando}>
+        {cargando ? <p className="propiedades__empty" role="status">Cargando propiedades...</p> : error ? (
+          <div className="propiedades__empty" role="alert">
+            <p>{error}</p>
+            <button type="button" onClick={recargar}>Reintentar</button>
+          </div>
+        ) : propiedades.length ? propiedades.map((propiedad) => (
+          <TarjetaPropiedadSimple key={propiedad.id} propiedad={propiedad} onEdit={abrirEdicion}
+            onDelete={setPendienteEliminar} onOpen={() => navegar("/propiedad/" + propiedad.id)} />
+        )) : <p className="propiedades__empty">No hay propiedades que coincidan con la búsqueda.</p>}
+      </section>
 
-      <ConfirmarEliminacionModal
-        isOpen={Boolean(pendingDelete)}
-        onClose={() => setPendingDelete(null)}
-        onConfirm={remove}
-        title="¿Seguro que desea eliminar esta propiedad?"
-      />
-      {modal && (
-        <PropiedadModal
-          isOpen
-          mode={modal.mode}
-          property={modal.property}
-          catalogs={catalogs}
-          onClose={() => setModal(null)}
-          onSubmit={save}
-        />
-      )}
+      {paginacion && <Paginacion page={paginacion.pagina} totalPages={paginacion.paginas} total={paginacion.total}
+        onPageChange={cambiarPagina} pageSize={paginacion.limite} mostrarTamanoPagina />}
+      {paginacion?.total === 0 && <p className="propiedades__nota" role="status">Total: 0 propiedades</p>}
+
+      <ConfirmarEliminacionModal isOpen={Boolean(pendienteEliminar)} onClose={() => { if (!eliminando) setPendienteEliminar(null); }}
+        onConfirm={eliminarPropiedad} title="¿Seguro que desea eliminar esta propiedad?" />
+      {modal && <PropiedadModal isOpen mode={modal.mode} propiedad={modal.propiedad} catalogos={catalogos}
+        onClose={() => setModal(null)} onSubmit={guardarPropiedad} />}
     </main>
   );
 }

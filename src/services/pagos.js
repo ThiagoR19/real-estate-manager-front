@@ -1,21 +1,9 @@
 import { request } from "../utils/request.js";
-import { traerTodasLasPaginas } from "../utils/paginas.js";
+import { crearListadoPaginado } from "./listadoPaginado.js";
 import { descargarArchivo, obtenerArchivo } from "../utils/descargarArchivo.js";
 
-const formatos = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
-export const TIPOS_COMPROBANTE = formatos.join(",");
-
-export function validarComprobante(archivo) {
-  if (archivo.size === 0) return "El archivo está vacío.";
-  if (archivo.size > 5 * 1024 * 1024) return "El comprobante puede pesar hasta 5 MB.";
-  if (archivo.type ? !formatos.includes(archivo.type) : !/\.(pdf|jpe?g|png|webp)$/i.test(archivo.name)) {
-    return "Elegí un archivo PDF, JPG, PNG o WebP.";
-  }
-  return "";
-}
-
-export const pagos = (filtros) => traerTodasLasPaginas("/pagos", filtros);
-export const pago = (id) => request(`/pagos/${id}`).then(({ data }) => data);
+export const pagos = crearListadoPaginado("/pagos", { limitePredeterminado: 12, limiteMaximo: 12, admiteBusqueda: false, filtrosPermitidos: ["idContrato", "estado", "anio", "enviados"] });
+export const pago = (id, { signal } = {}) => request(`/pagos/${id}`, { signal }).then(({ data }) => data);
 
 export const contratosDisponiblesParaPago = () => request("/pagos/contratos-disponibles").then(({ data }) => data);
 

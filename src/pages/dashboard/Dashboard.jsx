@@ -1,3 +1,4 @@
+import { assetUrl } from "../../utils/assetUrl.js";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { api } from "../../services/api";
@@ -12,19 +13,15 @@ import "./Dashboard.css";
 import { hauseDashboardIcon, keyDashboardIcon, peopleIcon, penIcon, plusIconWhite, sellDashboardIcon } from "../../assets/icons";
 
 
-function Icono({ src, className = "" }) {
-  return <img className={`dashboard-icon ${className}`} src={src} alt="" aria-hidden="true" />;
-}
-
 function TarjetaAgentes({ agents }) {
   return (
     <section className="dashboard-card dashboard-agentes-card">
-      <h2 className="dashboard-card__title"><Icono src={peopleIcon} />Top Agentes</h2>
+      <h2 className="dashboard-card__title"><img className="dashboard-icon" src={peopleIcon} alt="" aria-hidden="true" />Top Agentes</h2>
       <div className="dashboard-agentes-list">
         {agents.map((agent) =>
           <div className="dashboard-agente" key={`AG${initials(agent.nombre, agent.apellido)}${agent.idAgente}`}>
             {agent.urlFotoPerfil
-              ? <img className="dashboard-avatar dashboard-avatar--foto" src={api.urlRecurso(agent.urlFotoPerfil)} alt="" aria-hidden="true" />
+              ? <img className="dashboard-avatar dashboard-avatar--foto" src={assetUrl(agent.urlFotoPerfil)} alt="" aria-hidden="true" />
               : <div className={`dashboard-avatar ${avatar(agent.nombre, agent.apellido)}`} aria-hidden="true">
                 {initials(agent.nombre, agent.apellido)}
               </div>}
@@ -50,13 +47,13 @@ function TarjetaEstado({ valores }) {
   return (
     <section className="dashboard-card dashboard-estado-card">
       <div className="dashboard-estado-card__heading">
-        <h2 className="dashboard-card__title"><Icono src={penIcon} />Estados</h2>
+        <h2 className="dashboard-card__title"><img className="dashboard-icon" src={penIcon} alt="" aria-hidden="true" />Estados</h2>
         <Link href="/propiedades" aria-label="Ver propiedades"></Link>
       </div>
       <div className="dashboard-estado-list">
         {statusItems.map((item) =>
           <div className="dashboard-estado-item" key={item.label}>
-            <strong>{item.label}</strong><b>{item.value}</b><Icono src={item.icon} className="dashboard-icon--original" />
+            <strong>{item.label}</strong><b>{item.value}</b><img className="dashboard-icon dashboard-icon--original" src={item.icon} alt="" aria-hidden="true" />
           </div>
         )}
       </div>
@@ -74,13 +71,13 @@ export default function Dashboard() {
     let activo = true;
     api.dashboard()
       .then((respuesta) => { if (activo) setDatos(respuesta); })
-      .catch((causa) => {
+      .catch((error) => {
         if (!activo) return;
-        setError(causa.message)
+        setError(error.message)
         mostrarAviso({
           tipo: "error",
           titulo: "No se pudo cargar el panel",
-          mensaje: causa.mensaje ?? causa.message,
+          mensaje: error.mensaje ?? error.message,
           accion: { texto: "Recargar", onClick: () => window.location.reload() },
         });
       })
@@ -89,35 +86,34 @@ export default function Dashboard() {
   }, []);
   if (error) return <main className="dashboard-page"><p role="alert">{error}</p></main>;
   if (loading) return <PageSkeleton variant="dashboard" title="administrador" />;
-  if (!loading) {
-    return (
-      <main className="dashboard-page">
-        <div className="dashboard-page__background" aria-hidden="true" />
-        <header className="dashboard-hero">
-          <div>
-            <h1>¡Hola, Thiago!</h1>
-            <p><span className="dashboard-hero__desktop-copy">Aquí tienes un resumen de la actividad de la inmobiliaria</span><span className="dashboard-hero__mobile-copy">Aquí tienes un resumen de tu inmobiliaria</span></p>
-          </div>
-          <Link className="dashboard-cita-button" href="/agenda">
-            <img src={plusIconWhite} alt="" aria-hidden="true" />
-            Agendar cita
-          </Link>
-        </header>
-        <div className="dashboard-content">
-          <TarjetaAgentes
-            agents={datos.topAgentes}
-          />
-          <TarjetaRendimiento
-            indicadores={datos.indicadores}
-            grafico={datos.rendimiento}
-          />
-          <TarjetaEstado
-            valores={datos.estadosPropiedades}
-          />
-          <TarjetaActividad className="dashboard-shared-activity" />
+
+  return (
+    <main className="dashboard-page">
+      <div className="dashboard-page__background" aria-hidden="true" />
+      <header className="dashboard-hero">
+        <div>
+          <h1>¡Hola, Thiago!</h1>
+          <p><span className="dashboard-hero__desktop-copy">Aquí tienes un resumen de la actividad de la inmobiliaria</span><span className="dashboard-hero__mobile-copy">Aquí tienes un resumen de tu inmobiliaria</span></p>
         </div>
-      </main>
-    );
-  }
+        <Link className="dashboard-cita-button" href="/agenda">
+          <img src={plusIconWhite} alt="" aria-hidden="true" />
+          Agendar cita
+        </Link>
+      </header>
+      <div className="dashboard-content">
+        <TarjetaAgentes
+          agents={datos.topAgentes}
+        />
+        <TarjetaRendimiento
+          indicadores={datos.indicadores}
+          grafico={datos.rendimiento}
+        />
+        <TarjetaEstado
+          valores={datos.estadosPropiedades}
+        />
+        <TarjetaActividad className="dashboard-shared-activity" />
+      </div>
+    </main>
+  );
 }
 

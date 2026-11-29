@@ -1,24 +1,26 @@
-import { useCallback, useEffect, useState } from "react";
+import { assetUrl } from "../../utils/assetUrl.js";
+import { useCallback, useState } from "react";
 import { api } from "../../services/api";
-import PageSkeleton from "../../components/skeleton/PageSkeleton";
+import useListadoInfinito from "../../hooks/useListadoInfinito.js";
+import CargaAlFinal from "../../components/paginacion/CargaAlFinal.jsx";
+import MiembrosInmobiliaria from "./MiembrosInmobiliaria.jsx";
 
 import initials from "../../utils/initials";
-import avatarClass from "../../utils/avatarClass";
 
 import { PildoraResumen, Boton, ConfirmarEliminacionModal, mostrarAviso } from "../../components";
-import AgencyModal from "./AgencyModal";
-import { building, editSuper, plusIcon, trashCanIcon } from "../../assets/icons";
+import InmobiliariaModal from "./InmobiliariaModal";
+import { angleDownIcon, building, editSuper, plusIcon } from "../../assets/icons";
 import "./SuperAdmin.css";
 
-function AgencyLogo({ agency }) {
-  if (agency.imagenLogo) {
+function InmobiliariaLogo({ inmobiliaria }) {
+  if (inmobiliaria.imagenLogo) {
     return (
       <span className="super-admin__inmobiliaria-logo" aria-hidden="true">
-        <img src={api.urlRecurso(`/uploads/logos/${agency.imagenLogo}`)} alt="" />
+        <img src={assetUrl(`/uploads/logos/${inmobiliaria.imagenLogo}`)} alt="" />
       </span>
     );
   }
-  const [primera = "", segunda = ""] = agency.nombre.split(/\s+/);
+  const [primera = "", segunda = ""] = inmobiliaria.nombre.split(/\s+/);
   return (
     <span className="super-admin__inmobiliaria-logo" aria-hidden="true">
       {initials(primera, segunda)}
@@ -26,74 +28,36 @@ function AgencyLogo({ agency }) {
   );
 }
 
-function PersonAvatar({ persona }) {
-  const [fotoRota, setFotoRota] = useState(false);
-  if (persona.urlFotoPerfil && !fotoRota) {
-    return (
-      <span className="super-admin__avatar">
-        <img src={api.urlRecurso(persona.urlFotoPerfil)} alt="" onError={() => setFotoRota(true)} />
-      </span>
-    );
-  }
-  return (
-    <span className={`super-admin__avatar ${avatarClass(persona.nombre, persona.apellido)}`}>
-      {initials(persona.nombre, persona.apellido)}
-    </span>
-  );
-}
-
-function personasDe(agency) {
-  return [
-    ...agency.admins.map((admin) => ({ ...admin, tipo: "admin", rol: "Admin", clave: `admin-${admin.id}` })),
-    ...agency.agentes.map((agente) => ({ ...agente, tipo: "agente", rol: "Agente", clave: `agente-${agente.id}` })),
-  ];
-}
-
 function enlaceActivacion(activacion) {
   if (activacion?.enlace) return activacion.enlace;
-  return activacion?.codigo
-    ? `${window.location.origin}/activar?codigo=${encodeURIComponent(activacion.codigo)}`
-    : "";
+  return activacion?.codigo ? `${window.location.origin}/activar?codigo=${encodeURIComponent(activacion.codigo)}` : "";
 }
 
 export default function SuperAdmin() {
-  const [estado, setEstado] = useState({ inmobiliarias: [], mensaje: "" });
-  const [loading, setLoading] = useState(true);
+  const [version, setVersion] = useState(0);
+  const [versionMiembros, setVersionMiembros] = useState({});
+  const listado = useListadoInfinito(api.inmobiliarias, { version });
+  const inmobiliarias = listado.datos;
+  const mensaje = listado.error;
   const [expanded, setExpanded] = useState({});
   const [modal, setModal] = useState(null);
   const [aEliminar, setAEliminar] = useState(null);
   const [enviando, setEnviando] = useState(false);
 
-  const cargar = useCallback(() => {
-    let activo = true;
-    api.panelSuperAdmin()
-      .then((inmobiliarias) => activo && setEstado({ inmobiliarias, mensaje: "" }))
-      .catch((causa) => {
-        if (!activo) return;
-        setEstado({ inmobiliarias: [], mensaje: causa.message });
-        mostrarAviso({ tipo: "error", titulo: "No se pudieron cargar las inmobiliarias", mensaje: causa.message });
-      })
-      .finally(() => activo && setLoading(false));
-    return () => {
-      activo = false;
-    };
+  const recargarInmobiliarias = useCallback(() => setVersion((actual) => actual + 1), []);
+  const recargarMiembros = useCallback((idInmobiliaria) => {
+    setVersionMiembros((actuales) => ({ ...actuales, [idInmobiliaria]: (actuales[idInmobiliaria] ?? 0) + 1 }));
   }, []);
+  const reintentar = listado.reintentar;
 
-  useEffect(() => cargar(), [cargar]);
-
-  function reintentar() {
-    setLoading(true);
-    cargar();
-  }
-
-  async function ejecutar(peticion, exito) {
+  async function ejecutar(peticion, exito, recargar = recargarInmobiliarias) {
     try {
       await peticion();
       setModal(null);
       mostrarAviso({ tipo: "exito", titulo: exito });
-      cargar();
-    } catch (causa) {
-      mostrarAviso({ tipo: "error", titulo: "No se pudo completar la acción", mensaje: causa.message });
+      recargar();
+    } catch (error) {
+      mostrarAviso({ tipo: "error", titulo: "No se pudo completar la acción", mensaje: error.message });
     }
   }
 
@@ -101,21 +65,21 @@ export default function SuperAdmin() {
     await ejecutar(() => api.crearInmobiliaria({ nombre }), "Inmobiliaria creada");
   }
 
-  function editarInmobiliaria(agency, nombre) {
-    if (nombre === agency.nombre) {
+  function editarInmobiliaria(inmobiliaria, nombre) {
+    if (nombre === inmobiliaria.nombre) {
       setModal(null);
       return;
     }
-    ejecutar(() => api.renombrarInmobiliaria(agency.id, nombre), "Inmobiliaria actualizada");
+    ejecutar(() => api.renombrarInmobiliaria(inmobiliaria.id, nombre), "Inmobiliaria actualizada");
   }
 
-  async function agregarAdmin(agency, datos) {
+  async function agregarAdmin(inmobiliaria, datos) {
     setEnviando(true);
     try {
-      const admin = await api.crearAdministrador({ ...datos, idInmobiliaria: agency.id });
+      const admin = await api.crearAdministrador({ ...datos, idInmobiliaria: inmobiliaria.id });
       setModal({
         mode: "invitacion",
-        agency,
+        inmobiliaria,
         invitacion: {
           enlace: enlaceActivacion(admin.activacion),
           expiraEn: admin.activacion?.expiraEn,
@@ -123,20 +87,20 @@ export default function SuperAdmin() {
         },
       });
       mostrarAviso({ tipo: "exito", titulo: "Invitación creada", mensaje: "Copiá el enlace y compartilo con el administrador." });
-      cargar();
-    } catch (causa) {
-      mostrarAviso({ tipo: "error", titulo: "No se pudo crear la invitación", mensaje: causa.message });
+      recargarMiembros(inmobiliaria.id);
+    } catch (error) {
+      mostrarAviso({ tipo: "error", titulo: "No se pudo crear la invitación", mensaje: error.message });
     } finally {
       setEnviando(false);
     }
   }
 
-  async function generarEnlaceAdmin(agency, persona) {
+  async function generarEnlaceAdmin(inmobiliaria, persona) {
     try {
       const activacion = await api.generarEnlaceAdministrador(persona.id);
       setModal({
         mode: "invitacion",
-        agency,
+        inmobiliaria,
         invitacion: {
           titulo: "Enlace generado",
           enlace: enlaceActivacion(activacion),
@@ -149,8 +113,8 @@ export default function SuperAdmin() {
         titulo: "Enlace de activación generado",
         mensaje: "Compartilo con el administrador para que cree su cuenta.",
       });
-    } catch (causa) {
-      mostrarAviso({ tipo: "error", titulo: "No se pudo generar el enlace", mensaje: causa.message });
+    } catch (error) {
+      mostrarAviso({ tipo: "error", titulo: "No se pudo generar el enlace", mensaje: error.message });
     }
   }
 
@@ -158,9 +122,9 @@ export default function SuperAdmin() {
     setAEliminar(persona);
   }
 
-  function eliminarInmobiliaria(agency) {
+  function eliminarInmobiliaria(inmobiliaria) {
     setModal(null);
-    setAEliminar({ ...agency, tipo: "inmobiliaria" });
+    setAEliminar({ ...inmobiliaria, tipo: "inmobiliaria" });
   }
 
   async function confirmarEliminar() {
@@ -172,7 +136,7 @@ export default function SuperAdmin() {
     }
     const nombre = `${elemento.nombre} ${elemento.apellido}`;
     await ejecutar(() => (elemento.tipo === "admin" ? api.eliminarAdministrador(elemento.id) : api.eliminarAgente(elemento.id)), `${elemento.rol} ${nombre} eliminado`,
-    );
+      () => recargarMiembros(elemento.idInmobiliaria));
   }
 
   function tituloConfirmacion() {
@@ -186,22 +150,17 @@ export default function SuperAdmin() {
   function cambiarRol(persona, rol) {
     if (rol === persona.rol) return;
     const nombre = `${persona.nombre} ${persona.apellido}`;
-    ejecutar(
-      () => (persona.tipo === "agente" ? api.agenteAAdministrador(persona.id) : api.administradorAAgente(persona.id)),
-      `${nombre} ahora es ${rol}`,
-    );
+    ejecutar(() => (persona.tipo === "agente" ? api.agenteAAdministrador(persona.id) : api.administradorAAgente(persona.id)), `${nombre} ahora es ${rol}`,
+      () => recargarMiembros(persona.idInmobiliaria));
   }
 
   function guardarModal(valor) {
-    if (modal.mode === "admin") agregarAdmin(modal.agency, valor);
-    else if (modal.mode === "edit") editarInmobiliaria(modal.agency, valor);
+    if (modal.mode === "admin") agregarAdmin(modal.inmobiliaria, valor);
+    else if (modal.mode === "edit") editarInmobiliaria(modal.inmobiliaria, valor);
     else crearInmobiliaria(valor);
   }
 
 
-  if (loading) return <PageSkeleton variant="super-admin" />;
-
-  const { inmobiliarias, mensaje } = estado;
 
   return (
     <main id="super-admin">
@@ -221,7 +180,7 @@ export default function SuperAdmin() {
             <PildoraResumen
               icon={building}
               label="Inmobiliarias activas"
-              value={inmobiliarias.length}
+              value={listado.total ?? "—"}
               tone="success"
             />
             <Boton
@@ -241,22 +200,21 @@ export default function SuperAdmin() {
               </button>
             </p>
           )}
-          {!mensaje && !inmobiliarias.length && (
+          {!listado.cargando && !listado.hayMas && !mensaje && !inmobiliarias.length && (
             <p className="super-admin__no-admins">Todavía no hay inmobiliarias registradas.</p>
           )}
-          {inmobiliarias.map((agency) => {
-            const personas = personasDe(agency);
-            const abierta = Boolean(expanded[agency.id]);
+          {inmobiliarias.map((inmobiliaria) => {
+            const abierta = Boolean(expanded[inmobiliaria.id]);
             return (
-              <article className={`super-admin__inmobiliaria${abierta ? " is-expanded" : ""}`} key={agency.id}>
+              <article className={`super-admin__inmobiliaria${abierta ? " is-expanded" : ""}`} key={inmobiliaria.id}>
                 <header>
-                  <AgencyLogo agency={agency} />
-                  <h2>{agency.nombre}</h2>
+                  <InmobiliariaLogo inmobiliaria={inmobiliaria} />
+                  <h2>{inmobiliaria.nombre}</h2>
                   <div className="super-admin__inmobiliaria-controls">
                     <button
                       className="super-admin__add-admin"
                       type="button"
-                      onClick={() => setModal({ mode: "admin", agency })}
+                      onClick={() => setModal({ mode: "admin", inmobiliaria })}
                     >
                       <span className="material-symbols-outlined">
                         add
@@ -266,85 +224,48 @@ export default function SuperAdmin() {
                     <button
                       className="super-admin__edit"
                       type="button"
-                      onClick={() => setModal({ mode: "edit", agency })}
-                      aria-label={`Editar ${agency.nombre}`}
+                      onClick={() => setModal({ mode: "edit", inmobiliaria })}
+                      aria-label={`Editar ${inmobiliaria.nombre}`}
                     >
                       <img src={editSuper} alt="" />
                     </button>
                     <button
                       className="super-admin__expand"
                       type="button"
-                      onClick={() => setExpanded((current) => ({ ...current, [agency.id]: !current[agency.id] }))}
-                      aria-label={`${abierta ? "Contraer" : "Expandir"} ${agency.nombre}`}
+                      onClick={() => setExpanded((current) => ({ ...current, [inmobiliaria.id]: !current[inmobiliaria.id] }))}
+                      aria-label={`${abierta ? "Contraer" : "Expandir"} ${inmobiliaria.nombre}`}
                       aria-expanded={abierta}
                     >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
+                      <img src={angleDownIcon} alt="" aria-hidden="true" />
                     </button>
                   </div>
                 </header>
                 {abierta && (
-                  <div className="super-admin__admins">
-                    {personas.length ? (
-                      personas.map((persona) => (
-                        <article className="super-admin__admin" key={persona.clave}>
-                          <PersonAvatar persona={persona} />
-                          <button
-                            className="super-admin__delete"
-                            type="button"
-                            onClick={() => eliminarPersona(persona)}
-                            aria-label={`Eliminar a ${persona.nombre} ${persona.apellido}`}
-                          >
-                            <img src={trashCanIcon} alt="" />
-                          </button>
-                          <h3>
-                            {persona.nombre} {persona.apellido}
-                          </h3>
-                          <label className="super-admin__role-label" htmlFor={`rol-${persona.clave}`}>Rol</label>
-                          <select
-                            className={`super-admin__rol super-admin__rol--${persona.tipo}`}
-                            id={`rol-${persona.clave}`}
-                            value={persona.rol}
-                            onChange={(event) => cambiarRol(persona, event.target.value)}
-                            aria-label={`Rol de ${persona.nombre} ${persona.apellido}`}
-                          >
-                            <option>Admin</option>
-                            <option>Agente</option>
-                          </select>
-                          {persona.tipo === "admin" && persona.estadoCuenta === "PENDIENTE_ACTIVACION" && (
-                            <button
-                              className="super-admin__activation-link"
-                              type="button"
-                              onClick={() => generarEnlaceAdmin(agency, persona)}
-                            >
-                              Generar enlace para crear cuenta
-                            </button>
-                          )}
-                        </article>
-                      ))
-                    ) : (
-                      <p className="super-admin__no-admins">
-                        Esta inmobiliaria todavía no tiene administradores ni agentes.
-                      </p>
-                    )}
-                  </div>
+                  <MiembrosInmobiliaria
+                    inmobiliaria={inmobiliaria}
+                    version={`${version}-${versionMiembros[inmobiliaria.id] ?? 0}`}
+                    alEliminar={eliminarPersona}
+                    alCambiarRol={cambiarRol}
+                    alGenerarEnlace={generarEnlaceAdmin}
+                  />
                 )}
               </article>
             );
           })}
+          {listado.cargando && <p className="super-admin__no-admins" role="status">Cargando inmobiliarias...</p>}
+          <CargaAlFinal activa={listado.hayMas && !listado.cargando && !mensaje} alLlegar={listado.cargarMas} />
         </section>
       </section>
       {modal && (
-        <AgencyModal
-          key={`${modal.mode}-${modal.agency?.id || "new"}`}
+        <InmobiliariaModal
+          key={`${modal.mode}-${modal.inmobiliaria?.id || "new"}`}
           mode={modal.mode}
-          agency={modal.agency && { ...modal.agency, name: modal.agency.nombre }}
+          inmobiliaria={modal.inmobiliaria && { ...modal.inmobiliaria, name: modal.inmobiliaria.nombre }}
           invitacion={modal.invitacion}
           enviando={enviando}
           onClose={() => setModal(null)}
           onSubmit={guardarModal}
-          onDelete={modal.mode === "edit" ? () => eliminarInmobiliaria(modal.agency) : undefined}
+          onDelete={modal.mode === "edit" ? () => eliminarInmobiliaria(modal.inmobiliaria) : undefined}
         />
       )}
       <ConfirmarEliminacionModal

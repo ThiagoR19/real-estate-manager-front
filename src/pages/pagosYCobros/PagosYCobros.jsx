@@ -1,10 +1,12 @@
+import PaginacionServidor from "../../components/paginacion/PaginacionServidor.jsx";
 import { useEffect, useState } from "react";
 import { angleDownIcon, checkIcon, circleInfoIcon, fileLinesIcon, imageIcon, paperPlaneIcon, plusIconWhite, xIcon } from "../../assets/icons";
 import { PanelDeslizable, mostrarAviso } from "../../components";
 import useConsultaMedia from "../../hooks/useConsultaMedia";
 import usePagosYCobros, { CONCEPTO_ALQUILER, calcularLiquidacion, estaIncluida, parseAmount } from "../../hooks/usePagosYCobros";
 import { obtenerComprobanteCobro } from "../../services/cobros";
-import { TIPOS_COMPROBANTE, obtenerComprobantePago, validarComprobante } from "../../services/pagos";
+import { obtenerComprobantePago } from "../../services/pagos";
+import { TIPOS_COMPROBANTE, validarComprobante } from "../../utils/comprobantes.js";
 import { DialogoComprobante } from "../pagos/Comprobante";
 import "./PagosYCobros.css";
 
@@ -32,36 +34,21 @@ const ANIO_ACTUAL = new Date().getFullYear();
 const ANIOS = [ANIO_ACTUAL - 1, ANIO_ACTUAL, ANIO_ACTUAL + 1];
 const ESTADOS_PAGO = { "En revision": "En revisión" };
 
-function Icono({ src }) {
-  return <img className="pagos-agente__icon" src={src} alt="" aria-hidden="true" />;
-}
-
-function Chevron({ open }) {
-  return (
-    <img
-      className={`pagos-agente__chevron${open ? " is-open" : ""}`}
-      src={angleDownIcon}
-      alt=""
-      aria-hidden="true"
-    />
-  );
-}
-
-function formatCurrency(value, moneda = "ARS") {
+function formatearMoneda(value, moneda = "ARS") {
   return Number(value).toLocaleString("es-AR", { style: "currency", currency: moneda, minimumFractionDigits: 2 });
 }
 
-function formatDate(value) {
+function formatearFecha(value) {
   if (!value) return "-";
   const [anio, mes, dia] = String(value).slice(0, 10).split("-");
   return `${dia}/${mes}/${anio}`;
 }
 
-function formatDateTime(value) {
+function formatearFechaHora(value) {
   return new Date(value).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" });
 }
 
-function formatPeriodo(periodo) {
+function formatearPeriodo(periodo) {
   const [anio, mes] = periodo.split("-").map(Number);
   return `${MESES[mes - 1]} ${anio}`;
 }
@@ -84,7 +71,7 @@ function BotonDecision({ type, children, onClick, active, neutral, disabled }) {
       aria-pressed={active}
     >
       <span className="pagos-agente__decision-icon">
-        <Icono src={type === "approved" ? checkIcon : xIcon} />
+        <img className="pagos-agente__icon" src={type === "approved" ? checkIcon : xIcon} alt="" aria-hidden="true" />
       </span>
       <span>{children}</span>
     </button>
@@ -120,7 +107,7 @@ function PanelPersonas({ personas, query, persona, idContrato, onSelect, guardan
               aria-expanded={grupoAbierto}
             >
               {grupo.titulo}
-              <Chevron open={grupoAbierto} />
+              <img className={`pagos-agente__chevron${grupoAbierto ? " is-open" : ""}`} src={angleDownIcon} alt="" aria-hidden="true" />
             </button>
             {grupoAbierto && (
               <ul className="pagos-agente__people-list">
@@ -135,7 +122,7 @@ function PanelPersonas({ personas, query, persona, idContrato, onSelect, guardan
                         aria-expanded={personaAbierta}
                       >
                         <span>{item.nombre}</span>
-                        <Chevron open={personaAbierta} />
+                        <img className={`pagos-agente__chevron${personaAbierta ? " is-open" : ""}`} src={angleDownIcon} alt="" aria-hidden="true" />
                       </button>
                       {personaAbierta && (
                         <ul className="pagos-agente__properties-list">
@@ -170,14 +157,14 @@ function PanelPersonas({ personas, query, persona, idContrato, onSelect, guardan
   );
 }
 
-function ColaRevision({ pendientes, idSeleccionado, onSelect, onRefresh, ocupado }) {
-  const { items, error } = pendientes ?? {};
+function ColaRevision({ pendientes, idSeleccionado, onSelect, onRefresh, alCambiarPagina, ocupado }) {
+  const { items, error, paginacion } = pendientes ?? {};
 
   return (
     <details className="pagos-agente__queue" open>
       <summary>
         <span>Pagos pendientes de revisión</span>
-        {items && !error && <span className="pagos-agente__queue-count">{items.length}</span>}
+        {items && !error && <span className="pagos-agente__queue-count">{paginacion?.total ?? "—"}</span>}
       </summary>
       <div className="pagos-agente__queue-body">
         {items?.length ? (
@@ -191,7 +178,7 @@ function ColaRevision({ pendientes, idSeleccionado, onSelect, onRefresh, ocupado
                   aria-current={idSeleccionado === pago.id || undefined}
                 >
                   <strong>{pago.nombre} {pago.apellido}</strong>
-                  <span>{pago.propiedad} · {formatPeriodo(pago.periodo)}</span>
+                  <span>{pago.propiedad} · {formatearPeriodo(pago.periodo)}</span>
                   <span className="pagos-agente__queue-action">Revisar</span>
                 </button>
               </li>
@@ -202,6 +189,7 @@ function ColaRevision({ pendientes, idSeleccionado, onSelect, onRefresh, ocupado
             {!pendientes ? "Cargando pagos…" : error || "No hay pagos pendientes de revisión."}
           </p>
         )}
+        <PaginacionServidor paginacion={paginacion} alCambiar={alCambiarPagina} />
         <button className="pagos-agente__queue-refresh" type="button" disabled={!pendientes} onClick={onRefresh}>
           Actualizar
         </button>
@@ -248,7 +236,7 @@ function PanelRevisionPago({ revision, guardando, onVolver, onAprobar, onRechaza
   const comprobante = pago?.comprobantes?.[0];
   const enRevision = pago?.estado === "En revision";
   const moneda = pago?.moneda;
-  const mostrarImporte = moneda ? (monto) => formatCurrency(monto, moneda) : (monto) =>
+  const mostrarImporte = moneda ? (monto) => formatearMoneda(monto, moneda) : (monto) =>
     Number(monto).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   return (
@@ -263,7 +251,7 @@ function PanelRevisionPago({ revision, guardando, onVolver, onAprobar, onRechaza
           <div className="pagos-agente__review-heading">
             <div>
               <h2>{pago.nombre} {pago.apellido}</h2>
-              <p>{pago.propiedad} · {formatPeriodo(pago.periodo)}</p>
+              <p>{pago.propiedad} · {formatearPeriodo(pago.periodo)}</p>
               <p role="status">Estado: {ESTADOS_PAGO[pago.estado] ?? pago.estado}</p>
             </div>
             {enRevision && (
@@ -286,7 +274,7 @@ function PanelRevisionPago({ revision, guardando, onVolver, onAprobar, onRechaza
           )}
           <div className="pagos-agente__review-detail">
             <dl>
-              {pago.fechaPago && <div><dt>Fecha de pago</dt><dd>{formatDate(pago.fechaPago)}</dd></div>}
+              {pago.fechaPago && <div><dt>Fecha de pago</dt><dd>{formatearFecha(pago.fechaPago)}</dd></div>}
               {pago.conceptos?.map(({ idConcepto, nombre, monto }) => (
                 <div key={idConcepto}><dt>{nombre}</dt><dd>{mostrarImporte(monto)}</dd></div>
               ))}
@@ -302,7 +290,7 @@ function PanelRevisionPago({ revision, guardando, onVolver, onAprobar, onRechaza
                 type="button"
                 onClick={() => setComprobanteAbierto(true)}
               >
-                <Icono src={fileLinesIcon} />
+                <img className="pagos-agente__icon" src={fileLinesIcon} alt="" aria-hidden="true" />
                 Abrir comprobante
               </button>
             ) : <p>Sin comprobante</p>}
@@ -350,7 +338,7 @@ export default function PagosYCobros() {
   const total = liquidacion?.neto ?? incluidas.reduce((suma, linea) => suma + parseAmount(linea.monto), 0);
 
   function cerrarFormularios() {
-    closeConceptForm();
+    cerrarFormularioConcepto();
     setRechazando(false);
     setComprobanteAbierto(false);
   }
@@ -372,23 +360,23 @@ export default function PagosYCobros() {
     datos.elegirRevision(id);
   }
 
-  function openConceptForm(tipo) {
+  function abrirFormularioConcepto(tipo) {
     setAdding(tipo);
   }
 
-  function closeConceptForm() {
+  function cerrarFormularioConcepto() {
     setAdding("");
     setNewConcept({ label: "", amount: "" });
   }
 
-  async function submitConcept(event) {
+  async function enviarConcepto(event) {
     event.preventDefault();
     const label = newConcept.label.trim();
     if (!label || parseAmount(newConcept.amount) <= 0) {
       mostrarAviso({ tipo: "advertencia", titulo: "Datos incompletos", mensaje: "Ingresá un concepto y un importe mayor a cero." });
       return;
     }
-    if (await datos.agregarConcepto(label, newConcept.amount.trim(), adding === "temporary")) closeConceptForm();
+    if (await datos.agregarConcepto(label, newConcept.amount.trim(), adding === "temporary")) cerrarFormularioConcepto();
   }
 
   function subirComprobante(event) {
@@ -448,6 +436,7 @@ export default function PagosYCobros() {
         <section className="pagos-agente__workspace" aria-label="Gestión de pagos y cobros">
           <ColaRevision
             pendientes={pendientes}
+            alCambiarPagina={datos.cambiarPaginaPendientes}
             idSeleccionado={idRevision}
             onSelect={elegirPendiente}
             onRefresh={datos.actualizarPendientes}
@@ -482,7 +471,7 @@ export default function PagosYCobros() {
                         <option key={value}>{value}</option>
                       ))}
                     </select>
-                    <Icono src={angleDownIcon} />
+                    <img className="pagos-agente__icon" src={angleDownIcon} alt="" aria-hidden="true" />
                   </label>
                   <label className="pagos-agente__select pagos-agente__select--month">
                     <span className="sr-only">Mes</span>
@@ -497,7 +486,7 @@ export default function PagosYCobros() {
                         </option>
                       ))}
                     </select>
-                    <Icono src={angleDownIcon} />
+                    <img className="pagos-agente__icon" src={angleDownIcon} alt="" aria-hidden="true" />
                   </label>
                 </div>
                 <h2 className="pagos-agente__person-name">{persona.nombre}</h2>
@@ -568,9 +557,9 @@ export default function PagosYCobros() {
                         <p>Motivo del rechazo: {detalle.comprobante.motivoRechazo}</p>
                       )}
                       <p>
-                        Vigencia: {formatDate(detalle.contrato.fechaInicio)} – {formatDate(detalle.contrato.fechaFin)}
+                        Vigencia: {formatearFecha(detalle.contrato.fechaInicio)} – {formatearFecha(detalle.contrato.fechaFin)}
                       </p>
-                      <p>Monto acordado: {formatCurrency(detalle.contrato.montoAcordado, moneda)}</p>
+                      <p>Monto acordado: {formatearMoneda(detalle.contrato.montoAcordado, moneda)}</p>
                     </div>
                     <div className="pagos-agente__concepts" aria-label="Conceptos">
                       {conceptos.map((linea) => {
@@ -607,24 +596,24 @@ export default function PagosYCobros() {
                               title={linea.checked ? "Incluido en el detalle" : "Marcá el concepto para incluirlo en el detalle"}
                               aria-label={linea.checked ? "Incluido en el detalle" : "No incluido en el detalle"}
                             >
-                              <Icono src={circleInfoIcon} />
+                              <img className="pagos-agente__icon" src={circleInfoIcon} alt="" aria-hidden="true" />
                             </span>
                           </div>
                         );
                       })}
                     </div>
                     <div className="pagos-agente__concept-actions">
-                      <button type="button" disabled={bloqueado} onClick={() => openConceptForm("permanent")}>
-                        <Icono src={plusIconWhite} />
+                      <button type="button" disabled={bloqueado} onClick={() => abrirFormularioConcepto("permanent")}>
+                        <img className="pagos-agente__icon" src={plusIconWhite} alt="" aria-hidden="true" />
                         Nuevo concepto
                       </button>
-                      <button type="button" disabled={bloqueado} onClick={() => openConceptForm("temporary")}>
-                        <Icono src={plusIconWhite} />
+                      <button type="button" disabled={bloqueado} onClick={() => abrirFormularioConcepto("temporary")}>
+                        <img className="pagos-agente__icon" src={plusIconWhite} alt="" aria-hidden="true" />
                         Concepto temporal
                       </button>
                     </div>
                     {adding && !bloqueado && (
-                      <form className="pagos-agente__new-concept" onSubmit={submitConcept}>
+                      <form className="pagos-agente__new-concept" onSubmit={enviarConcepto}>
                         <label>
                           <span>Concepto {adding === "temporary" ? "temporal" : "nuevo"}</span>
                           <input
@@ -646,7 +635,7 @@ export default function PagosYCobros() {
                           />
                         </label>
                         <div>
-                          <button type="button" onClick={closeConceptForm}>
+                          <button type="button" onClick={cerrarFormularioConcepto}>
                             Cancelar
                           </button>
                           <button type="submit">Agregar</button>
@@ -676,20 +665,20 @@ export default function PagosYCobros() {
                         type="button"
                         onClick={() => setComprobanteAbierto(true)}
                       >
-                        <Icono src={fileLinesIcon} />
+                        <img className="pagos-agente__icon" src={fileLinesIcon} alt="" aria-hidden="true" />
                         Abrir comprobante
                       </button>
                     ) : (
                       <div className="pagos-agente__receipt-preview">
-                        <Icono src={imageIcon} />
+                        <img className="pagos-agente__icon" src={imageIcon} alt="" aria-hidden="true" />
                         Sin comprobante
                       </div>
                     )}
                     <div className="pagos-agente__receipt-caption">
-                      <Icono src={fileLinesIcon} />
+                      <img className="pagos-agente__icon" src={fileLinesIcon} alt="" aria-hidden="true" />
                       <span>
                         {esLocatario ? "Comprobante del inquilino" : "Comprobante de la liquidación"}
-                        {detalle.comprobante && <small>{formatDateTime(detalle.comprobante.fecha)}</small>}
+                        {detalle.comprobante && <small>{formatearFechaHora(detalle.comprobante.fecha)}</small>}
                       </span>
                     </div>
                     {!esLocatario && detalle.registro && detalle.editable && (
@@ -714,7 +703,7 @@ export default function PagosYCobros() {
                       {incluidas.map((linea) => (
                         <div className="pagos-agente__total-line" key={linea.idConcepto}>
                           <span>{linea.nombre}</span>
-                          <b>{formatCurrency(parseAmount(linea.monto), moneda)}</b>
+                          <b>{formatearMoneda(parseAmount(linea.monto), moneda)}</b>
                         </div>
                       ))}
                       {liquidacion && (
@@ -733,14 +722,14 @@ export default function PagosYCobros() {
                           </label>
                           <div className="pagos-agente__total-line">
                             <span>Comisión inmobiliaria</span>
-                            <b>-{formatCurrency(liquidacion.comision, moneda)}</b>
+                            <b>-{formatearMoneda(liquidacion.comision, moneda)}</b>
                           </div>
                         </>
                       )}
                     </div>
                     <div className="pagos-agente__total-sum">
                       <span>{liquidacion ? "Total neto:" : "Total:"}</span>
-                      <b>{formatCurrency(total, moneda)}</b>
+                      <b>{formatearMoneda(total, moneda)}</b>
                     </div>
                   </aside>
                   <button
@@ -749,7 +738,7 @@ export default function PagosYCobros() {
                     onClick={datos.enviar}
                     disabled={bloqueado || !incluidas.length}
                   >
-                    <Icono src={paperPlaneIcon} />
+                    <img className="pagos-agente__icon" src={paperPlaneIcon} alt="" aria-hidden="true" />
                     {detalle.registro ? "Guardar cambios" : esLocatario ? "Enviar pago" : "Enviar liquidación"}
                   </button>
                 </div>

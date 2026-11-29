@@ -7,6 +7,7 @@ import { optionsIcon } from "../../assets/icons";
 import "./PropiedadesPublicas.css";
 
 const DORMITORIOS = ["Todos", "1", "2", "3", "4+"];
+
 const MONEDAS = [
   { texto: "Pesos", valor: "ARS" },
   { texto: "USD", valor: "USD" },
@@ -63,9 +64,7 @@ function BarraLateralFiltros({ params, cambiarFiltros, tipos, cargandoTipos, ope
     cambiarFiltros({ tipo: elegidos.join(",") });
   };
 
-  const cambiarPrecio = (clave) => (event) =>
-    cambiarFiltros({ [clave]: event.target.value.replace(/\D/g, "") });
-
+  const cambiarPrecio = (clave) => (event) => cambiarFiltros({ [clave]: event.target.value.replace(/\D/g, "") });
   const limpiar = () => cambiarFiltros(Object.fromEntries(PARAMS_FILTRO.map((clave) => [clave, ""])));
 
   const hrefOperacion = (valor) => {
@@ -222,11 +221,11 @@ export default function PropiedadesPublicas() {
           if (!activo) return;
           setResultado({ ...datos, busqueda, error: false });
         })
-        .catch((causa) => {
-          console.error(causa);
+        .catch((error) => {
+          console.error(error);
           if (!activo) return;
           setResultado((anterior) => ({ ...anterior, busqueda, propiedades: [], paginacion: null, error: true }));
-          mostrarAviso({ tipo: "error", titulo: "No se pudieron cargar las propiedades", mensaje: causa.message });
+          mostrarAviso({ tipo: "error", titulo: "No se pudieron cargar las propiedades", mensaje: error.message });
         });
     }, 300);
 
@@ -322,7 +321,7 @@ export default function PropiedadesPublicas() {
           {cargando ? <PublicPropertiesSkeleton /> : (
             <Skeleton key={busqueda} className="propiedades-publicas__grid">
               {resultado.propiedades.map((property) => (
-                <TarjetaPropiedadSimple key={property.id} property={property} variant="public" />
+                <TarjetaPropiedadSimple key={property.id} propiedad={property} variant="public" />
               ))}
             </Skeleton>
           )}

@@ -1,9 +1,11 @@
+import ControlesHistorial from "../../components/paginacion/ControlesHistorial.jsx";
 import { useEffect, useRef, useState } from "react";
 import { buildingColumnsIcon, calendarIcon, checkIcon, commentsIcon, downloadIcon, fileLinesIcon, imageIcon, optionsIcon, paperPlaneIcon, plusIconWhite, xIcon } from "../../assets/icons";
 import { Boton, mostrarAviso } from "../../components";
 import SelectDesplegable from "../../components/select/SelectDesplegable";
 import useHistorialPeriodos, { etiquetarContratos, formatearFecha, formatearFechaHora, formatearMonto, nombreMes, nombrePeriodo } from "../../hooks/useHistorialPeriodos";
-import { contratosDisponiblesParaPago, descargarComprobantePago, marcarPagoPagado, obtenerComprobantePago, pago, pagos, solicitarRevisionPago, subirComprobantePago, TIPOS_COMPROBANTE, validarComprobante } from "../../services/pagos";
+import { contratosDisponiblesParaPago, descargarComprobantePago, marcarPagoPagado, obtenerComprobantePago, pago, pagos, solicitarRevisionPago, subirComprobantePago } from "../../services/pagos";
+import { TIPOS_COMPROBANTE, validarComprobante } from "../../utils/comprobantes.js";
 import { DialogoComprobante, DialogoRevision, VistaComprobante } from "./Comprobante";
 import RegistroPago from "./RegistroPago";
 import "./PagosMovil.css";
@@ -28,25 +30,21 @@ function estadoDe(pago) {
   return { texto: "Sin comprobante", tono: "neutral" };
 }
 
-function Icono({ src }) {
-  return <img className="vista-pago__icon" src={src} alt="" />;
-}
-
 function EstadoPago({ estado, destacado = false }) {
   return (
     <span className={`vista-pago__status vista-pago__status--${estado.tono}`}>
-      {destacado && estado.tono === "success" && <Icono src={checkIcon} />}
+      {destacado && estado.tono === "success" && <img className="vista-pago__icon" src={checkIcon} alt="" />}
       {estado.texto}
     </span>
   );
 }
 
-function ResumenPagos({ abierto, periodos }) {
-  const total = periodos.length;
+function ResumenPagos({ abierto, totales }) {
+  const total = totales.total ?? "—";
   const tarjetas = [
-    { titulo: "Comprobantes enviados", icono: fileLinesIcon, tono: "blue", contar: (item) => item.tieneComprobante && item.estado !== "Pendiente" },
-    { titulo: "Pagos aprobados", icono: checkIcon, tono: "green", contar: (item) => item.estado === "Aprobado" },
-    { titulo: "Pagos rechazados", icono: xIcon, tono: "red", contar: (item) => item.estado === "Rechazado" },
+    { titulo: "Comprobantes enviados", icono: fileLinesIcon, tono: "blue", cantidad: totales.enviados ?? "—" },
+    { titulo: "Pagos aprobados", icono: checkIcon, tono: "green", cantidad: totales.aprobados ?? "—" },
+    { titulo: "Pagos rechazados", icono: xIcon, tono: "red", cantidad: totales.rechazados ?? "—" },
   ];
   return (
     <section
@@ -54,13 +52,14 @@ function ResumenPagos({ abierto, periodos }) {
       id="vista-pago-summary"
       aria-label="Resumen de pagos"
     >
-      {tarjetas.map(({ titulo, icono, tono, contar }) => (
+      {tarjetas.map(({ titulo, icono, tono, cantidad }) => (
         <article key={titulo}>
-          <span className={`vista-pago__metric vista-pago__metric--${tono}`}><Icono src={icono} /></span>
+          <span className={`vista-pago__metric vista-pago__metric--${tono}`}><img className="vista-pago__icon" src={icono} alt="" /></span>
           <strong>{titulo}</strong>
-          <b>{periodos.filter(contar).length}/{total}</b>
+          <b>{cantidad}/{total}</b>
         </article>
       ))}
+      <p>Resumen del contrato completo.</p>
     </section>
   );
 }
@@ -68,7 +67,7 @@ function ResumenPagos({ abierto, periodos }) {
 function DatoPago({ icono, etiqueta, valor, className }) {
   return (
     <div className={className}>
-      <span className="vista-pago__round" aria-hidden="true">{icono ? <Icono src={icono} /> : "$"}</span>
+      <span className="vista-pago__round" aria-hidden="true">{icono ? <img className="vista-pago__icon" src={icono} alt="" /> : "$"}</span>
       <dt>{etiqueta}</dt>
       <dd>{valor}</dd>
     </div>
@@ -128,8 +127,8 @@ function DetallePago({ pago, cargando, error, recargar }) {
       setArchivo(null);
       recargar();
       mostrarAviso({ tipo: "exito", titulo: "Comprobante enviado", mensaje: "La inmobiliaria recibió el pago para revisión." });
-    } catch (causa) {
-      setErrorEnvio(causa.message);
+    } catch (error) {
+      setErrorEnvio(error.message);
     } finally {
       setEnviando(false);
     }
@@ -138,8 +137,8 @@ function DetallePago({ pago, cargando, error, recargar }) {
   async function descargar() {
     try {
       await descargarComprobantePago(pago.id, comprobante?.nombreArchivo);
-    } catch (causa) {
-      mostrarAviso({ tipo: "error", titulo: "No se pudo descargar el comprobante", mensaje: causa.message });
+    } catch (error) {
+      mostrarAviso({ tipo: "error", titulo: "No se pudo descargar el comprobante", mensaje: error.message });
     }
   }
 
@@ -149,7 +148,7 @@ function DetallePago({ pago, cargando, error, recargar }) {
       <article className="vista-pago__receipt-column pagos__receipt-column">
         {puedePrevisualizar && (
           <button className="pago-movil__open-receipt" type="button" onClick={() => setDialogo("comprobante")}>
-            <Icono src={imageIcon} />
+            <img className="vista-pago__icon" src={imageIcon} alt="" />
             Abrir comprobante
           </button>
         )}
@@ -157,11 +156,11 @@ function DetallePago({ pago, cargando, error, recargar }) {
           {puedePrevisualizar ? (
             <VistaComprobante {...argumentosComprobante} onAbrir={() => setDialogo("comprobante")} />
           ) : (
-            <div className="vista-pago__empty-receipt"><Icono src={fileLinesIcon} />Sin comprobante</div>
+            <div className="vista-pago__empty-receipt"><img className="vista-pago__icon" src={fileLinesIcon} alt="" />Sin comprobante</div>
           )}
         </div>
         <div className={`vista-pago__uploaded pagos__uploaded${puedePrevisualizar ? " is-approved" : ""}`}>
-          <Icono src={fileLinesIcon} />
+          <img className="vista-pago__icon" src={fileLinesIcon} alt="" />
           <span>
             <strong>{archivo ? "Comprobante listo para enviar" : tieneComprobante ? "Comprobante cargado" : "Sin comprobante"}</strong>
             {archivo && <small>{archivo.name}</small>}
@@ -213,21 +212,21 @@ function DetallePago({ pago, cargando, error, recargar }) {
         </div>
         {nota && (
           <aside className="vista-pago__admin-note pagos__admin-note">
-            <span><Icono src={commentsIcon} /></span>
+            <span><img className="vista-pago__icon" src={commentsIcon} alt="" /></span>
             <div><strong>Detalle de administración</strong><p>{nota}</p></div>
           </aside>
         )}
         <div className="vista-pago__actions pagos__actions">
           {puedeEnviar && (
             <label className="vista-pago__action vista-pago__action--secondary vista-pago__file">
-              <Icono src={downloadIcon} />
+              <img className="vista-pago__icon" src={downloadIcon} alt="" />
               <span>{archivo ? "Cambiar comprobante" : "Subir comprobante"}</span>
               <input type="file" accept={TIPOS_COMPROBANTE} onChange={seleccionarArchivo} disabled={enviando || cargando} />
             </label>
           )}
           {tieneComprobante && !archivo && (
             <Boton className="vista-pago__action vista-pago__action--secondary" onClick={descargar}>
-              <Icono src={downloadIcon} />Descargar comprobante
+              <img className="vista-pago__icon" src={downloadIcon} alt="" />Descargar comprobante
             </Boton>
           )}
           {puedeEnviar ? (
@@ -255,7 +254,7 @@ function DetallePago({ pago, cargando, error, recargar }) {
 
 export default function Pagos() {
   const historial = useHistorialPeriodos(pagos, pago);
-  const { items, contratos, contrato, delContrato, anios, detalle: pagoSeleccionado } = historial;
+  const { items, contratos, contrato, anios, detalle: pagoSeleccionado } = historial;
   const [aniosAbiertos, setAniosAbiertos] = useState({});
   const [panel, setPanel] = useState(null);
   const [formularioAbierto, setFormularioAbierto] = useState(false);
@@ -272,8 +271,8 @@ export default function Pagos() {
       .then((contratos) => {
         if (activo) setDisponibilidad({ contratos: etiquetarContratos(contratos), error: "" });
       })
-      .catch((causa) => {
-        if (activo) setDisponibilidad({ contratos: [], error: causa.message });
+      .catch((error) => {
+        if (activo) setDisponibilidad({ contratos: [], error: error.message });
       });
     return () => { activo = false; };
   }, [consulta]);
@@ -319,6 +318,7 @@ export default function Pagos() {
   if (items === null) {
     return (
       <main id="vista-pago" className="vista-pago--sin-periodos">
+        <ControlesHistorial historial={historial} />
         <section className="vista-pago__empty-page" aria-label="Zona de pago">
           <p role="status">Cargando zona de pago…</p>
         </section>
@@ -376,6 +376,7 @@ export default function Pagos() {
 
   return (
     <main id="vista-pago">
+      <ControlesHistorial historial={historial} />
       <div className="pago-movil__toolbar">
         <SelectDesplegable
           {...selector}
@@ -385,7 +386,7 @@ export default function Pagos() {
           triggerClassName="vista-pago__mobile-propiedad-trigger"
         />
         <button ref={abrirCronologia} type="button" aria-label="Abrir cronología" aria-controls="vista-pago-chronology" aria-expanded={cronologiaAbierta} onClick={() => setPanel("cronologia")}>
-          <Icono src={optionsIcon} />
+          <img className="vista-pago__icon" src={optionsIcon} alt="" />
         </button>
       </div>
       {panel && <button className="pago-movil__fondo" type="button" aria-label="Cerrar panel" onClick={() => setPanel(null)} />}
@@ -464,7 +465,7 @@ export default function Pagos() {
             />
           </div>
         )}
-        <ResumenPagos abierto={resumenAbierto} periodos={delContrato} />
+        <ResumenPagos abierto={resumenAbierto} totales={historial.totales} />
         <DetallePago key={pagoSeleccionado.id} pago={pagoSeleccionado} cargando={historial.cargandoDetalle} error={historial.errorDetalle} recargar={historial.recargar} />
       </section>
     </main>
