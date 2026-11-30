@@ -30,14 +30,10 @@ export default function ReporteModal({ isOpen, onClose, onSubmit, propiedades = 
   const { isClosing, close } = useClosingTransition(onClose);
 
   useEffect(() => {
-    if (!isOpen) {
-      return undefined;
-    }
+    if (!isOpen) { return undefined; }
 
     function cerrarConEscape(event) {
-      if (event.key === "Escape") {
-        close();
-      }
+      if (event.key === "Escape") { close(); }
     }
 
     const previousOverflow = document.body.style.overflow;

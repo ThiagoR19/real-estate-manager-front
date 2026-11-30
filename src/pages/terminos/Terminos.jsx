@@ -17,15 +17,11 @@ export default function Terminos({ publico = false }) {
     if (!section) return;
 
     setActiveSection(id);
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? "instant"
-      : "smooth";
     if (window.matchMedia("(max-width: 760px)").matches) {
-      section.scrollIntoView({ behavior, block: "start" });
+      section.scrollIntoView();
     } else if (content) {
       content.scrollTo({
         top: Math.min(section.offsetTop, content.scrollHeight - content.clientHeight),
-        behavior,
       });
     }
     section.focus({ preventScroll: true });
@@ -99,10 +95,7 @@ export default function Terminos({ publico = false }) {
                 const section = sectionRefs.current[event.target.value];
                 if (section) {
                   setActiveSection(event.target.value);
-                  section.scrollIntoView({
-                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-                    block: "start",
-                  });
+                  section.scrollIntoView();
                 }
               }}
               aria-label="Ir a sección de términos"

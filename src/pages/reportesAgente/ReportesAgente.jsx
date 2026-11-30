@@ -1,3 +1,4 @@
+import { angleDownIcon, calendarIcon, checkIcon, clockIcon, commentsIcon, houseIcon, locationDotIcon, magnifyingGlassIcon, plusIconWhite } from "../../assets/icons";
 import useListadoPaginado from "../../hooks/useListadoPaginado.js";
 import PaginacionServidor from "../../components/paginacion/PaginacionServidor.jsx";
 import { useEffect, useRef, useState } from "react";
@@ -6,12 +7,12 @@ import { api } from "../../services/api.js";
 import { assetUrl } from "../../utils/assetUrl.js";
 import { ROLES, rolActual } from "../../utils/roles.js";
 import { estadoReporte } from "../../utils/estadoReporte.js";
-import { angleDownIcon, calendarIcon, checkIcon, clockIcon, commentsIcon, houseIcon, locationDotIcon, magnifyingGlassIcon, plusIconWhite } from "../../assets/icons";
 import ReporteModal from "./ReporteModal";
 import "./ReportesAgente.css";
 
 const ICONOS_ESTADO = { Abierto: clockIcon, "En proceso": clockIcon, Resuelto: checkIcon };
 const FOTO_REPORTE_POR_DEFECTO = "/uploads/reportes/8414853068_a71ec481ef_b.jpg";
+const REPORTES_POR_PAGINA = 5;
 const fecha = (valor) => valor ? new Date(`${String(valor).slice(0, 10)}T12:00:00`).toLocaleDateString("es-AR") : "—";
 
 export default function ReportesAgente() {
@@ -27,7 +28,7 @@ export default function ReportesAgente() {
   const [idReporteActivo, setIdReporteActivo] = useState(null);
   const [textoBusqueda, setTextoBusqueda] = useState("");
   const [propiedadSeleccionada, setPropiedadSeleccionada] = useState("");
-  const listado = useListadoPaginado(api.reportes, { busqueda: textoBusqueda, filtros: { idPropiedad: propiedadSeleccionada }, limite: 5 });
+  const listado = useListadoPaginado(api.reportes, { busqueda: textoBusqueda, filtros: { idPropiedad: propiedadSeleccionada }, limite: REPORTES_POR_PAGINA });
   const reportes = listado.datos;
   const cargando = listado.cargando;
   const errorVisible = listado.error || error;
@@ -50,7 +51,6 @@ export default function ReportesAgente() {
       .finally(() => { if (active) setCargandoCatalogos(false); });
     return () => { active = false; };
   }, [revisionCatalogos]);
-
 
   const reporteActivo = reportes.find(({ id }) => id === idReporteActivo) ?? reportes[0] ?? null;
   const fotos = reporteActivo?.imagenes ?? [];
@@ -130,27 +130,35 @@ export default function ReportesAgente() {
             </select>
           </label>
           <div className="reportes__list">
-            {reportes.map((report) => (
-              <button key={report.id} className={`reportes__list-item ${reporteActivo?.id === report.id ? "is-active" : ""}`}
-                type="button" onClick={() => setIdReporteActivo(report.id)}
-                aria-pressed={reporteActivo?.id === report.id}>
+            {cargando && Array.from({ length: REPORTES_POR_PAGINA }, (_, indice) => (
+              <div className="reportes__list-item" key={indice} aria-hidden="true">
+                <div className="reportes__list-photo" data-sk />
+                <div className="reportes__list-copy">
+                  <div className="reportes__skeleton-linea" data-sk />
+                  <div className="reportes__skeleton-linea reportes__skeleton-linea--corta" data-sk />
+                </div>
+              </div>
+            ))}
+            {reportes.map((reporte) => (
+              <button key={reporte.id} className={`reportes__list-item ${reporteActivo?.id === reporte.id ? "is-active" : ""}`}
+                type="button" onClick={() => setIdReporteActivo(reporte.id)}
+                aria-pressed={reporteActivo?.id === reporte.id}>
                 <img
                   className="reportes__photo reportes__photo--uploaded reportes__list-photo"
-                  src={assetUrl(report.imagenes?.[0]?.url || FOTO_REPORTE_POR_DEFECTO)}
-                  alt={report.titulo === undefined ? "Foto del reporte" : report.titulo}
+                  src={assetUrl(reporte.imagenes?.[0]?.url || FOTO_REPORTE_POR_DEFECTO)}
+                  alt={reporte.titulo === undefined ? "Foto del reporte" : reporte.titulo}
                 />
                 <span className="reportes__list-copy">
-                  <strong>{report.titulo}</strong>
-                  <span><img src={locationDotIcon} alt="" aria-hidden="true" />{report.propiedad}</span>
-                  <span><img src={calendarIcon} alt="" aria-hidden="true" />{fecha(report.fecha)}</span>
-                  <span className="reportes__list-state">{estadoReporte(report.estado)}</span>
+                  <strong>{reporte.titulo}</strong>
+                  <span><img src={locationDotIcon} alt="" aria-hidden="true" />{reporte.propiedad}</span>
+                  <span><img src={calendarIcon} alt="" aria-hidden="true" />{fecha(reporte.fecha)}</span>
+                  <span className="reportes__list-state">{estadoReporte(reporte.estado)}</span>
                 </span>
                 <img src={angleDownIcon} className="reportes__chevron" alt="" aria-hidden="true" />
               </button>
             ))}
             {!cargando && !errorVisible && !reportes.length &&
               <p className="reportes__empty">{reportes.length ? "No se encontraron reportes." : catalogos.propiedades.length ? "Todavía no hay reportes para tus propiedades." : "No tenés propiedades habilitadas para reportar."}</p>}
-            {cargando && <p className="reportes__empty">Cargando reportes...</p>}
             {errorVisible && <p className="reportes__empty" role="alert">{errorVisible} <button type="button" onClick={() => {
               listado.recargar();
               if (error) { setCargandoCatalogos(true); setRevisionCatalogos((actual) => actual + 1); }
@@ -221,8 +229,7 @@ export default function ReportesAgente() {
           </> : <p className="reportes__empty" id="report-detail-title">Seleccioná un reporte para ver el detalle.</p>}
         </section>
       </div>
-      {puedeCrearReporte && modalCreacionAbierto && <ReporteModal isOpen onClose={() => setModalCreacionAbierto(false)} onSubmit={crearReporte}
-        propiedades={catalogos.propiedades} categorias={catalogos.categorias} busy={busy} />}
+      {puedeCrearReporte && modalCreacionAbierto && <ReporteModal isOpen onClose={() => setModalCreacionAbierto(false)} onSubmit={crearReporte} propiedades={catalogos.propiedades} categorias={catalogos.categorias} busy={busy} />}
     </Skeleton>
   );
 }

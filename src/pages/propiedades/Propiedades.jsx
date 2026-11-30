@@ -1,9 +1,9 @@
+import { PropiedadModal, ConfirmarEliminacionModal, Boton, FiltroListado, TarjetaPropiedadSimple, Paginacion, mostrarAviso } from "../../components";
+import { houseIcon, locationDotIcon, plusIcon, tagIcon } from "../../assets/icons";
+import usePropiedadesPaginadas from "../../hooks/usePropiedadesPaginadas.js";
+import { api } from "../../services/api.js";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { houseIcon, locationDotIcon, plusIcon, tagIcon } from "../../assets/icons";
-import { PropiedadModal, ConfirmarEliminacionModal, Boton, FiltroListado, TarjetaPropiedadSimple, Paginacion, mostrarAviso } from "../../components";
-import { api } from "../../services/api.js";
-import usePropiedadesPaginadas from "../../hooks/usePropiedadesPaginadas.js";
 import "./Propiedades.css";
 
 export default function Propiedades() {

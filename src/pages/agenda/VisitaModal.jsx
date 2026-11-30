@@ -7,16 +7,18 @@ import "./VisitaModal.css";
 export default function VisitaModal({
   visita,
   fechaInicial,
+  requiereAgente,
   clientes,
   agentes,
   onClose,
   onSubmit,
 }) {
   const enEdicion = Boolean(visita);
+  const agenteObligatorio = enEdicion || requiereAgente;
   const [formulario, setFormulario] = useState({
     fecha: visita?.fecha || fechaInicial || "",
     hora: visita?.hora || "10:00",
-    idCliente: String(visita?.idCliente || clientes[0]?.id || "new"),
+    idCliente: String(enEdicion ? visita.idCliente ?? "" : clientes[0]?.id ?? "new"),
     nombreCliente: "",
     apellidoCliente: "",
     interesCliente: "ALQUILER",
@@ -27,6 +29,8 @@ export default function VisitaModal({
   });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const clienteActual = visita?.idCliente && !clientes.some((cliente) => String(cliente.id) === String(visita.idCliente));
+  const agenteActual = visita?.idAgente && !agentes.some((agente) => String(agente.id) === String(visita.idAgente));
 
   function actualizarCampo(nombre, value) {
     setFormulario((current) => ({ ...current, [nombre]: value }));
@@ -107,7 +111,9 @@ export default function VisitaModal({
                   onChange={(event) => actualizarCampo("idCliente", event.target.value)}
                   required
                 >
+                  <option value="" disabled>Seleccioná un cliente</option>
                   <option value="new">+ Nuevo cliente</option>
+                  {clienteActual && <option value={visita.idCliente}>{visita.cliente || "Cliente de la visita"}</option>}
                   {clientes.map((cliente) => (
                     <option value={cliente.id} key={cliente.id}>
                       {cliente.nombre} {cliente.apellido}
@@ -170,9 +176,12 @@ export default function VisitaModal({
                 <select
                   value={formulario.idAgente}
                   onChange={(event) => actualizarCampo("idAgente", event.target.value)}
-                  required={enEdicion}
+                  required={agenteObligatorio}
                 >
-                  <option value="">Asignarme la visita</option>
+                  <option value="" disabled={agenteObligatorio}>
+                    {agenteObligatorio ? "Seleccioná un agente" : "Asignarme la visita"}
+                  </option>
+                  {agenteActual && <option value={visita.idAgente}>{visita.agente || "Agente de la visita"}</option>}
                   {agentes.map((agente) => (
                     <option value={agente.id} key={agente.id}>
                       {agente.nombre}

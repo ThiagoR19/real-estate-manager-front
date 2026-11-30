@@ -6,7 +6,7 @@ import { api } from "../../services/api.js";
 import useListadoPaginado from "../../hooks/useListadoPaginado.js";
 import EstadoListado from "../../components/paginacion/EstadoListado.jsx";
 import PaginacionServidor from "../../components/paginacion/PaginacionServidor.jsx";
-import { ROLES, tieneRol } from "../../utils/roles.js";
+import { PERSONAL, ROLES, rolActual } from "../../utils/roles.js";
 import propertyImage from "/images (1).jpg";
 import "./Agenda.css";
 
@@ -20,9 +20,9 @@ function prepararVisita(row) {
   const at = new Date(row.fecha);
   return {
     id: row.id, fecha: claveFecha(at),
-    hora: at.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }),
-    propiedad: row.propiedad, cliente: `${row.clienteNombre} ${row.clienteApellido}`,
-    agente: `${row.agenteNombre} ${row.agenteApellido}`, estado: row.estado,
+    hora: at.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
+    propiedad: row.propiedad, cliente: [row.clienteNombre, row.clienteApellido].filter(Boolean).join(" "),
+    agente: [row.agenteNombre, row.agenteApellido].filter(Boolean).join(" "), estado: row.estado,
     idCliente: row.idCliente, idPropiedad: row.idPropiedad, idAgente: row.idAgente,
   };
 }
@@ -90,7 +90,9 @@ function ControlesPeriodo({ fecha: date, view, onDateChange }) {
         type="date"
         aria-label="Ir a una fecha"
         value={date}
-        onChange={(event) => onDateChange(event.target.value)}
+        onChange={(event) => {
+          if (event.target.validity.valid && event.target.value) onDateChange(event.target.value);
+        }}
       />
     </div>
   );
@@ -462,7 +464,8 @@ export default function Agenda() {
   const [error, setError] = useState("");
   const [revisionCatalogos, setRevisionCatalogos] = useState(0);
   const [proximasAbiertas, setProximasAbiertas] = useState(false);
-  const puedeGestionar = tieneRol(ROLES.AGENTE);
+  const rol = rolActual();
+  const puedeGestionar = PERSONAL.includes(rol);
 
   useEffect(() => {
     let active = true;
@@ -588,6 +591,7 @@ export default function Agenda() {
         <VisitaModal
           visita={modal.visita}
           fechaInicial={date}
+          requiereAgente={rol === ROLES.ADMIN}
           clientes={clientes}
           agentes={agentes}
           onClose={() => setModal(null)}

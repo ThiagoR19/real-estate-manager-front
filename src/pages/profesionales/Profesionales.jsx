@@ -10,6 +10,7 @@ import "./Profesionales.css";
 import { api } from "../../services/api.js";
 import { ROLES, tieneRol } from "../../utils/roles.js";
 import avatarClass from "../../utils/avatarClass.js";
+import initials from "../../utils/initials.js";
 
 export default function Profesionales() {
   const [busqueda, setBusqueda] = useState("");
@@ -145,8 +146,7 @@ export default function Profesionales() {
                   <th scope="row" data-label="Profesional">
                     <div className="profesionales__identity">
                       <span className={`profesionales__avatar ${avatarClass(profesional.nombre, profesional.apellido)}`} aria-hidden="true">
-                        {profesional.nombre?.[0]}
-                        {profesional.apellido?.[0]}
+                        {initials(profesional.nombre, profesional.apellido)}
                       </span>
                       <span>
                         <strong>

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { addressCardIcon, envelopeIcon, locationDotIcon, phoneIcon, userIcon } from "../../assets/icons";
 import { SelectDesplegable, Boton, mostrarAviso } from "../../components";
 import useClosingTransition from "../../hooks/useClosingTransition.js";
+import initials from "../../utils/initials.js";
 import "./InquilinoModal.css";
 
 const opcionesEstado = ["Activo", "Inactivo"];
@@ -29,19 +30,6 @@ function formularioInicial(inquilino) {
     dni: inquilino.dni || "",
     activo: Boolean(inquilino.activo),
   };
-}
-
-function obtenerIniciales(nombre) {
-  const initials = nombre
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
-
-  return initials || "IN";
 }
 
 function Campo({ children, label }) {
@@ -153,7 +141,7 @@ export default function InquilinoModal({ isOpen, mode, inquilino, onClose, onSub
           <div className="inquilino-modal__form-card">
             <div className="inquilino-modal__summary">
               <span className="inquilino-modal__avatar" aria-hidden="true">
-                {esEdicion ? obtenerIniciales(nombreVisible) : "IN"}
+                {(esEdicion && initials(nombreVisible)) || "IN"}
               </span>
               <span>
                 <strong>{nombreVisible}</strong>

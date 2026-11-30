@@ -70,9 +70,7 @@ export default function Propiedad() {
     { label: "Estado comercial", value: datosPropiedad?.estadoComercial, icon: clockIcon },
     {
       label: "Agente asignado",
-      value:
-        catalogos.agentes.find((agente) => agente.id === datosPropiedad?.idAgente)?.nombre ||
-        "Sin asignar",
+      value: catalogos.agentes.find((agente) => agente.id === datosPropiedad?.idAgente)?.nombre || "Sin asignar",
       icon: userIcon,
     },
     {
@@ -82,15 +80,12 @@ export default function Propiedad() {
     },
     {
       label: "Servicios",
-      value: (catalogos.servicios || []).filter((service) => datosPropiedad?.servicios?.includes(service.id))
-        .map((service) => service.nombre).join(", ") || "Sin especificar",
+      value: (catalogos.servicios || []).filter((service) => datosPropiedad?.servicios?.includes(service.id)).map((service) => service.nombre).join(", ") || "Sin especificar",
       icon: houseIcon,
     },
     {
       label: "Fecha de alta",
-      value: datosPropiedad?.fechaCreacion
-        ? new Date(datosPropiedad.fechaCreacion).toLocaleDateString("es-AR")
-        : "—",
+      value: datosPropiedad?.fechaCreacion ? new Date(datosPropiedad.fechaCreacion).toLocaleDateString("es-AR") : "—",
       icon: calendarIcon,
     },
   ];

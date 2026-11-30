@@ -12,6 +12,7 @@ const MONEDAS = [
   { texto: "Pesos", valor: "ARS" },
   { texto: "USD", valor: "USD" },
 ];
+
 const ORDENES = [
   { texto: "Más recientes", valor: "recientes" },
   { texto: "Menor precio", valor: "menorPrecio" },
@@ -58,9 +59,7 @@ function BarraLateralFiltros({ params, cambiarFiltros, tipos, cargandoTipos, ope
   const habitaciones = params.get("habitaciones") ?? "Todos";
 
   const alternarTipo = (tipo) => {
-    const elegidos = tiposElegidos.includes(tipo)
-      ? tiposElegidos.filter((elegido) => elegido !== tipo)
-      : [...tiposElegidos, tipo];
+    const elegidos = tiposElegidos.includes(tipo) ? tiposElegidos.filter((elegido) => elegido !== tipo) : [...tiposElegidos, tipo];
     cambiarFiltros({ tipo: elegidos.join(",") });
   };
 
@@ -222,7 +221,6 @@ export default function PropiedadesPublicas() {
           setResultado({ ...datos, busqueda, error: false });
         })
         .catch((error) => {
-          console.error(error);
           if (!activo) return;
           setResultado((anterior) => ({ ...anterior, busqueda, propiedades: [], paginacion: null, error: true }));
           mostrarAviso({ tipo: "error", titulo: "No se pudieron cargar las propiedades", mensaje: error.message });

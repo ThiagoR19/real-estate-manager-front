@@ -88,11 +88,7 @@ function FilaPropietario({ propietario, onEdit, onDelete, onGenerateActivation }
           nombre={propietario.nombreCompleto}
           onEdit={() => onEdit(propietario)}
           onDelete={() => onDelete(propietario)}
-          onGenerateActivation={
-            propietario.estadoCuenta === "PENDIENTE_ACTIVACION"
-              ? () => onGenerateActivation(propietario)
-              : undefined
-          }
+          onGenerateActivation={propietario.estadoCuenta === "PENDIENTE_ACTIVACION" ? () => onGenerateActivation(propietario) : undefined}
         />
       </td>
     </tr>
@@ -145,9 +141,7 @@ export default function Propietarios() {
     actualizarResumen();
     const urlActivacion = enlaceActivacion(raw.activacion);
     setEnlaceActivacion(modal.mode === "edit" ? "" : urlActivacion);
-    setAviso(modal.mode === "edit" || !urlActivacion
-      ? ""
-      : "Propietario creado. Compartí el enlace de activación con su titular.");
+    setAviso(modal.mode === "edit" || !urlActivacion ? "" : "Propietario creado. Compartí el enlace de activación con su titular.");
     mostrarAviso({
       tipo: "exito",
       titulo: modal.mode === "edit" ? "Propietario actualizado" : "Propietario creado",

@@ -164,6 +164,7 @@ body:has(#terminos) {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
+  scroll-behavior: smooth;
   scrollbar-width: none;
 }
 
@@ -367,6 +368,10 @@ body:has(#terminos) {
 }
 
 @media (max-width: 760px) {
+  html:has(#terminos) {
+    scroll-behavior: smooth;
+  }
+
   #terminos {
     min-height: calc(100dvh - 40px);
   }

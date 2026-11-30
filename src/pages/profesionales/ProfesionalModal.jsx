@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { briefcaseIcon, envelopeIcon, phoneIcon, userIcon } from "../../assets/icons";
 import { Boton, mostrarAviso } from "../../components";
 import useClosingTransition from "../../hooks/useClosingTransition.js";
+import initials from "../../utils/initials.js";
 import "./ProfesionalModal.css";
 
 function formularioInicial(profesional) {
@@ -25,19 +26,6 @@ function formularioInicial(profesional) {
     telefono: profesional.telefono || "",
     profesion: profesional.profesion || "",
   };
-}
-
-function obtenerIniciales(nombre) {
-  const initials = nombre
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
-
-  return initials || "PP";
 }
 
 function Campo({ children, label }) {
@@ -142,7 +130,7 @@ export default function ProfesionalModal({ isOpen, mode, profesional, onClose, o
           <div className="profesional-modal__form-card">
             <div className="profesional-modal__summary">
               <span className="profesional-modal__avatar" aria-hidden="true">
-                {esEdicion ? obtenerIniciales(nombreVisible) : "PP"}
+                {(esEdicion && initials(nombreVisible)) || "PP"}
               </span>
               <span>
                 <strong>{esEdicion ? nombreVisible : "Profesional"}</strong>

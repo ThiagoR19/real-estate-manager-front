@@ -1,14 +1,12 @@
-import { guardarSesion } from "../../utils/sesion.js";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { Link, useLocation } from "wouter";
-
 import { Skeleton, Marca, PanelImagen, CampoTexto, BotonPrincipal, TextoLegal, AccesoGoogle, mostrarAviso } from "../../components";
-import Login from "../login/Login";
 import { limpiarBorradorRegistro, obtenerBorradorRegistro } from "../../utils/borradorRegistro.js";
-import { api } from "../../services/api.js";
-
 import { loginMailIcon, loginLockIcon } from "../../assets/icons";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { guardarSesion } from "../../utils/sesion.js";
+import { Link, useLocation } from "wouter";
+import { api } from "../../services/api.js";
+import { createPortal } from "react-dom";
+import Login from "../login/Login";
 
 import "./Registro.css";
 
@@ -53,7 +51,7 @@ export default function Registro() {
       const session = await api.registrar({ verificacion: draft.verificacion, usuario, password });
       guardarSesion(session);
       limpiarBorradorRegistro();
-      window.location.assign("/perfil");
+      navegar("/perfil");
     } catch (error) {
       mostrarAviso({ tipo: "error", titulo: "No se pudo crear la cuenta", mensaje: error.message });
       setStatus("inactivo");
@@ -68,12 +66,12 @@ export default function Registro() {
       const session = await api.registrarGoogle(draft.verificacion, credential);
       guardarSesion(session);
       limpiarBorradorRegistro();
-      window.location.assign("/perfil");
+      navegar("/perfil");
     } catch (error) {
       mostrarAviso({ tipo: "error", titulo: "No se pudo crear la cuenta con Google", mensaje: error.message });
       setStatus("inactivo");
     }
-  }, [draft?.verificacion]);
+  }, [draft?.verificacion, navegar]);
 
   const irALogin = (e) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -110,7 +108,6 @@ export default function Registro() {
         <form className="Registro__formulario" onSubmit={enviarFormulario}>
           <header className="Registro__encabezado">
             <h1 className="Registro__titulo">Crear tu cuenta</h1>
-
             <p className="Registro__subtitulo">
               Elegí tu nombre de usuario y contraseña para activar tu cuenta.
             </p>
@@ -167,8 +164,7 @@ export default function Registro() {
         <footer className="Registro__pie">
           <TextoLegal className="Registro__legal" />
 
-          <p className="Registro__cuenta">
-            ¿Ya tienes una cuenta?{" "}
+          <p className="Registro__cuenta">¿Ya tienes una cuenta?{" "}
             <Link href="/login" onClick={irALogin} className="Registro__cuenta-link">
               Inicia sesión
             </Link>

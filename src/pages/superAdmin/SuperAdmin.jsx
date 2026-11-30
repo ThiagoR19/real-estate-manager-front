@@ -1,32 +1,14 @@
+import { PildoraResumen, Boton, ConfirmarEliminacionModal, mostrarAviso } from "../../components";
+import { angleDownIcon, building, editSuper, plusIcon } from "../../assets/icons";
+import CargaAlFinal from "../../components/paginacion/CargaAlFinal.jsx";
+import useListadoInfinito from "../../hooks/useListadoInfinito.js";
+import MiembrosInmobiliaria from "./MiembrosInmobiliaria.jsx";
+import InmobiliariaModal from "./InmobiliariaModal";
 import { assetUrl } from "../../utils/assetUrl.js";
 import { useCallback, useState } from "react";
-import { api } from "../../services/api";
-import useListadoInfinito from "../../hooks/useListadoInfinito.js";
-import CargaAlFinal from "../../components/paginacion/CargaAlFinal.jsx";
-import MiembrosInmobiliaria from "./MiembrosInmobiliaria.jsx";
-
 import initials from "../../utils/initials";
-
-import { PildoraResumen, Boton, ConfirmarEliminacionModal, mostrarAviso } from "../../components";
-import InmobiliariaModal from "./InmobiliariaModal";
-import { angleDownIcon, building, editSuper, plusIcon } from "../../assets/icons";
+import { api } from "../../services/api";
 import "./SuperAdmin.css";
-
-function InmobiliariaLogo({ inmobiliaria }) {
-  if (inmobiliaria.imagenLogo) {
-    return (
-      <span className="super-admin__inmobiliaria-logo" aria-hidden="true">
-        <img src={assetUrl(`/uploads/logos/${inmobiliaria.imagenLogo}`)} alt="" />
-      </span>
-    );
-  }
-  const [primera = "", segunda = ""] = inmobiliaria.nombre.split(/\s+/);
-  return (
-    <span className="super-admin__inmobiliaria-logo" aria-hidden="true">
-      {initials(primera, segunda)}
-    </span>
-  );
-}
 
 function enlaceActivacion(activacion) {
   if (activacion?.enlace) return activacion.enlace;
@@ -50,27 +32,30 @@ export default function SuperAdmin() {
   }, []);
   const reintentar = listado.reintentar;
 
-  async function ejecutar(peticion, exito, recargar = recargarInmobiliarias) {
+  async function crearInmobiliaria(nombre) {
     try {
-      await peticion();
+      await api.crearInmobiliaria({ nombre });
       setModal(null);
-      mostrarAviso({ tipo: "exito", titulo: exito });
-      recargar();
+      mostrarAviso({ tipo: "exito", titulo: "Inmobiliaria creada" });
+      recargarInmobiliarias();
     } catch (error) {
       mostrarAviso({ tipo: "error", titulo: "No se pudo completar la acción", mensaje: error.message });
     }
   }
 
-  async function crearInmobiliaria(nombre) {
-    await ejecutar(() => api.crearInmobiliaria({ nombre }), "Inmobiliaria creada");
-  }
-
-  function editarInmobiliaria(inmobiliaria, nombre) {
+  async function editarInmobiliaria(inmobiliaria, nombre) {
     if (nombre === inmobiliaria.nombre) {
       setModal(null);
       return;
     }
-    ejecutar(() => api.renombrarInmobiliaria(inmobiliaria.id, nombre), "Inmobiliaria actualizada");
+    try {
+      await api.renombrarInmobiliaria(inmobiliaria.id, nombre);
+      setModal(null);
+      mostrarAviso({ tipo: "exito", titulo: "Inmobiliaria actualizada" });
+      recargarInmobiliarias();
+    } catch (error) {
+      mostrarAviso({ tipo: "error", titulo: "No se pudo completar la acción", mensaje: error.message });
+    }
   }
 
   async function agregarAdmin(inmobiliaria, datos) {
@@ -130,13 +115,27 @@ export default function SuperAdmin() {
   async function confirmarEliminar() {
     const elemento = aEliminar;
     setAEliminar(null);
-    if (elemento.tipo === "inmobiliaria") {
-      await ejecutar(() => api.eliminarInmobiliaria(elemento.id), `Inmobiliaria ${elemento.nombre} eliminada`);
-      return;
+    try {
+      if (elemento.tipo === "inmobiliaria") {
+        await api.eliminarInmobiliaria(elemento.id);
+        setModal(null);
+        mostrarAviso({ tipo: "exito", titulo: `Inmobiliaria ${elemento.nombre} eliminada` });
+        recargarInmobiliarias();
+        return;
+      }
+
+      if (elemento.tipo === "admin") {
+        await api.eliminarAdministrador(elemento.id);
+      } else {
+        await api.eliminarAgente(elemento.id);
+      }
+      const nombre = `${elemento.nombre} ${elemento.apellido}`;
+      setModal(null);
+      mostrarAviso({ tipo: "exito", titulo: `${elemento.rol} ${nombre} eliminado` });
+      recargarMiembros(elemento.idInmobiliaria);
+    } catch (error) {
+      mostrarAviso({ tipo: "error", titulo: "No se pudo completar la acción", mensaje: error.message });
     }
-    const nombre = `${elemento.nombre} ${elemento.apellido}`;
-    await ejecutar(() => (elemento.tipo === "admin" ? api.eliminarAdministrador(elemento.id) : api.eliminarAgente(elemento.id)), `${elemento.rol} ${nombre} eliminado`,
-      () => recargarMiembros(elemento.idInmobiliaria));
   }
 
   function tituloConfirmacion() {
@@ -147,11 +146,21 @@ export default function SuperAdmin() {
     return `¿Seguro que desea eliminar a ${aEliminar.nombre} ${aEliminar.apellido}?`;
   }
 
-  function cambiarRol(persona, rol) {
+  async function cambiarRol(persona, rol) {
     if (rol === persona.rol) return;
-    const nombre = `${persona.nombre} ${persona.apellido}`;
-    ejecutar(() => (persona.tipo === "agente" ? api.agenteAAdministrador(persona.id) : api.administradorAAgente(persona.id)), `${nombre} ahora es ${rol}`,
-      () => recargarMiembros(persona.idInmobiliaria));
+    try {
+      if (persona.tipo === "agente") {
+        await api.agenteAAdministrador(persona.id);
+      } else {
+        await api.administradorAAgente(persona.id);
+      }
+      const nombre = `${persona.nombre} ${persona.apellido}`;
+      setModal(null);
+      mostrarAviso({ tipo: "exito", titulo: `${nombre} ahora es ${rol}` });
+      recargarMiembros(persona.idInmobiliaria);
+    } catch (error) {
+      mostrarAviso({ tipo: "error", titulo: "No se pudo completar la acción", mensaje: error.message });
+    }
   }
 
   function guardarModal(valor) {
@@ -205,10 +214,19 @@ export default function SuperAdmin() {
           )}
           {inmobiliarias.map((inmobiliaria) => {
             const abierta = Boolean(expanded[inmobiliaria.id]);
+            let contenidoLogo;
+            if (inmobiliaria.imagenLogo) {
+              contenidoLogo = <img src={assetUrl(`/uploads/logos/${inmobiliaria.imagenLogo}`)} alt="" />;
+            } else {
+              contenidoLogo = initials(inmobiliaria.nombre);
+            }
+
             return (
               <article className={`super-admin__inmobiliaria${abierta ? " is-expanded" : ""}`} key={inmobiliaria.id}>
                 <header>
-                  <InmobiliariaLogo inmobiliaria={inmobiliaria} />
+                  <span className="super-admin__inmobiliaria-logo" aria-hidden="true">
+                    {contenidoLogo}
+                  </span>
                   <h2>{inmobiliaria.nombre}</h2>
                   <div className="super-admin__inmobiliaria-controls">
                     <button

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { addressCardIcon, buildingColumnsIcon, envelopeIcon, houseIcon, locationDotIcon, peopleIcon, phoneIcon, userIcon } from "../../assets/icons";
 import { GestionModal, AccionesModal, CampoModal, EntradaModal, ModalSelect, mostrarAviso } from "../../components";
+import initials from "../../utils/initials.js";
 
 const opcionesPropiedad = ["Av. San Martín 1250", "Av. Santa Fe 850"];
 const estadosPropietario = ["Activo", "Inactivo"];
@@ -24,17 +25,6 @@ function formularioInicial(persona, tipo) {
   };
 }
 
-function inicialesPersona(nombre) {
-  return nombre
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
-}
-
 export default function PersonaModal({ tipo, mode, persona, zones = [], onClose, onSubmit }) {
   const [formulario, setFormulario] = useState(() => formularioInicial(persona, tipo));
   const esPropietario = tipo === "owner";
@@ -51,7 +41,7 @@ export default function PersonaModal({ tipo, mode, persona, zones = [], onClose,
     event.preventDefault();
     const nombreCompleto = `${formulario.nombre.trim()} ${formulario.apellido.trim()}`.trim();
     try {
-      await onSubmit({ ...formulario, nombreCompleto, iniciales: inicialesPersona(nombreCompleto) });
+      await onSubmit({ ...formulario, nombreCompleto, iniciales: initials(nombreCompleto) });
     } catch (error) {
       mostrarAviso({
         tipo: "error",
@@ -72,7 +62,7 @@ export default function PersonaModal({ tipo, mode, persona, zones = [], onClose,
         <div className="gestion-modal__card">
           <div className="gestion-modal__summary">
             <span className="gestion-modal__avatar" aria-hidden="true">
-              {persona ? inicialesPersona(nombreVisible) : esPropietario ? "PR" : "AG"}
+              {persona ? initials(nombreVisible) : esPropietario ? "PR" : "AG"}
             </span>
             <span>
               <strong>{nombreVisible}</strong>
