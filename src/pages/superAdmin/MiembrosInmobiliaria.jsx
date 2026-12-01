@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { assetUrl } from "../../utils/assetUrl.js";
+import useImagenPrivada from "../../hooks/useImagenPrivada.js";
 import { api } from "../../services/api.js";
 import useListadoInfinito from "../../hooks/useListadoInfinito.js";
 import CargaAlFinal from "../../components/paginacion/CargaAlFinal.jsx";
@@ -9,10 +9,11 @@ import avatarClass from "../../utils/avatarClass.js";
 
 function AvatarPersona({ persona }) {
   const [fotoRota, setFotoRota] = useState(false);
-  if (persona.urlFotoPerfil && !fotoRota) {
+  const fotoUrl = useImagenPrivada(fotoRota ? null : persona.urlFotoPerfil);
+  if (fotoUrl) {
     return (
       <span className="super-admin__avatar">
-        <img src={assetUrl(persona.urlFotoPerfil)} alt="" onError={() => setFotoRota(true)} />
+        <img src={fotoUrl} alt="" onError={() => setFotoRota(true)} />
       </span>
     );
   }

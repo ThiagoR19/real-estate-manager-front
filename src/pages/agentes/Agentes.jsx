@@ -1,4 +1,4 @@
-import { assetUrl } from "../../utils/assetUrl.js";
+import ImagenPrivada from "../../components/ImagenPrivada.jsx";
 import { useEffect, useState } from "react";
 import { clockIcon, calendarIcon, envelopeIcon, locationDotIcon, magnifyingGlassIcon, peopleIcon, phoneIcon, plusIcon, xIcon } from "../../assets/icons";
 import { Boton, FiltroListado, PildoraResumen, GestionModal, AccionesModal, CampoModal, EntradaModal, ModalSelect, ConfirmarEliminacionModal, AccionesEntidad, AvisoEnlaceActivacion, mostrarAviso } from "../../components";
@@ -23,11 +23,11 @@ function FilaAgente({ agente, onEdit, onDelete, onGenerateActivation }) {
       <td data-label="Agente">
         <div className="agentes__person">
           <span className={`agentes__avatar ${avatarClass(agente.nombre, agente.apellido)}`}>
-            {agente.urlFotoPerfil ? (
-              <img src={assetUrl(agente.urlFotoPerfil)} alt="" />
-            ) : (
-              initials(agente.nombre, agente.apellido)
-            )}
+            <ImagenPrivada
+              ruta={agente.urlFotoPerfil}
+              alternativa={initials(agente.nombre, agente.apellido)}
+              alt=""
+            />
           </span>
           <span className="agentes__person-copy">
             <strong>{nombre}</strong>

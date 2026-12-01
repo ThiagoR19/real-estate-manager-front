@@ -2,7 +2,7 @@ import useListadoPaginado from "../../hooks/useListadoPaginado.js";
 import useTotalListado from "../../hooks/useTotalListado.js";
 import EstadoListado from "../../components/paginacion/EstadoListado.jsx";
 import PaginacionServidor from "../../components/paginacion/PaginacionServidor.jsx";
-import { assetUrl } from "../../utils/assetUrl.js";
+import ImagenPrivada from "../../components/ImagenPrivada.jsx";
 import { useEffect, useState } from "react";
 import { angleDownIcon, buildingColumnsIcon, clockIcon, fileLinesIcon, houseIcon, locationDotIcon, peopleIcon, tagIcon, toolboxIcon, userIcon, walletIcon, xIcon } from "../../assets/icons";
 import { SelectDesplegable, PildoraResumen, Paginacion, usePaginacion, PROPERTY_PAGE_SIZE, mostrarAviso } from "../../components";
@@ -286,13 +286,11 @@ export default function MisPropiedades() {
                   }
                 >
                   <span className="propiedades-propietario__report-summary">
-                    {report.imagenes?.[0]?.url && (
-                      <img
-                        className="propiedades-propietario__report-image"
-                        src={assetUrl(report.imagenes[0].url)}
-                        alt=""
-                      />
-                    )}
+                    <ImagenPrivada
+                      className="propiedades-propietario__report-image"
+                      ruta={report.imagenes?.[0]?.url}
+                      alt=""
+                    />
                     <span
                       className={`propiedades-propietario__report-dot${pending(report) ? " is-warning" : ""
                         }`}
@@ -316,8 +314,8 @@ export default function MisPropiedades() {
                     <span className="propiedades-propietario__report-detail">
                       <span className="propiedades-propietario__report-gallery">
                         {report.imagenes?.map((image) => (
-                          <img
-                            src={assetUrl(image.url)}
+                          <ImagenPrivada
+                            ruta={image.url}
                             alt={`Imagen del reporte ${report.titulo}`}
                             key={image.id}
                           />

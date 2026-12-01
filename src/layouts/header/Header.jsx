@@ -1,4 +1,4 @@
-import { assetUrl } from "../../utils/assetUrl.js";
+import useImagenPrivada from "../../hooks/useImagenPrivada.js";
 import { obtenerSesion, guardarSesion } from "../../utils/sesion.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -22,6 +22,7 @@ export default function Header({ menuOpen = false, onToggleMenu = () => { } }) {
   const sessionToken = identidadSesion(session);
   const canReceiveNotifications = Boolean(sessionToken) && role !== ROLES.SUPERADMIN && TODOS_LOS_ROLES.includes(role);
   const [photoLoadError, setPhotoLoadError] = useState(false);
+  const fotoPerfilUrl = useImagenPrivada(user?.urlFotoPerfil);
   const [notifications, setNotifications] = useState([]);
   const [notificationsLoaded, setNotificationsLoaded] = useState(false);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
@@ -244,10 +245,10 @@ export default function Header({ menuOpen = false, onToggleMenu = () => { } }) {
             {accountName}
             <small>{roleName}</small>
           </span>
-          {user?.urlFotoPerfil && !photoLoadError ? (
+          {fotoPerfilUrl && !photoLoadError ? (
             <img
               className="navbar__account-avatar navbar__account-avatar--photo"
-              src={assetUrl(user.urlFotoPerfil)}
+              src={fotoPerfilUrl}
               alt=""
               onError={() => setPhotoLoadError(true)}
             />

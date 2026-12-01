@@ -13,14 +13,16 @@ async function mensajeDeError(error) {
   return payload?.error?.mensaje;
 }
 
-export async function obtenerArchivo(ruta) {
+export async function obtenerArchivo(ruta, { signal } = {}) {
   try {
     const { data } = await http.get(ruta, {
       headers: { Authorization: `Bearer ${obtenerSesion()?.token || ""}` },
       responseType: "blob",
+      signal,
     });
     return data;
   } catch (error) {
+    if (signal?.aborted) throw error;
     const status = error.response?.status;
     if (status === 401) {
       limpiarSesion();

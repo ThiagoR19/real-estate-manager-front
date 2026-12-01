@@ -4,16 +4,27 @@ import PaginacionServidor from "../../components/paginacion/PaginacionServidor.j
 import { useEffect, useRef, useState } from "react";
 import { Skeleton, mostrarAviso } from "../../components";
 import { api } from "../../services/api.js";
-import { assetUrl } from "../../utils/assetUrl.js";
+import ImagenPrivada from "../../components/ImagenPrivada.jsx";
 import { ROLES, rolActual } from "../../utils/roles.js";
 import { estadoReporte } from "../../utils/estadoReporte.js";
 import ReporteModal from "./ReporteModal";
 import "./ReportesAgente.css";
 
 const ICONOS_ESTADO = { Abierto: clockIcon, "En proceso": clockIcon, Resuelto: checkIcon };
-const FOTO_REPORTE_POR_DEFECTO = "/uploads/reportes/8414853068_a71ec481ef_b.jpg";
 const REPORTES_POR_PAGINA = 5;
 const fecha = (valor) => valor ? new Date(`${String(valor).slice(0, 10)}T12:00:00`).toLocaleDateString("es-AR") : "—";
+
+function FotoReporte({ ruta, className, alt }) {
+  const clases = `reportes__photo reportes__photo--uploaded ${className}`;
+  return (
+    <ImagenPrivada
+      ruta={ruta}
+      className={clases}
+      alt={alt}
+      alternativa={<span className={clases} aria-hidden="true" />}
+    />
+  );
+}
 
 export default function ReportesAgente() {
   const rol = rolActual();
@@ -143,9 +154,9 @@ export default function ReportesAgente() {
               <button key={reporte.id} className={`reportes__list-item ${reporteActivo?.id === reporte.id ? "is-active" : ""}`}
                 type="button" onClick={() => setIdReporteActivo(reporte.id)}
                 aria-pressed={reporteActivo?.id === reporte.id}>
-                <img
-                  className="reportes__photo reportes__photo--uploaded reportes__list-photo"
-                  src={assetUrl(reporte.imagenes?.[0]?.url || FOTO_REPORTE_POR_DEFECTO)}
+                <FotoReporte
+                  className="reportes__list-photo"
+                  ruta={reporte.imagenes?.[0]?.url}
                   alt={reporte.titulo === undefined ? "Foto del reporte" : reporte.titulo}
                 />
                 <span className="reportes__list-copy">
@@ -175,9 +186,9 @@ export default function ReportesAgente() {
             <div className="reportes__detail-content">
               <div className="reportes__gallery">
                 <div className="reportes__main-photo-frame">
-                  <img
-                    className="reportes__photo reportes__photo--uploaded reportes__main-photo"
-                    src={assetUrl(fotos[fotoSeleccionada]?.url || FOTO_REPORTE_POR_DEFECTO)}
+                  <FotoReporte
+                    className="reportes__main-photo"
+                    ruta={fotos[fotoSeleccionada]?.url}
                     alt={reporteActivo.titulo === undefined ? "Foto del reporte" : reporteActivo.titulo}
                   />
                   {fotos.length > 1 && <>
@@ -192,9 +203,9 @@ export default function ReportesAgente() {
                   {fotos.map((foto, index) => <button key={foto.id} className={`reportes__thumbnail-button${fotoSeleccionada === index ? " is-selected" : ""}`}
                     type="button" aria-label={`Ver foto ${index + 1}`} aria-pressed={fotoSeleccionada === index}
                     onClick={() => setSelectedPhotos((current) => ({ ...current, [reporteActivo.id]: index }))}>
-                    <img
-                      className="reportes__photo reportes__photo--uploaded reportes__thumbnail"
-                      src={assetUrl(foto.url || FOTO_REPORTE_POR_DEFECTO)}
+                    <FotoReporte
+                      className="reportes__thumbnail"
+                      ruta={foto.url}
                       alt={`Foto ${index + 1}`}
                     />
                   </button>)}

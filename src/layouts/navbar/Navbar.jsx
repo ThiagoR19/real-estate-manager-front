@@ -1,4 +1,4 @@
-import { assetUrl } from "../../utils/assetUrl.js";
+import useImagenPrivada from "../../hooks/useImagenPrivada.js";
 import { obtenerSesion } from "../../utils/sesion.js";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -32,6 +32,7 @@ export default function Navbar({ menuOpen = false, onClose = () => {} }) {
   const [pathname] = useLocation();
   const [user, setUser] = useState(() => obtenerSesion()?.usuario);
   const [photoLoadError, setPhotoLoadError] = useState(false);
+  const fotoPerfilUrl = useImagenPrivada(user?.urlFotoPerfil);
   const [rendered, setRendered] = useState(menuOpen);
   const closing = !menuOpen;
 
@@ -155,8 +156,8 @@ export default function Navbar({ menuOpen = false, onClose = () => {} }) {
           ))}
         </nav>
         <Link href="/perfil" className="navbar__drawer-account" onClick={onClose}>
-          {user?.urlFotoPerfil && !photoLoadError ? (
-            <img className="navbar__drawer-avatar" src={assetUrl(user.urlFotoPerfil)} alt="" onError={() => setPhotoLoadError(true)} />
+          {fotoPerfilUrl && !photoLoadError ? (
+            <img className="navbar__drawer-avatar" src={fotoPerfilUrl} alt="" onError={() => setPhotoLoadError(true)} />
           ) : (
             <span className={`navbar__drawer-avatar ${avatarClass(user?.nombre, user?.apellido)}`} aria-hidden="true">
               {initials(user?.nombre, user?.apellido)}

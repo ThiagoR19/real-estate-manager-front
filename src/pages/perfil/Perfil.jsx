@@ -1,4 +1,4 @@
-import { assetUrl } from "../../utils/assetUrl.js";
+import useImagenPrivada from "../../hooks/useImagenPrivada.js";
 import { obtenerSesion, guardarSesion } from "../../utils/sesion.js";
 import { memo, useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
@@ -228,7 +228,7 @@ export default function Perfil() {
   }, [showProfile]);
 
   const iniciales = initials(profile.nombre, profile.apellido);
-  const profilePhotoUrl = profile.urlFotoPerfil && !photoLoadError ? assetUrl(profile.urlFotoPerfil) : "";
+  const profilePhotoUrl = useImagenPrivada(photoLoadError ? null : profile.urlFotoPerfil);
   const cuentaGoogleSinContrasena = Number(profile.googleVinculado) === 1 && Number(profile.tieneContrasena) !== 1;
 
   return (

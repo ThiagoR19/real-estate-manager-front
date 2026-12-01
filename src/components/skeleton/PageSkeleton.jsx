@@ -78,36 +78,25 @@ function TableSkeleton({ title, columns, filters = 0 }) {
 }
 
 function PropertiesSkeleton() {
-  return (
-    <main
-      id="propiedades"
-      className="page-skeleton page-skeleton--list"
-      aria-busy="true"
-      aria-label="Cargando propiedades"
-      role="status"
-    >
-      <Intro />
-      <div className="page-skeleton__toolbar">
-        {Array.from({ length: 3 }, (_, index) => (
-          <Bar width={170} height={42} key={index} />
-        ))}
-        <Bar width={175} height={42} />
+  return Array.from({ length: 6 }, (_, index) => (
+    <div className="propiedades__card propiedades__card--skeleton" key={index} aria-hidden="true">
+      <div className="propiedades__card-image">
+        <Bar height="100%" />
       </div>
-      <div className="page-skeleton__property-grid">
-        {Array.from({ length: 6 }, (_, index) => (
-          <div className="page-skeleton__panel page-skeleton__property" key={index}>
-            <Bar height={180} />
-            <div className="page-skeleton__property-copy">
-              <Bar width="75%" height={20} />
-              <Bar width="60%" />
-              <Bar width="90%" />
-              <Bar width="40%" height={24} />
-            </div>
-          </div>
-        ))}
+      <div className="propiedades__card-content">
+        <div className="propiedades__card-title"><Bar width="75%" height={25} /></div>
+        <div className="propiedades__card-location"><Bar width="60%" height={20} /></div>
+        <div className="propiedades__card-metrics">
+          <Bar width="40%" height={18} />
+          <Bar width="38%" height={29} />
+        </div>
+        <div className="propiedades__card-actions">
+          <Bar height={47} />
+          <Bar width={47} height={47} />
+        </div>
       </div>
-    </main>
-  );
+    </div>
+  ));
 }
 
 function PropertySkeleton() {

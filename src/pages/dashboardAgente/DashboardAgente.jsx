@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { calendarIcon, plusIconWhite, toolboxIcon, userIcon } from "../../assets/icons";
 import { TarjetaActividad, TarjetaRendimiento, mostrarAviso } from "../../components";
+import ImagenPrivada from "../../components/ImagenPrivada.jsx";
 import { api } from "../../services/api";
 import PageSkeleton from "../../components/skeleton/PageSkeleton";
 import fotoPorDefecto from "/images (1).jpg";
@@ -111,7 +112,11 @@ function TarjetaReportes({ reportes }) {
         )}
         {reportes.items.map((reporte) => (
           <Link className="dashboard-agente__report-item" href="/reportes-agente" key={reporte.id}>
-            <img src={imagen("reportes", reporte.imagen)} alt="" />
+            <ImagenPrivada
+              ruta={reporte.imagen ? `/uploads/reportes/${reporte.imagen}` : null}
+              alt=""
+              alternativa={<img src={fotoPorDefecto} alt="" />}
+            />
             <span className="dashboard-agente__report-copy">
               <strong>
                 {reporte.titulo}

@@ -1,4 +1,4 @@
-import { assetUrl } from "../../utils/assetUrl.js";
+import ImagenPrivada from "../../components/ImagenPrivada.jsx";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { api } from "../../services/api";
@@ -20,11 +20,17 @@ function TarjetaAgentes({ agents }) {
       <div className="dashboard-agentes-list">
         {agents.map((agent) =>
           <div className="dashboard-agente" key={`AG${initials(agent.nombre, agent.apellido)}${agent.idAgente}`}>
-            {agent.urlFotoPerfil
-              ? <img className="dashboard-avatar dashboard-avatar--foto" src={assetUrl(agent.urlFotoPerfil)} alt="" aria-hidden="true" />
-              : <div className={`dashboard-avatar ${avatar(agent.nombre, agent.apellido)}`} aria-hidden="true">
-                {initials(agent.nombre, agent.apellido)}
-              </div>}
+            <ImagenPrivada
+              ruta={agent.urlFotoPerfil}
+              className="dashboard-avatar dashboard-avatar--foto"
+              alt=""
+              aria-hidden="true"
+              alternativa={
+                <div className={`dashboard-avatar ${avatar(agent.nombre, agent.apellido)}`} aria-hidden="true">
+                  {initials(agent.nombre, agent.apellido)}
+                </div>
+              }
+            />
 
             <strong>{agent.nombre}</strong>
             <div className="dashboard-agente__stats">

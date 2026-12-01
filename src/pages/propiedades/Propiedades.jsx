@@ -1,4 +1,5 @@
 import { PropiedadModal, ConfirmarEliminacionModal, Boton, FiltroListado, TarjetaPropiedadSimple, Paginacion, mostrarAviso } from "../../components";
+import PageSkeleton from "../../components/skeleton/PageSkeleton";
 import { houseIcon, locationDotIcon, plusIcon, tagIcon } from "../../assets/icons";
 import usePropiedadesPaginadas from "../../hooks/usePropiedadesPaginadas.js";
 import { api } from "../../services/api.js";
@@ -117,8 +118,9 @@ export default function Propiedades() {
         <p className="propiedades__nota" role="alert">Faltan tipos o estados comerciales para crear propiedades.</p>
       )}
 
+      <p className="sr-only" role="status">{cargando ? "Cargando propiedades..." : ""}</p>
       <section className="propiedades__grid" aria-label="Listado de propiedades" aria-busy={cargando}>
-        {cargando ? <p className="propiedades__empty" role="status">Cargando propiedades...</p> : error ? (
+        {cargando ? <PageSkeleton variant="properties" /> : error ? (
           <div className="propiedades__empty" role="alert">
             <p>{error}</p>
             <button type="button" onClick={recargar}>Reintentar</button>
