@@ -67,11 +67,6 @@
 .navbar__menu-icon {
   width: 22px;
   height: 22px;
-  transition: transform 150ms ease;
-}
-
-.navbar__menu-button[aria-expanded="true"] .navbar__menu-icon {
-  transform: scale(0.9);
 }
 
 .navbar__brand {
@@ -382,8 +377,8 @@
 }
 
 .navbar__drawer-close img {
-  width: 15px;
-  height: 15px;
+  width: 30px;
+  height: 30px;
 }
 
 .navbar__drawer-close:hover {
@@ -732,7 +727,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .navbar__menu-icon,
   .navbar__drawer-link {
     transition: none;
   }

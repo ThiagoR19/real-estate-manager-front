@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { bloquearScroll } from "../../utils/index.js";
 
 import "./CapaModal.css";
 
@@ -15,9 +16,7 @@ export default function CapaModal({ abierto, onCerrar, posicion = "derecha", eti
     if (!abierto) return;
 
     const enfocadoAntes = document.activeElement;
-    const scrollAntes = document.body.style.overflow;
-
-    document.body.style.overflow = "hidden";
+    const desbloquearScroll = bloquearScroll();
     contenidoRef.current?.focus();
 
     const alPresionar = (e) => {
@@ -27,7 +26,7 @@ export default function CapaModal({ abierto, onCerrar, posicion = "derecha", eti
 
     return () => {
       document.removeEventListener("keydown", alPresionar);
-      document.body.style.overflow = scrollAntes;
+      desbloquearScroll();
       enfocadoAntes?.focus?.();
     };
   }, [abierto]);

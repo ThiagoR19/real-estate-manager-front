@@ -1,5 +1,5 @@
 import { crearListadoPaginado } from "./listadoPaginado.js";
-import { request } from "../utils/request.js";
+import { request } from "../utils/index.js";
 
 export const propietarios = crearListadoPaginado("/propietarios", { filtrosPermitidos: ["idInmobiliaria"] });
 

@@ -4,9 +4,8 @@ import CargaAlFinal from "../../components/paginacion/CargaAlFinal.jsx";
 import useListadoInfinito from "../../hooks/useListadoInfinito.js";
 import MiembrosInmobiliaria from "./MiembrosInmobiliaria.jsx";
 import InmobiliariaModal from "./InmobiliariaModal";
-import { assetUrl } from "../../utils/assetUrl.js";
+import { assetUrl, initials } from "../../utils/index.js";
 import { useCallback, useState } from "react";
-import initials from "../../utils/initials";
 import { api } from "../../services/api";
 import "./SuperAdmin.css";
 

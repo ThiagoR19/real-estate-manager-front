@@ -3,7 +3,7 @@ import { fileLinesIcon, paperPlaneIcon } from "../../assets/icons";
 import { Boton } from "../../components";
 import { formatearMonto, nombrePeriodo } from "../../hooks/useHistorialPeriodos";
 import { registrarPagoConComprobante } from "../../services/pagos";
-import { TIPOS_COMPROBANTE, validarComprobante } from "../../utils/comprobantes.js";
+import { TIPOS_COMPROBANTE, validarComprobante } from "../../utils/index.js";
 import { DialogoComprobante } from "./Comprobante";
 
 export default function RegistroPago({

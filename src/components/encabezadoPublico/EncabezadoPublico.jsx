@@ -39,9 +39,9 @@ function BuscadorZona({ filtroActivo }) {
 }
 
 export default function EncabezadoPublico({ logo, className = "" }) {
-  const [ubicacion] = useLocation();
+  const [location] = useLocation();
   const [params] = useSearchParams();
-  const filtroActivo = ubicacion === "/propiedades-publicas" ? params.get("filter") || "buy" : null;
+  const filtroActivo = location === "/propiedades-publicas" ? params.get("filter") || "buy" : null;
 
   return (
     <header className={`EncabezadoPublico ${className}`}>

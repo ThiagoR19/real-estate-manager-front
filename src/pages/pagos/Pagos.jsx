@@ -5,7 +5,7 @@ import { Boton, mostrarAviso } from "../../components";
 import SelectDesplegable from "../../components/select/SelectDesplegable";
 import useHistorialPeriodos, { etiquetarContratos, formatearFecha, formatearFechaHora, formatearMonto, nombreMes, nombrePeriodo } from "../../hooks/useHistorialPeriodos";
 import { contratosDisponiblesParaPago, descargarComprobantePago, marcarPagoPagado, obtenerComprobantePago, pago, pagos, solicitarRevisionPago, subirComprobantePago } from "../../services/pagos";
-import { TIPOS_COMPROBANTE, validarComprobante } from "../../utils/comprobantes.js";
+import { TIPOS_COMPROBANTE, validarComprobante } from "../../utils/index.js";
 import { DialogoComprobante, DialogoRevision, VistaComprobante } from "./Comprobante";
 import RegistroPago from "./RegistroPago";
 import "./PagosMovil.css";

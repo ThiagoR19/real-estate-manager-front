@@ -1,5 +1,4 @@
-import { assetUrl } from "../../utils/assetUrl.js";
-import { obtenerSesion } from "../../utils/sesion.js";
+import { assetUrl, obtenerSesion } from "../../utils/index.js";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { calendarIcon, plusIconWhite, toolboxIcon, userIcon } from "../../assets/icons";

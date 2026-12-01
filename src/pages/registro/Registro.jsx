@@ -1,16 +1,13 @@
 import { Skeleton, Marca, PanelImagen, CampoTexto, BotonPrincipal, TextoLegal, AccesoGoogle, mostrarAviso } from "../../components";
-import { limpiarBorradorRegistro, obtenerBorradorRegistro } from "../../utils/borradorRegistro.js";
+import { limpiarBorradorRegistro, obtenerBorradorRegistro, guardarSesion } from "../../utils/index.js";
 import { loginMailIcon, loginLockIcon } from "../../assets/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { guardarSesion } from "../../utils/sesion.js";
 import { Link, useLocation } from "wouter";
 import { api } from "../../services/api.js";
 import { createPortal } from "react-dom";
 import Login from "../login/Login";
 
 import "./Registro.css";
-
-const DURACION_SALIDA = 900;
 
 export default function Registro() {
   const panelRef = useRef(null);
@@ -23,18 +20,19 @@ export default function Registro() {
   const [formulario, setFormulario] = useState({ usuario: "", password: "", confirmacion: "" });
   const cambiar = (campo) => (valor) => setFormulario((actual) => ({ ...actual, [campo]: valor }));
   const draft = obtenerBorradorRegistro();
-  const [, navegar] = useLocation();
+  const [, setLocation] = useLocation();
 
 
   useEffect(() => {
     if (!saliendo) return;
 
+    const duracion = Number(getComputedStyle(panelRef.current).getPropertyValue("--duracion-salida-ms"));
     const temporizador = setTimeout(() => {
-      navegar("/login", { state: { fromRegister: true } });
-    }, DURACION_SALIDA);
+      setLocation("/login", { state: { fromRegister: true } });
+    }, duracion);
 
     return () => clearTimeout(temporizador);
-  }, [saliendo, navegar]);
+  }, [saliendo, setLocation]);
 
   const enviarFormulario = async (e) => {
     e.preventDefault();
@@ -51,7 +49,7 @@ export default function Registro() {
       const session = await api.registrar({ verificacion: draft.verificacion, usuario, password });
       guardarSesion(session);
       limpiarBorradorRegistro();
-      navegar("/perfil");
+      setLocation("/perfil");
     } catch (error) {
       mostrarAviso({ tipo: "error", titulo: "No se pudo crear la cuenta", mensaje: error.message });
       setStatus("inactivo");
@@ -66,12 +64,12 @@ export default function Registro() {
       const session = await api.registrarGoogle(draft.verificacion, credential);
       guardarSesion(session);
       limpiarBorradorRegistro();
-      navegar("/perfil");
+      setLocation("/perfil");
     } catch (error) {
       mostrarAviso({ tipo: "error", titulo: "No se pudo crear la cuenta con Google", mensaje: error.message });
       setStatus("inactivo");
     }
-  }, [draft?.verificacion, navegar]);
+  }, [draft?.verificacion, setLocation]);
 
   const irALogin = (e) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -91,7 +89,6 @@ export default function Registro() {
       "--salida": `${esMobile ? panel.offsetLeft + panel.offsetWidth : panel.offsetWidth}px`,
       "--marca-dx": `${destinoX - marca.left}px`,
       "--marca-dy": `${destinoY - marca.top}px`,
-      "--duracion-salida": `${DURACION_SALIDA}ms`,
     });
     setSaliendo(true);
   };
@@ -179,7 +176,6 @@ export default function Registro() {
         createPortal(
           <div
             className="Registro__login-previo Skeleton"
-            style={variablesSalida}
             aria-hidden="true"
             inert
           >

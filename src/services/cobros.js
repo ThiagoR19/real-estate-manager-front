@@ -1,6 +1,5 @@
-import { request } from "../utils/request.js";
+import { request, descargarArchivo, obtenerArchivo } from "../utils/index.js";
 import { crearListadoPaginado } from "./listadoPaginado.js";
-import { descargarArchivo, obtenerArchivo } from "../utils/descargarArchivo.js";
 
 export const cobros = crearListadoPaginado("/cobros", { limitePredeterminado: 12, limiteMaximo: 12, admiteBusqueda: false, filtrosPermitidos: ["idPropietario", "idContrato", "estado", "anio"] });
 export const cobro = (id, { signal } = {}) => request(`/cobros/${id}`, { signal }).then(({ data }) => data);

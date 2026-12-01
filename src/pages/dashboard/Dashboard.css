@@ -290,7 +290,6 @@
 
 .dashboard-chart__y-label,
 .dashboard-chart__x-label {
-  position: absolute;
   color: #65738e;
   font-size: 10px;
   line-height: 1;
@@ -298,20 +297,31 @@
   pointer-events: none;
 }
 
-.dashboard-chart__y-label {
+.dashboard-chart__y-labels {
+  position: absolute;
+  top: 0;
   right: 100%;
+  bottom: 0;
+  display: grid;
+  grid-auto-rows: 0;
+  align-content: space-between;
+  align-items: center;
+  justify-items: end;
   padding-right: 6px;
-  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .dashboard-chart__x-label {
+  position: absolute;
   top: 100%;
+  left: var(--chart-label-x);
   padding-top: 6px;
   transform: translateX(-50%);
 }
 
 .dashboard-chart path {
   fill: none;
+  stroke: var(--chart-series-color);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -339,18 +349,19 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
+  background: var(--chart-series-color);
 }
 
-.dashboard-legend-dot--yellow {
-  background: #f1c400;
+.dashboard-chart__series--yellow {
+  --chart-series-color: #f1c400;
 }
 
-.dashboard-legend-dot--red {
-  background: #fa2929;
+.dashboard-chart__series--red {
+  --chart-series-color: #fa2929;
 }
 
-.dashboard-legend-dot--purple {
-  background: #8127f6;
+.dashboard-chart__series--purple {
+  --chart-series-color: #8127f6;
 }
 
 .dashboard-actividad-empty {
@@ -410,6 +421,18 @@
   touch-action: pan-y;
 }
 
+.dashboard-chart__hover {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dashboard-chart__guide,
+.dashboard-chart__dot,
+.dashboard-chart__tooltip {
+  left: var(--chart-hover-x);
+}
+
 .dashboard-chart__guide {
   position: absolute;
   top: 0;
@@ -422,10 +445,12 @@
 
 .dashboard-chart__dot {
   position: absolute;
+  top: var(--chart-dot-y);
   width: 9px;
   height: 9px;
   border: 2px solid #ffffff;
   border-radius: 50%;
+  background: var(--chart-series-color);
   box-shadow: 0 1px 3px rgba(21, 33, 66, 0.25);
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -475,6 +500,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  background: var(--chart-series-color);
 }
 
 .dashboard-chart__tooltip b {

@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { angleDownIcon, buildingColumnsIcon, clockIcon, fileLinesIcon, houseIcon, locationDotIcon, peopleIcon, tagIcon, toolboxIcon, userIcon, walletIcon, xIcon } from "../../assets/icons";
 import { SelectDesplegable, PildoraResumen, Paginacion, usePaginacion, PROPERTY_PAGE_SIZE, mostrarAviso } from "../../components";
 import { api } from "../../services/api.js";
-import { estadoReporte } from "../../utils/estadoReporte.js";
+import { estadoReporte } from "../../utils/index.js";
 import "./MisPropiedades.css";
 
 const money = (amount, currency) =>
@@ -25,7 +25,7 @@ export default function MisPropiedades() {
   const [catalogos, setCatalogos] = useState({ propiedades: [] });
   const [selectedId, setSelectedId] = useState(null);
   const [openReport, setOpenReport] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [revisionCatalogos, setRevisionCatalogos] = useState(0);
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function MisPropiedades() {
     api.catalogosReportes().then((resultado) => {
       if (activa) { setCatalogos(resultado); setError(""); }
     }).catch((error) => { if (activa) setError(error.message); })
-      .finally(() => { if (activa) setLoading(false); });
+      .finally(() => { if (activa) setCargando(false); });
     return () => { activa = false; };
   }, [revisionCatalogos]);
 
@@ -103,7 +103,7 @@ export default function MisPropiedades() {
           <PildoraResumen
             icon={peopleIcon}
             label="Propiedades"
-            value={loading || error ? "—" : properties.length}
+            value={cargando || error ? "—" : properties.length}
             tone="success"
           />
           <PildoraResumen
@@ -129,15 +129,15 @@ export default function MisPropiedades() {
 
       {error && (
         <p className="propiedades-propietario__message" role="alert">
-          {error} <button type="button" onClick={() => { setLoading(true); setRevisionCatalogos((actual) => actual + 1); }}>Reintentar</button>
+          {error} <button type="button" onClick={() => { setCargando(true); setRevisionCatalogos((actual) => actual + 1); }}>Reintentar</button>
         </p>
       )}
-      {loading && (
+      {cargando && (
         <p className="propiedades-propietario__message" role="status">
           Cargando propiedades…
         </p>
       )}
-      {!loading && !error && !properties.length && (
+      {!cargando && !error && !properties.length && (
         <p className="propiedades-propietario__message">
           No tenés propiedades asociadas a contratos todavía.
         </p>

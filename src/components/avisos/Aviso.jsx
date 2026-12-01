@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
-import { angleDownIcon, checkToastIcon, clockToastIcon, infoToastIcon, warningToastIcon, xIcon, xToastIcon } from "../../assets/icons";
+import { checkToastIcon, clockToastIcon, infoToastIcon, warningToastIcon, xToastIcon } from "../../assets/icons";
 import "./Aviso.css";
 
 const iconos = {
@@ -65,18 +65,18 @@ export default function Aviso({ tipo = "exito", titulo, mensaje, accion, onFin }
               {accion?.href && (
                 <Link className="Aviso__accion" href={accion.href} tabIndex={fase === "abierto" ? 0 : -1}>
                   {accion.texto}
-                  <span className="Aviso__flecha" style={{ "--aviso-simbolo": `url("${angleDownIcon}")` }} />
+                  <span className="Aviso__flecha" />
                 </Link>
               )}
               {accion?.onClick && (
                 <button className="Aviso__accion" type="button" onClick={accion.onClick} tabIndex={fase === "abierto" ? 0 : -1}>
                   {accion.texto}
-                  <span className="Aviso__flecha" style={{ "--aviso-simbolo": `url("${angleDownIcon}")` }} />
+                  <span className="Aviso__flecha" />
                 </button>
               )}
             </div>
             <button className="Aviso__cerrar" type="button" aria-label="Cerrar notificación" onClick={cerrar} tabIndex={fase === "abierto" ? 0 : -1}>
-              <span className="Aviso__x" style={{ "--aviso-simbolo": `url("${xIcon}")` }} />
+              <span className="Aviso__x" />
             </button>
           </div>
         </div>

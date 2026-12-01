@@ -30,6 +30,7 @@ import CampoTexto from "./campoTexto/CampoTexto";
 import Aviso from "./avisos/Aviso";
 import AvisoEnlaceActivacion from "./avisos/AvisoEnlaceActivacion";
 import ContenedorAvisos from "./avisos/ContenedorAvisos";
+import Descargador from "./descargador/Descargador";
 import { mostrarAviso, quitarAviso, TIPOS_AVISO } from "./avisos/almacenAvisos";
 
 export {
@@ -71,6 +72,7 @@ export {
   Aviso,
   AvisoEnlaceActivacion,
   ContenedorAvisos,
+  Descargador,
   mostrarAviso,
   quitarAviso,
   TIPOS_AVISO,

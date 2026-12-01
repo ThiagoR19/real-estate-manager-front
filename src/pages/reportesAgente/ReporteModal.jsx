@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { houseIcon, plusIcon, xIcon } from "../../assets/icons";
 import { Boton } from "../../components";
 import useClosingTransition from "../../hooks/useClosingTransition.js";
+import { bloquearScroll } from "../../utils/index.js";
 import "./ReporteModal.css";
 
 function formularioInicial() {
@@ -36,12 +37,11 @@ export default function ReporteModal({ isOpen, onClose, onSubmit, propiedades = 
       if (event.key === "Escape") { close(); }
     }
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const desbloquearScroll = bloquearScroll();
     document.addEventListener("keydown", cerrarConEscape);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      desbloquearScroll();
       document.removeEventListener("keydown", cerrarConEscape);
     };
   }, [isOpen, close]);

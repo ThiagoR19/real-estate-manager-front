@@ -1,4 +1,4 @@
-import { request } from "../utils/request.js";
+import { request } from "../utils/index.js";
 import { crearListadoPaginado } from "./listadoPaginado.js";
 
 export const inmobiliarias = crearListadoPaginado("/inmobiliarias", { admiteBusqueda: false });

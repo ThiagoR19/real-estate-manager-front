@@ -5,7 +5,7 @@ import useConsultaMedia from "../../hooks/useConsultaMedia";
 import usePagosYCobros, { CONCEPTO_ALQUILER, calcularLiquidacion, estaIncluida, parseAmount } from "../../hooks/usePagosYCobros";
 import { obtenerComprobanteCobro } from "../../services/cobros";
 import { obtenerComprobantePago } from "../../services/pagos";
-import { TIPOS_COMPROBANTE, validarComprobante } from "../../utils/comprobantes.js";
+import { TIPOS_COMPROBANTE, validarComprobante } from "../../utils/index.js";
 import { DialogoComprobante, VistaComprobante } from "../pagos/Comprobante";
 import "./PagosYCobros.css";
 
@@ -263,9 +263,7 @@ export default function PagosYCobros() {
         {esMovil ? (
           <PanelDeslizable
             etiqueta="Personas"
-            ancho="min(340px, 88vw)"
-            superior="var(--pagos-alto-header, 40px)"
-            posicion="32%"
+            className="pagos-agente__panel-personas"
             abierto={peopleOpen}
             onCambiar={setPeopleOpen}
           >

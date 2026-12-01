@@ -1,4 +1,4 @@
-import { assetUrl } from "../../utils/assetUrl.js";
+import { assetUrl } from "../../utils/index.js";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { bathIcon, bedIcon, calendarIcon, cameraIcon, clockIcon, houseIcon, locationDotIcon, rulerCombinedIcon, userIcon } from "../../assets/icons";
@@ -22,7 +22,7 @@ function FilaDetalle({ detail }) {
 
 export default function Propiedad() {
   const { id } = useParams();
-  const [, navigate] = useLocation();
+  const [, setLocation] = useLocation();
   const [imagenActiva, setImagenActiva] = useState(0);
   const [modalEliminarAbierto, setModalEliminarAbierto] = useState(false);
   const thumbnailsRef = useRef(null);
@@ -120,7 +120,7 @@ export default function Propiedad() {
     try {
       await api.eliminarPropiedad(id);
       mostrarAviso({ tipo: "exito", titulo: "Propiedad eliminada", mensaje: "La propiedad se eliminó correctamente." });
-      navigate("/propiedades");
+      setLocation("/propiedades");
     } catch (error) {
       mostrarAviso({ tipo: "error", titulo: "No se pudo eliminar la propiedad", mensaje: error.message });
       setModalEliminarAbierto(false);

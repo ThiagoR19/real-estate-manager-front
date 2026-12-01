@@ -33,6 +33,7 @@
 }
 
 .select-control__options {
+  max-height: min(240px, var(--select-altura-disponible));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -50,7 +51,7 @@
   box-shadow: 0 6px 16px #17235e18;
 }
 
-.select-control__options[data-placement="above"] {
+.select-control__options.select-control__options--above {
   top: auto;
   bottom: calc(100% + 7px);
 }

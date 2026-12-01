@@ -3,9 +3,8 @@ import useImagenPrivada from "../../hooks/useImagenPrivada.js";
 import { api } from "../../services/api.js";
 import useListadoInfinito from "../../hooks/useListadoInfinito.js";
 import CargaAlFinal from "../../components/paginacion/CargaAlFinal.jsx";
-import { linkIcon, trashCanIcon } from "../../assets/icons";
-import initials from "../../utils/initials.js";
-import avatarClass from "../../utils/avatarClass.js";
+import { trashCanIcon } from "../../assets/icons";
+import { initials, avatarClass } from "../../utils/index.js";
 
 function AvatarPersona({ persona }) {
   const [fotoRota, setFotoRota] = useState(false);
@@ -70,7 +69,7 @@ export default function MiembrosInmobiliaria({ inmobiliaria, version, alEliminar
               aria-label={`Generar enlace para que ${persona.nombre} ${persona.apellido} cree su cuenta`}
               title="Generar enlace para crear cuenta"
             >
-              <span className="super-admin__activation-icon" style={{ "--icono-enlace": `url("${linkIcon}")` }} aria-hidden="true" />
+              <span className="super-admin__activation-icon" aria-hidden="true" />
             </button>
           )}
         </article>

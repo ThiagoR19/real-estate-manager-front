@@ -5,8 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Skeleton, mostrarAviso } from "../../components";
 import { api } from "../../services/api.js";
 import ImagenPrivada from "../../components/ImagenPrivada.jsx";
-import { ROLES, rolActual } from "../../utils/roles.js";
-import { estadoReporte } from "../../utils/estadoReporte.js";
+import { ROLES, rolActual, estadoReporte } from "../../utils/index.js";
 import ReporteModal from "./ReporteModal";
 import "./ReportesAgente.css";
 

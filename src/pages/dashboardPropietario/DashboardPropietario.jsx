@@ -1,10 +1,9 @@
-import { obtenerSesion } from "../../utils/sesion.js";
+import { obtenerSesion, estadoReporte } from "../../utils/index.js";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { circleInfoIcon, commentsIcon, paperPlaneIcon, smailing, toolplumbing } from "../../assets/icons";
 import { mostrarAviso } from "../../components";
 import { api } from "../../services/api";
-import { estadoReporte } from "../../utils/estadoReporte.js";
 import PageSkeleton from "../../components/skeleton/PageSkeleton";
 import "./DashboardPropietario.css";
 

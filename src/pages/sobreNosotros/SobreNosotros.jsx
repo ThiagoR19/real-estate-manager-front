@@ -1,18 +1,12 @@
 import { Skeleton, Estadisticas, TituloSeccion } from "../../components";
 import { valores, servicios } from "../../context/sobreNosotros.js";
 
-import fondoPortada from "../../assets/nosotrosHero.png";
-
 import "./SobreNosotros.css";
 
-export default function SobreNosotros({ datos, loading, navegacion }) {
+export default function SobreNosotros({ datos, cargando, navegacion }) {
   return (
-    <Skeleton className="Nosotros" cargando={loading}>
-      <section
-        className="Portada"
-        data-sk-fondo
-        style={{ backgroundImage: `linear-gradient(90deg, rgba(15, 23, 42, 0.35) 0%, rgba(15, 23, 42, 0) 60%), url("${datos?.urlBanner ?? fondoPortada}")` }}
-      >
+    <Skeleton className="Nosotros" cargando={cargando}>
+      <section className="Portada" data-sk-fondo style={datos?.urlBanner != null ? { "--portada-imagen": `url("${datos.urlBanner}")` } : undefined}>
         {navegacion}
         <div className="Portada__contenido">
           <h1 className="Portada__titulo">

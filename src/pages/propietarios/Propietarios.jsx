@@ -8,8 +8,7 @@ import { api } from "../../services/api.js";
 import useListadoPaginado from "../../hooks/useListadoPaginado.js";
 import EstadoListado from "../../components/paginacion/EstadoListado.jsx";
 import PaginacionServidor from "../../components/paginacion/PaginacionServidor.jsx";
-import avatarClass from "../../utils/avatarClass.js";
-import initials from "../../utils/initials.js";
+import { avatarClass, initials } from "../../utils/index.js";
 
 function enlaceActivacion(activacion) {
   if (activacion?.enlace) return activacion.enlace;

@@ -8,9 +8,7 @@ import ProfesionalModal from "./ProfesionalModal";
 import "./Profesionales.css";
 
 import { api } from "../../services/api.js";
-import { ROLES, tieneRol } from "../../utils/roles.js";
-import avatarClass from "../../utils/avatarClass.js";
-import initials from "../../utils/initials.js";
+import { ROLES, tieneRol, avatarClass, initials } from "../../utils/index.js";
 
 export default function Profesionales() {
   const [profesion, setProfesion] = useState();

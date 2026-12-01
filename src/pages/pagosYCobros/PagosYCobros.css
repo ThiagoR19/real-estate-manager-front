@@ -73,6 +73,12 @@
   display: none;
 }
 
+.pagos-agente__panel-personas {
+  --panel-deslizable-ancho: min(340px, 88vw);
+  --panel-deslizable-posicion: 32%;
+  --panel-deslizable-superior: var(--pagos-alto-header, 40px);
+}
+
 .pagos-agente__layout {
   display: grid;
   grid-template-columns: 350px minmax(0, 1fr);

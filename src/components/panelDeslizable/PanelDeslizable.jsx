@@ -7,10 +7,6 @@ const UMBRAL_ARRASTRE = 6;
 export default function PanelDeslizable({
   etiqueta,
   children,
-  ancho = "min(320px, 86vw)",
-  alto = "auto",
-  posicion = "50%",
-  superior = "0px",
   abierto,
   onCambiar,
   className = "",
@@ -86,13 +82,6 @@ export default function PanelDeslizable({
   }
 
   const arrastrando = desplazamiento !== null;
-  const estilo = {
-    "--panel-deslizable-ancho": ancho,
-    "--panel-deslizable-alto": alto,
-    "--panel-deslizable-posicion": posicion,
-    "--panel-deslizable-superior": superior,
-    ...(arrastrando ? { transform: `translateX(${desplazamiento}px)` } : {}),
-  };
 
   return (
     <>
@@ -106,8 +95,8 @@ export default function PanelDeslizable({
         />
       )}
       <div
-        className={`panel-deslizable${alto === "auto" ? " panel-deslizable--completo" : ""}${estaAbierto ? " is-open" : ""}${arrastrando ? " is-dragging" : ""} ${className}`.trim()}
-        style={estilo}
+        className={`panel-deslizable${estaAbierto ? " is-open" : ""}${arrastrando ? " is-dragging" : ""} ${className}`.trim()}
+        style={arrastrando ? { "--panel-deslizable-desplazamiento": `${desplazamiento}px` } : undefined}
         ref={panelRef}
       >
         <aside

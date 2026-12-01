@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { assetUrl } from "../utils/assetUrl.js";
-import { obtenerArchivo } from "../utils/descargarArchivo.js";
-import { obtenerSesion } from "../utils/sesion.js";
+import { assetUrl, obtenerArchivo, obtenerSesion } from "../utils/index.js";
 
 export default function useImagenPrivada(ruta) {
   const token = obtenerSesion()?.token;

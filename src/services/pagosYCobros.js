@@ -1,5 +1,4 @@
-import { request } from "../utils/request.js";
-import { queryDe } from "../utils/paginas.js";
+import { request, queryDe } from "../utils/index.js";
 
 const datos = ({ data }) => data;
 export const conceptosPago = () => request("/pagos/conceptos").then(datos);

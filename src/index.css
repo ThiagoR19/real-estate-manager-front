@@ -34,6 +34,10 @@ body {
   margin: 0;
 }
 
+body.scroll-bloqueado {
+  overflow: hidden;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

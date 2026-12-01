@@ -1,5 +1,4 @@
-import { request } from "../utils/request.js";
-import { obtenerArchivo } from "../utils/descargarArchivo.js";
+import { request, obtenerArchivo } from "../utils/index.js";
 
 const dato = ({ data }) => data;
 

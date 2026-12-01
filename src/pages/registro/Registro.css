@@ -121,15 +121,18 @@
   text-decoration: underline;
 }
 
-.Registro--saliendo {
+.Registro--saliendo,
+.Registro__login-previo {
+  --duracion-salida-ms: 900;
+  --duracion-salida: calc(var(--duracion-salida-ms) * 1ms);
   --curva-salida: cubic-bezier(0.77, 0, 0.18, 1);
+}
 
+.Registro--saliendo {
   pointer-events: none;
 }
 
 .Registro__login-previo {
-  --curva-salida: cubic-bezier(0.77, 0, 0.18, 1);
-
   position: fixed;
   inset: 0;
   z-index: 1;

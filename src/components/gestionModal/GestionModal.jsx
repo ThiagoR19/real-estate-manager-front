@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Boton, SelectDesplegable } from "../index";
+import { bloquearScroll } from "../../utils/index.js";
 import "./GestionModal.css";
 
 const ModalCloseContext = createContext(null);
@@ -56,8 +57,7 @@ export default function GestionModal({ isOpen = true, onClose, title, subtitle, 
     if (!rendered) return undefined;
 
     const previousFocus = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const desbloquearScroll = bloquearScroll();
     const dialog = dialogRef.current;
     const focusable = () =>
       [
@@ -94,7 +94,7 @@ export default function GestionModal({ isOpen = true, onClose, title, subtitle, 
 
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      desbloquearScroll();
       document.removeEventListener("keydown", handleKeyDown);
       if (previousFocus?.isConnected) previousFocus.focus?.();
     };

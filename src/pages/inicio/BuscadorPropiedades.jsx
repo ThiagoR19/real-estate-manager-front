@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useLocation } from "wouter";
 
 import "./BuscadorPropiedades.css";
@@ -65,28 +65,10 @@ function paramsDeBusqueda(operacion, filtros) {
 }
 
 export default function BuscadorPropiedades({ className = "" }) {
-  const [, navegar] = useLocation();
+  const [, setLocation] = useLocation();
   const [operacion, setOperacion] = useState(operaciones[0]);
   const [filtros, setFiltros] = useState({});
   const [direccion, setDireccion] = useState("derecha");
-  const [indicador, setIndicador] = useState(null);
-  const pestanasRef = useRef(null);
-  const botonesRef = useRef({});
-
-
-  useLayoutEffect(() => {
-    const medir = () => {
-      const boton = botonesRef.current[operacion];
-      if (boton) setIndicador({ left: boton.offsetLeft, width: boton.offsetWidth });
-    };
-
-    medir();
-
-    const observador = new ResizeObserver(medir);
-    observador.observe(pestanasRef.current);
-
-    return () => observador.disconnect();
-  }, [operacion]);
 
   const elegir = (nombre) => {
     if (nombre === operacion) return;
@@ -100,7 +82,7 @@ export default function BuscadorPropiedades({ className = "" }) {
 
   const buscar = (e) => {
     e.preventDefault();
-    navegar(`/propiedades-publicas?${paramsDeBusqueda(operacion, filtros)}`);
+    setLocation(`/propiedades-publicas?${paramsDeBusqueda(operacion, filtros)}`);
   };
 
   return (
@@ -109,16 +91,16 @@ export default function BuscadorPropiedades({ className = "" }) {
       onSubmit={buscar}
       aria-label="Buscar propiedades"
     >
-      <div className="BuscadorPropiedades__pestanas" ref={pestanasRef}>
-        {indicador && (
-          <span className="BuscadorPropiedades__indicador" style={indicador} aria-hidden="true"></span>
-        )}
+      <div className="BuscadorPropiedades__pestanas">
+        <span
+          className={`BuscadorPropiedades__indicador${operacion === operaciones[1] ? " BuscadorPropiedades__indicador--derecha" : ""}`}
+          aria-hidden="true"
+        />
 
         {operaciones.map((nombre) => (
           <button
             key={nombre}
             type="button"
-            ref={(boton) => { botonesRef.current[nombre] = boton; }}
             className={`BuscadorPropiedades__pestana ${operacion === nombre ? "BuscadorPropiedades__pestana--activa" : ""}`}
             aria-pressed={operacion === nombre}
             onClick={() => elegir(nombre)}

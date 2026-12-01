@@ -1,4 +1,4 @@
-import { assetUrl } from "../../utils/assetUrl.js";
+import { assetUrl } from "../../utils/index.js";
 import { Link } from "wouter";
 import { bathIcon, bedIcon, eyeIcon, rulerCombinedIcon, locationDotIcon } from "../../assets/icons";
 import { AccionesPropiedad } from "../index";

@@ -12,7 +12,9 @@
     Roboto,
     sans-serif;
   background-color: var(--azulClaroInfo);
-  background-image: url("../../assets/homeHero.png");
+  background-image:
+    linear-gradient(90deg, rgba(15, 23, 42, 0.35) 0%, rgba(15, 23, 42, 0) 60%),
+    var(--inicio-imagen, url("../../assets/homeHero.png"));
   background-size: cover;
   background-position: center 40%;
 }

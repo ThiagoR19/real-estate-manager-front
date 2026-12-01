@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { downloadIcon, fileLinesIcon, magnifyingGlassIcon, paperPlaneIcon } from "../../assets/icons";
 import { Boton, mostrarAviso } from "../../components";
-import { descargarBlob } from "../../utils/descargarArchivo";
+import { descargarBlob } from "../../utils/index.js";
 import "./Comprobante.css";
 
 function useComprobante(cargar, id, archivo, version) {

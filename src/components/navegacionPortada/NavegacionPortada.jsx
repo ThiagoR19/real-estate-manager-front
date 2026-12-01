@@ -1,9 +1,9 @@
 import { Link, useLocation } from "wouter";
 
-import "./NavegacionPortada.css";
-
 import { searchIcon } from "../../assets/icons";
 import useBuscadorZona from "../../hooks/useBuscadorZona";
+
+import "./NavegacionPortada.css";
 
 const enlaces = [
   { texto: "Inicio", href: "/inicio" },
@@ -13,7 +13,7 @@ const enlaces = [
 ];
 
 export default function NavegacionPortada({ className = "", URLLogo }) {
-  const [ubicacion] = useLocation();
+  const [location] = useLocation();
   const { texto, setTexto, abierto, inputRef, buscar, cerrarSiSale, cerrarConEscape } = useBuscadorZona();
 
   return (
@@ -24,7 +24,7 @@ export default function NavegacionPortada({ className = "", URLLogo }) {
 
       <nav className="NavegacionPortada__nav" aria-label="Navegación principal">
         {enlaces.map(({ texto, href }) => {
-          const activo = href === ubicacion;
+          const activo = href === location;
           const clase = `NavegacionPortada__nav-link ${activo ? "NavegacionPortada__nav-link--activo" : ""}`;
 
           return (

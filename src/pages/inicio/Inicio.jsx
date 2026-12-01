@@ -2,8 +2,6 @@ import { Skeleton, Estadisticas, TituloSeccion, mostrarAviso } from "../../compo
 import BuscadorPropiedades from "./BuscadorPropiedades";
 import TarjetaPropiedad from "./TarjetaPropiedad";
 
-import fondoInicio from "../../assets/homeHero.png";
-
 import "./Inicio.css";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../services/api";
@@ -20,10 +18,10 @@ const TARJETAS_RELLENO = Array.from({ length: 4 }, (_, indice) => ({
   operacion: "Venta",
 }));
 
-export default function Inicio({ loading, datos, navegacion }) {
+export default function Inicio({ cargando: cargandoInmobiliaria, datos, navegacion }) {
   const [cargandoPropiedades, setCargandoPropiedades] = useState(true);
   const [propiedades, setPropiedades] = useState([]);
-  const cargando = loading || cargandoPropiedades;
+  const cargando = cargandoInmobiliaria || cargandoPropiedades;
 
   const cargar = useCallback(() => {
     let activo = true;
@@ -46,7 +44,7 @@ export default function Inicio({ loading, datos, navegacion }) {
       <section
         className="Inicio"
         data-sk-fondo
-        style={{ backgroundImage: `linear-gradient(90deg, rgba(15, 23, 42, 0.35) 0%, rgba(15, 23, 42, 0) 60%), url("${datos?.urlPrincipal ?? fondoInicio}")` }}
+        style={datos?.urlPrincipal != null ? { "--inicio-imagen": `url("${datos.urlPrincipal}")` } : undefined}
       >
         {navegacion}
         <div className="Inicio__contenido">

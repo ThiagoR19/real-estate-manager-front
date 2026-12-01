@@ -1,4 +1,4 @@
-import { request } from "../utils/request.js";
+import { request } from "../utils/index.js";
 
 export function crearListadoPaginado(ruta, { limitePredeterminado = 10, limiteMaximo = 10, admiteBusqueda = true, filtrosPermitidos = [], } = {}) {
   const configuracion = { limitePredeterminado, limiteMaximo, admiteBusqueda, filtrosPermitidos };

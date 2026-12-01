@@ -1,20 +1,18 @@
 import useImagenPrivada from "../../hooks/useImagenPrivada.js";
-import { obtenerSesion, guardarSesion } from "../../utils/sesion.js";
+import { obtenerSesion, guardarSesion, NOMBRE_ROL, ROLES, TODOS_LOS_ROLES, initials } from "../../utils/index.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { CapaModal, PanelNotificaciones } from "../../components";
-import { barsIcon, bellIcon, magnifyingGlassIcon, xIcon } from "../../assets/icons";
+import { barsIcon, bellIcon, magnifyingGlassIcon } from "../../assets/icons";
 import brandLogo from "../../assets/logoAGI.png";
-import { NOMBRE_ROL, ROLES, TODOS_LOS_ROLES } from "../../utils/roles.js";
 import { rolCuentaParaRuta, todosLosElementos, elementoActivo, etiquetasPagina, inicioDelRol } from "../navegacion";
 import { api } from "../../services/api.js";
-import initials from "../../utils/initials.js";
 import "./Header.css";
 
 const identidadSesion = (sesion) => sesion?.token ?? null;
 
-export default function Header({ menuOpen = false, onToggleMenu = () => { } }) {
-  const [pathname] = useLocation();
+export default function Header({ onToggleMenu = () => { } }) {
+  const [location] = useLocation();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [session, setSession] = useState(() => obtenerSesion());
   const user = session?.usuario;
@@ -25,14 +23,14 @@ export default function Header({ menuOpen = false, onToggleMenu = () => { } }) {
   const fotoPerfilUrl = useImagenPrivada(user?.urlFotoPerfil);
   const [notifications, setNotifications] = useState([]);
   const [notificationsLoaded, setNotificationsLoaded] = useState(false);
-  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [cargandoNotificaciones, setCargandoNotificaciones] = useState(false);
   const [notificationsError, setNotificationsError] = useState("");
   const notificationsRequest = useRef(0);
   const notificationsIdentity = useRef(sessionToken);
 
   const loadNotifications = useCallback(async () => {
     const requestId = ++notificationsRequest.current;
-    setNotificationsLoading(true);
+    setCargandoNotificaciones(true);
     try {
       const items = await api.notificaciones();
       if (requestId !== notificationsRequest.current) return;
@@ -42,7 +40,7 @@ export default function Header({ menuOpen = false, onToggleMenu = () => { } }) {
     } catch (error) {
       if (requestId === notificationsRequest.current) setNotificationsError(error.message);
     } finally {
-      if (requestId === notificationsRequest.current) setNotificationsLoading(false);
+      if (requestId === notificationsRequest.current) setCargandoNotificaciones(false);
     }
   }, []);
 
@@ -55,7 +53,7 @@ export default function Header({ menuOpen = false, onToggleMenu = () => { } }) {
         notificationsRequest.current += 1;
         setNotifications([]);
         setNotificationsLoaded(false);
-        setNotificationsLoading(false);
+        setCargandoNotificaciones(false);
         setNotificationsError("");
         setNotificationsOpen(false);
       }
@@ -138,7 +136,7 @@ export default function Header({ menuOpen = false, onToggleMenu = () => { } }) {
     const results = await Promise.allSettled(ids.map((id) => api.marcarNotificacionLeida(id)));
     if (sessionToken !== notificationsIdentity.current) return;
     notificationsRequest.current += 1;
-    setNotificationsLoading(false);
+    setCargandoNotificaciones(false);
     const updatedIds = new Set(ids.filter((_, index) =>
       results[index].status === "fulfilled" && results[index].value,
     ));
@@ -148,33 +146,32 @@ export default function Header({ menuOpen = false, onToggleMenu = () => { } }) {
     setNotificationsError(updatedIds.size === ids.length ? "" : "No se pudieron marcar todos los avisos seleccionados como leídos.");
   };
   const unread = notifications.filter((item) => !item.leida);
-  const currentItem = todosLosElementos.find(({ href }) => elementoActivo(pathname, href));
-  const isPayments = pathname === "/pagos" || pathname.startsWith("/pagos/");
-  const isProperties = pathname === "/propiedades" || pathname.startsWith("/propiedades/") || pathname === "/propiedad" || pathname.startsWith("/propiedad/");
-  const isPaymentsAndCollections = pathname === "/pagos-cobros" || pathname.startsWith("/pagos-cobros/");
-  const isOwnerDashboard = pathname === "/dashboard-propietario" || pathname === "/mis-propiedades" || pathname === "/cobros";
-  const isAdminDashboard = pathname === "/admin-dashboard" || pathname === "/super-admin" || pathname === "/indec";
-  const isSuperAdmin = pathname === "/super-admin";
-  const isChat = pathname === "/chat";
-  const accountRole = rolCuentaParaRuta(pathname);
+  const currentItem = todosLosElementos.find(({ href }) => elementoActivo(location, href));
+  const isPayments = location === "/pagos" || location.startsWith("/pagos/");
+  const isProperties = location === "/propiedades" || location.startsWith("/propiedades/") || location === "/propiedad" || location.startsWith("/propiedad/");
+  const isPaymentsAndCollections = location === "/pagos-cobros" || location.startsWith("/pagos-cobros/");
+  const isOwnerDashboard = location === "/dashboard-propietario" || location === "/mis-propiedades" || location === "/cobros";
+  const isAdminDashboard = location === "/admin-dashboard" || location === "/super-admin" || location === "/indec";
+  const isSuperAdmin = location === "/super-admin";
+  const isChat = location === "/chat";
+  const accountRole = rolCuentaParaRuta(location);
   const roleName = NOMBRE_ROL[role] || accountRole;
   const accountName = user ? (`${user.nombre || ""} ${user.apellido || ""}`.trim() || user.usuario || "Cuenta") : "Cuenta";
   const userInitials = initials(user?.nombre, user?.apellido);
-  const currentLabel = isPayments ? "Zona de pago" : pathname.startsWith("/propiedad/") ? "Propiedad" : (currentItem?.etiquetaRuta ?? currentItem?.etiqueta ?? etiquetasPagina[pathname] ?? "Dashboard");
+  const currentLabel = isPayments ? "Zona de pago" : location.startsWith("/propiedad/") ? "Propiedad" : (currentItem?.etiquetaRuta ?? currentItem?.etiqueta ?? etiquetasPagina[location] ?? "Dashboard");
   const searchPlaceholder = isPaymentsAndCollections ? "Buscar propietario/locatario" : isProperties ? "Buscar propiedades..." : "Buscar contacto...";
-  const showSearch = isPaymentsAndCollections || pathname === "/propiedades" || pathname === "/profesionales";
+  const showSearch = isPaymentsAndCollections || location === "/propiedades" || location === "/profesionales";
 
   return (
     <header className={`navbar__header${isPayments ? " navbar__header--pagos" : ""}${isOwnerDashboard ? " navbar__header--dashboard-owner" : ""}${isAdminDashboard ? " navbar__header--dashboard" : ""}${isChat ? " navbar__header--chat" : ""}${isSuperAdmin ? " navbar__header--super-admin" : ""}`}>
       <button
         className="navbar__menu-button"
         type="button"
-        aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-        aria-expanded={menuOpen}
+        aria-label="Menú de navegación"
         aria-controls="main-navigation"
         onClick={onToggleMenu}
       >
-        <img className="navbar__menu-icon" src={menuOpen ? xIcon : barsIcon} alt="" />
+        <img className="navbar__menu-icon" src={barsIcon} alt="" />
       </button>
 
       <Link
@@ -268,7 +265,7 @@ export default function Header({ menuOpen = false, onToggleMenu = () => { } }) {
         <PanelNotificaciones
           rol={role}
           notificaciones={notifications}
-          cargando={notificationsLoading}
+          cargando={cargandoNotificaciones}
           error={notificationsError}
           onReintentar={loadNotifications}
           onMarcarLeida={(id) => markNotificationsRead([id])}

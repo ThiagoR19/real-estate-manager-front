@@ -1,23 +1,21 @@
-import { useState, useEffect, useLayoutEffect } from "react";
-const idInmobi = import.meta.env.VITE_ID_INMOBILIARIA;
+import { useState, useEffect } from "react";
 import { Redirect, Route, Switch, useLocation, useSearch } from "wouter";
-import { SobreNosotros, Inmobiliaria, Agentes, DashboardAgente, Chat, Cobros, ConfirmarRegistro, Dashboard, DashboardPropietario, Indec, Login, MisPropiedades, Propietarios, Pagos, PagosYCobros, Profesionales, Perfil, Propiedades, Propiedad, Registro, ReportesAgente, Agenda, SuperAdmin, Inquilinos, DashboardInquilino, Terminos } from "./pages/index.js";
+import { Inmobiliaria, Agentes, DashboardAgente, Chat, Cobros, ConfirmarRegistro, Dashboard, DashboardPropietario, Indec, Login, MisPropiedades, Propietarios, Pagos, PagosYCobros, Profesionales, Perfil, Propiedades, Propiedad, Registro, ReportesAgente, Agenda, SuperAdmin, Inquilinos, DashboardInquilino, Terminos } from "./pages/index.js";
 
 import { Header, Navbar, LayoutPublico } from "./layouts/index.js";
 import { inicioDelRol, puedeEntrar } from "./layouts/navegacion.js";
-import { obtenerSesion } from "./utils/sesion.js";
-import { ROLES, rolActual } from "./utils/roles.js";
-import { ContenedorAvisos } from "./components/index.js";
-import Descargador from "./components/descargador/Descargador.jsx";
-
-import "./App.css";
+import { ContenedorAvisos, Descargador } from "./components/index.js";
+import { obtenerSesion, ROLES, rolActual } from "./utils/index.js";
 import { api } from "./services/api.js";
 
+import "./App.css";
+
+const idInmobi = import.meta.env.VITE_ID_INMOBILIARIA;
 let yaSeHizo = false;
+
 const validar = ["/", "/propiedades-publicas", "/propiedad-publica", "/sobre-nosotros", "/inicio"]
-
 const RUTAS_LANDING = /^\/(inicio|sobre-nosotros|propiedades-publicas|propiedad-publica)?\/?$/
-
+  
 const dashboardsPorRol = {
   [ROLES.ADMIN]: Dashboard,
   [ROLES.AGENTE]: DashboardAgente,
@@ -35,17 +33,16 @@ function DashboardPorRol() {
   return <DashboardDelRol />;
 }
 
-function VistaConTransicion({ children, scrollAlInicio = false }) {
-  const [pathname] = useLocation();
+function VistaConTransicion({ children }) {
+  const [location] = useLocation();
   const search = useSearch();
 
-  useLayoutEffect(() => {
-    if (!scrollAlInicio) return;
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [pathname, search, scrollAlInicio]);
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  }, [location, search]);
 
   return (
-    <div className="view-transition" key={pathname}>
+    <div className="view-transition" key={location}>
       {children}
     </div>
   );
@@ -75,7 +72,7 @@ function AuthenticatedApp() {
 
   return (
     <div id="app-layout">
-      <Header menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((open) => !open)} />
+      <Header onToggleMenu={() => setMenuOpen((open) => !open)} />
       <Navbar menuOpen={menuOpen} onClose={() => setMenuOpen(false)} />
       <div id="app-content">
         <VistaConTransicion>
@@ -101,7 +98,6 @@ function AuthenticatedApp() {
           <RutaPrivada path="/mis-propiedades" component={MisPropiedades} />
           <RutaPrivada path="/super-admin" component={SuperAdmin} />
           <RutaPrivada path="/agenda" component={Agenda} />
-          <Route path="/sobre-nosotros" component={SobreNosotros} />
           <RutaPrivada path="/terminos" component={Terminos} />
           <RutaPrivada path="/profesionales" component={Profesionales} />
         </VistaConTransicion>
@@ -125,22 +121,20 @@ function App() {
     <>
       <Switch>
         <Route path={RUTAS_LANDING}>
-          <VistaConTransicion scrollAlInicio><LayoutPublico /></VistaConTransicion>
+          <VistaConTransicion><LayoutPublico /></VistaConTransicion>
         </Route>
-        <Route path="/login"><VistaConTransicion scrollAlInicio><Login /></VistaConTransicion></Route>
-        <Route path="/terminos">
-          {obtenerSesion()?.token ? (
-            <AuthenticatedApp />
-          ) : (
-            <VistaConTransicion scrollAlInicio><Terminos publico /></VistaConTransicion>
-          )}
+        <Route path="/login">
+          <VistaConTransicion ><Login /></VistaConTransicion>
         </Route>
-        <Route path="/registro"><VistaConTransicion scrollAlInicio><Registro /></VistaConTransicion></Route>
+        <Route path="/terminos">{obtenerSesion()?.token ? (<AuthenticatedApp />) : (<VistaConTransicion><Terminos publico /></VistaConTransicion>)}</Route>
+        <Route path="/registro">
+          <VistaConTransicion ><Registro /></VistaConTransicion>
+        </Route>
         <Route path="/activar">
-          <VistaConTransicion scrollAlInicio><ConfirmarRegistro /></VistaConTransicion>
+          <VistaConTransicion ><ConfirmarRegistro /></VistaConTransicion>
         </Route>
         <Route path="/confirmar-registro">
-          <VistaConTransicion scrollAlInicio><ConfirmarRegistro /></VistaConTransicion>
+          <VistaConTransicion ><ConfirmarRegistro /></VistaConTransicion>
         </Route>
         <Route>
           <AuthenticatedApp />

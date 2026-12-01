@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { briefcaseIcon, envelopeIcon, phoneIcon, userIcon } from "../../assets/icons";
 import { Boton, mostrarAviso } from "../../components";
 import useClosingTransition from "../../hooks/useClosingTransition.js";
-import initials from "../../utils/initials.js";
+import { bloquearScroll, initials } from "../../utils/index.js";
 import "./ProfesionalModal.css";
 
 function formularioInicial(profesional) {
@@ -64,12 +64,11 @@ export default function ProfesionalModal({ isOpen, mode, profesional, onClose, o
       }
     }
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const desbloquearScroll = bloquearScroll();
     document.addEventListener("keydown", cerrarConEscape);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      desbloquearScroll();
       document.removeEventListener("keydown", cerrarConEscape);
     };
   }, [isOpen, close]);

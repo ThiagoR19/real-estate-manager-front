@@ -5,8 +5,7 @@ import { api } from "../../services/api";
 import PageSkeleton from "../../components/skeleton/PageSkeleton";
 
 import { TarjetaActividad, TarjetaRendimiento } from "../../components";
-import initials from "../../utils/initials"
-import avatar from "../../utils/avatarClass"
+import { initials, avatarClass as avatar } from "../../utils/index.js";
 import { mostrarAviso } from "../../components"
 
 import "./Dashboard.css";
@@ -69,7 +68,7 @@ function TarjetaEstado({ valores }) {
 
 export default function Dashboard() {
   const [datos, setDatos] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
 
@@ -87,11 +86,11 @@ export default function Dashboard() {
           accion: { texto: "Recargar", onClick: () => window.location.reload() },
         });
       })
-      .finally(() => { if (activo) setLoading(false); });
+      .finally(() => { if (activo) setCargando(false); });
     return () => { activo = false; };
   }, []);
   if (error) return <main className="dashboard-page"><p role="alert">{error}</p></main>;
-  if (loading) return <PageSkeleton variant="dashboard" title="administrador" />;
+  if (cargando) return <PageSkeleton variant="dashboard" title="administrador" />;
 
   return (
     <main className="dashboard-page">

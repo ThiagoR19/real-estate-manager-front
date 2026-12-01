@@ -1,5 +1,4 @@
-import { request } from "../utils/request.js";
-import { limpiarSesion } from "../utils/sesion.js";
+import { request, limpiarSesion } from "../utils/index.js";
 
 export const login = (usuario, password, idUsuario) =>
   request("/auth/login", {

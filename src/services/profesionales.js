@@ -1,5 +1,5 @@
 import { crearListadoPaginado } from "./listadoPaginado.js";
-import { request } from "../utils/request.js";
+import { request } from "../utils/index.js";
 
 export const profesionales = crearListadoPaginado("/profesionales", { filtrosPermitidos: ["idInmobiliaria", "profesion"] });
 export const profesiones = () => request("/profesionales/profesiones").then(({ data }) => data);

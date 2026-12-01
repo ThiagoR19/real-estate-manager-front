@@ -1,25 +1,28 @@
-import { useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 
 export default function useBuscadorZona(filtro = "buy") {
-  const [, navegar] = useLocation();
+  const [, setLocation] = useLocation();
   const [texto, setTexto] = useState("");
   const [abierto, setAbierto] = useState(false);
   const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (abierto) inputRef.current?.focus();
+  }, [abierto]);
 
   const buscar = (event) => {
     event.preventDefault();
     const zona = texto.trim();
 
     if (!zona) {
-      flushSync(() => setAbierto(true));
-      inputRef.current?.focus();
+      if (abierto) inputRef.current?.focus();
+      else setAbierto(true);
       return;
     }
 
     const params = new URLSearchParams({ filter: filtro, ubicacion: zona });
-    navegar(`/propiedades-publicas?${params}`);
+    setLocation(`/propiedades-publicas?${params}`);
     setTexto("");
     setAbierto(false);
   };

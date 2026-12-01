@@ -53,12 +53,12 @@ export default function AccionesEntidad({ entidad, nombre, onEdit, onDelete, onG
 
   function abrirMenu(focusIndex = 0) {
     const rect = triggerRef.current.getBoundingClientRect();
+    const arriba = window.innerHeight - rect.bottom < 70;
     initialFocusRef.current = focusIndex;
     setPosition({
-      left: Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8)),
-      ...(window.innerHeight - rect.bottom >= 70
-        ? { top: rect.bottom + 5 }
-        : { bottom: window.innerHeight - rect.top + 5 }),
+      arriba,
+      x: Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8)),
+      y: arriba ? window.innerHeight - rect.top + 5 : rect.bottom + 5,
     });
   }
 
@@ -142,10 +142,10 @@ export default function AccionesEntidad({ entidad, nombre, onEdit, onDelete, onG
           <div
             ref={menuRef}
             id={menuId}
-            className="acciones-entidad__menu"
+            className={`acciones-entidad__menu${position.arriba ? " acciones-entidad__menu--arriba" : ""}`}
             role="menu"
             aria-label={`Acciones de ${entidad}: ${nombre}`}
-            style={position}
+            style={{ "--acciones-menu-x": `${position.x}px`, "--acciones-menu-y": `${position.y}px` }}
             onClick={(event) => event.stopPropagation()}
             onKeyDown={manejarTecladoMenu}
           >

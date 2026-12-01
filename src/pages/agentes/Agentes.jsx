@@ -7,8 +7,7 @@ import useListadoPaginado from "../../hooks/useListadoPaginado.js";
 import useTotalListado from "../../hooks/useTotalListado.js";
 import EstadoListado from "../../components/paginacion/EstadoListado.jsx";
 import PaginacionServidor from "../../components/paginacion/PaginacionServidor.jsx";
-import avatarClass from "../../utils/avatarClass.js";
-import initials from "../../utils/initials.js";
+import { avatarClass, initials } from "../../utils/index.js";
 import "./Agentes.css";
 
 function enlaceActivacion(activacion) {

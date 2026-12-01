@@ -34,7 +34,10 @@ function cargarGoogle() {
 function escalaParaCubrir(capa) {
   if (!capa?.offsetWidth || !capa.offsetHeight) return null;
   const { offsetWidth: ancho, offsetHeight: alto } = capa.parentElement;
-  return `scale(${ancho / capa.offsetWidth}, ${alto / capa.offsetHeight})`;
+  return {
+    "--google-escala-x": ancho / capa.offsetWidth,
+    "--google-escala-y": alto / capa.offsetHeight,
+  };
 }
 
 export default function AccesoGoogle({ texto, className = "", onCredential, onError, modo }) {
@@ -98,7 +101,7 @@ export default function AccesoGoogle({ texto, className = "", onCredential, onEr
         <button className="AccesoGoogle__boton" type="button" disabled={!disponible} tabIndex={-1} aria-hidden={disponible}>
           <span className="AccesoGoogle__icono"><img src={loginGoogleIcon} alt="" /></span>Google
         </button>
-        {disponible && <div className="AccesoGoogle__capaGoogle" ref={container} style={escala ? { transform: escala } : undefined} />}
+        {disponible && <div className="AccesoGoogle__capaGoogle" ref={container} style={escala ?? undefined} />}
       </div>
       {!disponible && <p className="AccesoGoogle__noDisponible">{mensajeNoDisponible}</p>}
     </div>

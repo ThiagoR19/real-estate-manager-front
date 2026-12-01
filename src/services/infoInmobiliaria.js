@@ -1,5 +1,4 @@
-import { request } from "../utils/request.js";
-import { assetUrl } from "../utils/assetUrl.js";
+import { request, assetUrl } from "../utils/index.js";
 
 const ID_INMOBILIARIA = import.meta.env.VITE_ID_INMOBILIARIA;
 

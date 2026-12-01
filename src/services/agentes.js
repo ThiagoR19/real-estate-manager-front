@@ -1,5 +1,5 @@
 import { crearListadoPaginado } from "./listadoPaginado.js";
-import { request } from "../utils/request.js";
+import { request } from "../utils/index.js";
 
 export const areas = () => request("/areas").then(({ data }) => data);
 export const agentes = crearListadoPaginado("/agentes", { filtrosPermitidos: ["idInmobiliaria", "idArea", "estado"] });

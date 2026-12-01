@@ -3,9 +3,9 @@ import { angleDownIcon, chartColumnIcon, contractGraphicIcon, moneyGraphicIcon, 
 import "../../pages/dashboard/Dashboard.css";
 
 const chartSeries = [
-  { key: "visitasLanding", color: "#f1c400", label: "Visitas a la página" },
-  { key: "visitasPropiedades", color: "#fa2929", label: "Visitas a propiedades" },
-  { key: "contratosVigentes", color: "#8127f6", label: "Contratos" },
+  { key: "visitasLanding", colorClass: "dashboard-chart__series--yellow", label: "Visitas a la página" },
+  { key: "visitasPropiedades", colorClass: "dashboard-chart__series--red", label: "Visitas a propiedades" },
+  { key: "contratosVigentes", colorClass: "dashboard-chart__series--purple", label: "Contratos" },
 ];
 
 const periods = {
@@ -95,7 +95,7 @@ function chartPath(values, max) {
 function GraficoRendimiento({ points, period }) {
   const series = chartSeries.map((item) => ({ ...item, values: points.map((point) => pointValue(point, item.key)) }));
   const max = chartMax(series.flatMap((item) => item.values).filter((value) => value !== null));
-  const yTicks = [0, 1, 2, 3, 4].map((index) => (max / 4) * index);
+  const yTicks = [4, 3, 2, 1, 0].map((index) => (max / 4) * index);
   const labelStep = Math.ceil(points.length / 16);
   const mobileLabelStep = Math.ceil(points.length / 8);
   const lastIndex = Math.max(points.length - 1, 1);
@@ -119,31 +119,43 @@ function GraficoRendimiento({ points, period }) {
           <g className="dashboard-chart__grid">
             {yTicks.map((tick) => <line key={tick} x1="0" x2="100" y1={100 - (tick / max) * 100} y2={100 - (tick / max) * 100} />)}
           </g>
-          {series.map((item) => <path key={item.key} d={chartPath(item.values, max)} stroke={item.color} />)}
+          {series.map((item) => <path key={item.key} className={item.colorClass} d={chartPath(item.values, max)} />)}
         </svg>
-        {yTicks.map((tick) => <span className="dashboard-chart__y-label" key={tick} style={{ top: `${100 - (tick / max) * 100}%` }}>{tick}</span>)}
+        <div className="dashboard-chart__y-labels">
+          {yTicks.map((tick) => <span className="dashboard-chart__y-label" key={tick}>{tick}</span>)}
+        </div>
         {points.map((point, index) => index % labelStep === 0 && (
-          <span className={`dashboard-chart__x-label${index % mobileLabelStep ? " dashboard-chart__x-label--extra" : ""}`} key={point.fecha ?? point.mes} style={{ left: `${(index / lastIndex) * 100}%` }}>{pointLabel(point, period)}</span>
+          <span
+            className={`dashboard-chart__x-label${index % mobileLabelStep ? " dashboard-chart__x-label--extra" : ""}`}
+            key={point.fecha ?? point.mes}
+            style={{ "--chart-label-x": `${(index / lastIndex) * 100}%` }}
+          >
+            {pointLabel(point, period)}
+          </span>
         ))}
         {hovered !== null && (
-          <>
-            <span className="dashboard-chart__guide" style={{ left: `${hoverLeft}%` }} />
+          <div className="dashboard-chart__hover" style={{ "--chart-hover-x": `${hoverLeft}%` }}>
+            <span className="dashboard-chart__guide" />
             {series.map((item) => item.values[hovered] !== null && (
-              <span className="dashboard-chart__dot" key={item.key} style={{ left: `${hoverLeft}%`, top: `${Math.min(100, Math.max(0, 100 - (item.values[hovered] / max) * 100))}%`, background: item.color }} />
+              <span
+                className={`dashboard-chart__dot ${item.colorClass}`}
+                key={item.key}
+                style={{ "--chart-dot-y": `${Math.min(100, Math.max(0, 100 - (item.values[hovered] / max) * 100))}%` }}
+              />
             ))}
-            <div className={`dashboard-chart__tooltip${tooltipSide}`} style={{ left: `${hoverLeft}%` }} role="status">
+            <div className={`dashboard-chart__tooltip${tooltipSide}`} role="status">
               <strong>{tooltipLabel(points[hovered], period)}</strong>
               {series.map((item) => (
-                <span key={item.key}><i style={{ background: item.color }} />{item.label}<b>{item.values[hovered] ?? "—"}</b></span>
+                <span key={item.key}><i className={item.colorClass} />{item.label}<b>{item.values[hovered] ?? "—"}</b></span>
               ))}
             </div>
-          </>
+          </div>
         )}
       </div>
       <div className="dashboard-chart__legend" aria-hidden="true">
-        <span><i className="dashboard-legend-dot dashboard-legend-dot--yellow" />Visitas la pagina</span>
-        <span><i className="dashboard-legend-dot dashboard-legend-dot--red" />Visitas a propiedades</span>
-        <span><i className="dashboard-legend-dot dashboard-legend-dot--purple" />Contratos</span>
+        <span><i className="dashboard-legend-dot dashboard-chart__series--yellow" />Visitas la pagina</span>
+        <span><i className="dashboard-legend-dot dashboard-chart__series--red" />Visitas a propiedades</span>
+        <span><i className="dashboard-legend-dot dashboard-chart__series--purple" />Contratos</span>
       </div>
     </div>
   );

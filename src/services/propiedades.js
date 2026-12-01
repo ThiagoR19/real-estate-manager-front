@@ -1,6 +1,5 @@
 import { crearListadoPaginado } from "./listadoPaginado.js";
-import { request } from "../utils/request.js";
-import { descargarArchivo } from "../utils/descargarArchivo.js";
+import { request, descargarArchivo } from "../utils/index.js";
 
 export const catalogosPropiedades = () => request("/propiedades/catalogos").then(({ data }) => data);
 

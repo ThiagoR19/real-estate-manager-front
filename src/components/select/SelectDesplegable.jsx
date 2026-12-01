@@ -24,7 +24,7 @@ export default function SelectDesplegable({
   showChevron = true,
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [placement, setPlacement] = useState({ side: "below", maxHeight: 240 });
+  const [placement, setPlacement] = useState({ side: "below", availableHeight: 240 });
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
   const listboxId = useId();
@@ -84,7 +84,7 @@ export default function SelectDesplegable({
       const above = Math.max(0, trigger.top - top - 8);
       const desired = Math.min(options.length * 38 + 14, 240);
       const side = below >= desired || below >= above ? "below" : "above";
-      setPlacement({ side, maxHeight: Math.min(240, side === "above" ? above : below) });
+      setPlacement({ side, availableHeight: side === "above" ? above : below });
     }
     setIsOpen((current) => !current);
   }
@@ -140,9 +140,8 @@ export default function SelectDesplegable({
       {isOpen && (
         <div
           id={listboxId}
-          className={joinClassNames("select-control__options", optionsClassName)}
-          data-placement={placement.side}
-          style={{ maxHeight: placement.maxHeight }}
+          className={joinClassNames("select-control__options", optionsClassName, placement.side === "above" && "select-control__options--above")}
+          style={{ "--select-altura-disponible": `${placement.availableHeight}px` }}
           role="listbox"
           aria-label={label}
         >

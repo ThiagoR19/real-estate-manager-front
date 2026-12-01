@@ -1,5 +1,4 @@
-import { request } from "../utils/request.js";
-import { assetUrl } from "../utils/assetUrl.js";
+import { request, assetUrl } from "../utils/index.js";
 
 const CAMPOS = ["nombre", "telefono", "ubicacion", "dominio"];
 const IMAGENES = ["logo", "banner", "principal"];

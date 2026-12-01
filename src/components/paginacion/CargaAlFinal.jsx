@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import "./Paginacion.css";
 
 export default function CargaAlFinal({ activa, alLlegar }) {
   const marcador = useRef(null);
@@ -12,5 +13,5 @@ export default function CargaAlFinal({ activa, alLlegar }) {
     return () => observador.disconnect();
   }, [activa, alLlegar]);
 
-  return <div ref={marcador} aria-hidden="true" style={{ width: "100%", height: 1 }} />;
+  return <div className="carga-al-final" ref={marcador} aria-hidden="true" />;
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { addressCardIcon, buildingColumnsIcon, envelopeIcon, houseIcon, locationDotIcon, peopleIcon, phoneIcon, userIcon } from "../../assets/icons";
 import { GestionModal, AccionesModal, CampoModal, EntradaModal, ModalSelect, mostrarAviso } from "../../components";
-import initials from "../../utils/initials.js";
+import { initials } from "../../utils/index.js";
 
 const opcionesPropiedad = ["Av. San Martín 1250", "Av. Santa Fe 850"];
 const estadosPropietario = ["Activo", "Inactivo"];

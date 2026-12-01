@@ -322,6 +322,8 @@
 }
 
 .super-admin__activation-icon {
+  --icono-enlace: url("../../assets/icons/link.svg");
+
   width: 18px;
   height: 18px;
   background: var(--azulOscInfo);

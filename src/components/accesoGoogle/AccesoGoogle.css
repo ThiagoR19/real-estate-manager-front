@@ -26,6 +26,7 @@
   top: 0;
   left: 0;
   opacity: 0;
+  transform: scale(var(--google-escala-x), var(--google-escala-y));
   transform-origin: 0 0;
 }
 .AccesoGoogle__contenedor:hover .AccesoGoogle__boton:not(:disabled) { background-color: var(--casiBlanc); }

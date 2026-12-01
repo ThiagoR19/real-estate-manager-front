@@ -4,6 +4,7 @@ import { TarjetaPropiedadSimple, Paginacion, Skeleton, mostrarAviso } from "../.
 import { PublicPropertiesSkeleton, PublicSkeletonBar } from "../../components/skeleton/PublicSkeletons";
 import { api } from "../../services/api";
 import { optionsIcon } from "../../assets/icons";
+import { bloquearScroll } from "../../utils/index.js";
 import "./PropiedadesPublicas.css";
 
 const DORMITORIOS = ["Todos", "1", "2", "3", "4+"];
@@ -128,7 +129,7 @@ function BarraLateralFiltros({ params, cambiarFiltros, tipos, cargandoTipos, ope
         <legend>Tipo de propiedad</legend>
         {cargandoTipos && (
           <div className="public-loading__filters" role="status" aria-label="Cargando tipos de propiedad">
-            {Array.from({ length: 4 }, (_, index) => <PublicSkeletonBar key={index} width="70%" height={18} />)}
+            {Array.from({ length: 4 }, (_, index) => <PublicSkeletonBar key={index} />)}
           </div>
         )}
         {tipos.map((tipo) => (
@@ -235,14 +236,13 @@ export default function PropiedadesPublicas() {
 
   useEffect(() => {
     if (!filtersOpen) return undefined;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const desbloquearScroll = bloquearScroll();
     const onKeyDown = (event) => {
       if (event.key === "Escape") setFiltersOpen(false);
     };
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      desbloquearScroll();
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [filtersOpen]);
@@ -278,7 +278,7 @@ export default function PropiedadesPublicas() {
               <h1 id="propiedades-publicas-title">
                 Propiedades en {operation === "buy" ? "venta" : "alquiler"}
               </h1>
-              {cargando ? <PublicSkeletonBar width={150} height={17} /> : <span>{total} propiedades encontradas</span>}
+              {cargando ? <PublicSkeletonBar className="public-loading__result-count" /> : <span>{total} propiedades encontradas</span>}
             </div>
             <label>
               Ordenar por:

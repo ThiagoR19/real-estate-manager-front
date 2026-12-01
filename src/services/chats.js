@@ -1,4 +1,4 @@
-import { request } from "../utils/request.js";
+import { request } from "../utils/index.js";
 
 export const conversaciones = () => request("/chat").then(({ data }) => data);
 export const contactos = () => request("/chat/contactos").then(({ data }) => data);

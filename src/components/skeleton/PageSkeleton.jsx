@@ -1,19 +1,19 @@
 import "./PageSkeleton.css";
 
-function Bar({ width = "100%", height = 14, round = false }) {
+function Bar({ round = false }) {
   return (
-    <span className={`page-skeleton__bar${round ? " page-skeleton__bar--round" : ""}`} style={{ width, height }} />
+    <span className={`page-skeleton__bar${round ? " page-skeleton__bar--round" : ""}`} />
   );
 }
 
-function Intro({ title = true, action = false }) {
+function Intro({ action = false }) {
   return (
     <div className="page-skeleton__intro">
       <div>
-        <Bar width={title ? 190 : 245} height={32} />
-        <Bar width={310} />
+        <Bar />
+        <Bar />
       </div>
-      {action && <Bar width={180} height={42} />}
+      {action && <Bar />}
     </div>
   );
 }
@@ -31,42 +31,35 @@ function TableSkeleton({ title, columns, filters = 0 }) {
       <div className="page-skeleton__summary">
         {Array.from({ length: 4 }, (_, index) => (
           <div className="page-skeleton__summary-card" key={index}>
-            <Bar width={42} height={42} round />
+            <Bar round />
             <div>
-              <Bar width={100} />
-              <Bar width={50} height={22} />
+              <Bar />
+              <Bar />
             </div>
           </div>
         ))}
       </div>
       <div className="page-skeleton__toolbar">
-        <Bar width={300} height={42} />
+        <Bar />
         {Array.from({ length: filters }, (_, index) => (
-          <Bar width={150} height={42} key={index} />
+          <Bar key={index} />
         ))}
-        <Bar width={170} height={42} />
+        <Bar />
       </div>
-      <div className="page-skeleton__panel page-skeleton__table">
-        <div
-          className="page-skeleton__table-row page-skeleton__table-head"
-          style={{ "--page-sk-columns": columns }}
-        >
+      <div className={`page-skeleton__panel page-skeleton__table${columns === 5 ? " page-skeleton__table--cinco-columnas" : ""}`}>
+        <div className="page-skeleton__table-row page-skeleton__table-head">
           {Array.from({ length: columns }, (_, index) => (
-            <Bar width="70%" key={index} />
+            <Bar key={index} />
           ))}
         </div>
         {Array.from({ length: 6 }, (_, row) => (
-          <div
-            className="page-skeleton__table-row"
-            style={{ "--page-sk-columns": columns }}
-            key={row}
-          >
+          <div className="page-skeleton__table-row" key={row}>
             {Array.from({ length: columns }, (_, column) => (
               <div className="page-skeleton__cell" key={column}>
-                {column === 0 && <Bar width={38} height={38} round />}
+                {column === 0 && <Bar round />}
                 <div>
-                  <Bar width={column === 0 ? 110 : "80%"} />
-                  <Bar width={column === 0 ? 70 : "55%"} height={11} />
+                  <Bar />
+                  <Bar />
                 </div>
               </div>
             ))}
@@ -81,18 +74,18 @@ function PropertiesSkeleton() {
   return Array.from({ length: 6 }, (_, index) => (
     <div className="propiedades__card propiedades__card--skeleton" key={index} aria-hidden="true">
       <div className="propiedades__card-image">
-        <Bar height="100%" />
+        <Bar />
       </div>
       <div className="propiedades__card-content">
-        <div className="propiedades__card-title"><Bar width="75%" height={25} /></div>
-        <div className="propiedades__card-location"><Bar width="60%" height={20} /></div>
+        <div className="propiedades__card-title"><Bar /></div>
+        <div className="propiedades__card-location"><Bar /></div>
         <div className="propiedades__card-metrics">
-          <Bar width="40%" height={18} />
-          <Bar width="38%" height={29} />
+          <Bar />
+          <Bar />
         </div>
         <div className="propiedades__card-actions">
-          <Bar height={47} />
-          <Bar width={47} height={47} />
+          <Bar />
+          <Bar />
         </div>
       </div>
     </div>
@@ -110,19 +103,19 @@ function PropertySkeleton() {
     >
       <div className="propiedad__page" aria-hidden="true">
         <div className="propiedad__title-row">
-          <Bar width="42%" height={32} />
-          <Bar width={100} height={34} />
+          <Bar />
+          <Bar />
         </div>
         <div className="propiedad__layout">
           <div className="propiedad__left-column">
             <div className="propiedad__gallery">
               <div className="propiedad__gallery-main">
-                <Bar height="100%" />
+                <Bar />
               </div>
               <div className="propiedad__gallery-thumbnails">
                 {Array.from({ length: 3 }, (_, index) => (
                   <div className="propiedad__thumbnail" key={index}>
-                    <Bar height="100%" />
+                    <Bar />
                   </div>
                 ))}
               </div>
@@ -130,36 +123,36 @@ function PropertySkeleton() {
             <div className="propiedad__stats">
               {Array.from({ length: 4 }, (_, index) => (
                 <div className="propiedad__stat-card" key={index}>
-                  <Bar width={45} height={45} />
-                  <Bar width="35%" />
-                  <Bar width={40} height={40} round />
+                  <Bar />
+                  <Bar />
+                  <Bar round />
                 </div>
               ))}
             </div>
           </div>
           <div className="propiedad__right-column">
             <div className="propiedad__info-card">
-              <Bar width={160} height={25} />
+              <Bar />
               <div className="page-skeleton__property-description">
                 <Bar />
-                <Bar width="85%" />
-                <Bar width="65%" />
+                <Bar />
+                <Bar />
               </div>
               <div className="propiedad__details">
                 {Array.from({ length: 7 }, (_, index) => (
                   <div className="propiedad__detail-row" key={index}>
-                    <Bar width={21} height={21} />
-                    <Bar width="80%" />
-                    <Bar width="75%" />
+                    <Bar />
+                    <Bar />
+                    <Bar />
                   </div>
                 ))}
               </div>
             </div>
             <div className="propiedad__due-card">
-              <Bar width="60%" height={20} />
+              <Bar />
               <div className="propiedad__due-grid">
                 {Array.from({ length: 4 }, (_, index) => (
-                  <Bar width="75%" height={30} key={index} />
+                  <Bar key={index} />
                 ))}
               </div>
             </div>
@@ -183,8 +176,8 @@ function IndecSkeleton() {
       <div className="page-skeleton__panel page-skeleton__indec">
         {Array.from({ length: 9 }, (_, index) => (
           <div className="page-skeleton__indec-row" key={index}>
-            <Bar width={120} />
-            <Bar width={75} />
+            <Bar />
+            <Bar />
           </div>
         ))}
       </div>
@@ -219,18 +212,14 @@ function DashboardSkeleton({ tipo }) {
       <div className="page-skeleton__dashboard-grid">
         {Array.from({ length: cardCount }, (_, index) => (
           <div className="page-skeleton__panel page-skeleton__dashboard-card" key={index}>
-            <Bar width="50%" height={22} />
+            <Bar />
             <div className="page-skeleton__dashboard-lines">
               {Array.from({ length: index === 1 ? 4 : 3 }, (_, row) => (
                 <div className="page-skeleton__dashboard-line" key={row}>
-                  <Bar
-                    width={index === 1 ? 55 : 36}
-                    height={index === 1 ? 55 : 36}
-                    round={index !== 1}
-                  />
+                  <Bar round={index !== 1} />
                   <div>
-                    <Bar width="75%" />
-                    <Bar width="50%" height={11} />
+                    <Bar />
+                    <Bar />
                   </div>
                 </div>
               ))}
@@ -253,32 +242,32 @@ function ChatSkeleton() {
     >
       <div className="page-skeleton__chat-layout">
         <div className="page-skeleton__panel page-skeleton__chat-sidebar">
-          <Bar width={170} height={25} />
-          <Bar height={37} />
+          <Bar />
+          <Bar />
           {Array.from({ length: 6 }, (_, index) => (
             <div className="page-skeleton__dashboard-line" key={index}>
-              <Bar width={45} height={45} round />
+              <Bar round />
               <div>
-                <Bar width="70%" />
-                <Bar width="90%" height={11} />
+                <Bar />
+                <Bar />
               </div>
             </div>
           ))}
         </div>
         <div className="page-skeleton__panel page-skeleton__chat-thread">
           <div className="page-skeleton__dashboard-line">
-            <Bar width={44} height={44} round />
+            <Bar round />
             <div>
-              <Bar width={150} />
-              <Bar width={90} height={11} />
+              <Bar />
+              <Bar />
             </div>
           </div>
           <div className="page-skeleton__chat-messages">
-            <Bar width="48%" height={65} />
-            <Bar width="35%" height={52} />
-            <Bar width="55%" height={70} />
+            <Bar />
+            <Bar />
+            <Bar />
           </div>
-          <Bar height={42} />
+          <Bar />
         </div>
       </div>
     </main>
@@ -296,24 +285,24 @@ function AgendaSkeleton() {
     >
       <div className="page-skeleton__agenda-layout">
         <div className="page-skeleton__agenda-top">
-          <Bar width="50%" height={80} />
-          <Bar width={200} height={42} />
-          <Bar width={200} height={42} />
+          <Bar />
+          <Bar />
+          <Bar />
         </div>
         <div className="page-skeleton__panel page-skeleton__calendar">
-          <Bar width={220} height={28} />
+          <Bar />
           <div className="page-skeleton__calendar-grid">
             {Array.from({ length: 15 }, (_, index) => (
-              <Bar height={70} key={index} />
+              <Bar key={index} />
             ))}
           </div>
         </div>
         <div className="page-skeleton__panel page-skeleton__upcoming">
-          <Bar width="80%" height={24} />
+          <Bar />
           {Array.from({ length: 4 }, (_, index) => (
             <div key={index}>
-              <Bar width="80%" />
-              <Bar width="60%" height={11} />
+              <Bar />
+              <Bar />
             </div>
           ))}
         </div>
@@ -332,17 +321,17 @@ function SuperAdminSkeleton() {
       role="status"
     >
       <aside className="page-skeleton__super-sidebar">
-        <Bar width="80%" height={38} />
+        <Bar />
       </aside>
       <section className="page-skeleton__super-content">
         <Intro action />
         <div className="page-skeleton__summary">
           {Array.from({ length: 3 }, (_, index) => (
             <div className="page-skeleton__summary-card" key={index}>
-              <Bar width={42} height={42} round />
+              <Bar round />
               <div>
-                <Bar width={110} />
-                <Bar width={45} height={22} />
+                <Bar />
+                <Bar />
               </div>
             </div>
           ))}
@@ -350,10 +339,10 @@ function SuperAdminSkeleton() {
         <div className="page-skeleton__panel page-skeleton__super-list">
           {Array.from({ length: 5 }, (_, index) => (
             <div className="page-skeleton__dashboard-line" key={index}>
-              <Bar width={54} height={54} round />
+              <Bar round />
               <div>
-                <Bar width="65%" height={20} />
-                <Bar width="42%" />
+                <Bar />
+                <Bar />
               </div>
             </div>
           ))}

@@ -8,7 +8,7 @@ import { useLocation } from "wouter";
 import "./Propiedades.css";
 
 export default function Propiedades() {
-  const [, navegar] = useLocation();
+  const [, setLocation] = useLocation();
   const [catalogos, setCatalogos] = useState({ tipos: [], estados: [], agentes: [], ubicaciones: [] });
   const [filtros, setFiltros] = useState({});
   const [cargandoCatalogos, setCargandoCatalogos] = useState(true);
@@ -127,7 +127,7 @@ export default function Propiedades() {
           </div>
         ) : propiedades.length ? propiedades.map((propiedad) => (
           <TarjetaPropiedadSimple key={propiedad.id} propiedad={propiedad} onEdit={abrirEdicion}
-            onDelete={setPendienteEliminar} onOpen={() => navegar("/propiedad/" + propiedad.id)} />
+            onDelete={setPendienteEliminar} onOpen={() => setLocation("/propiedad/" + propiedad.id)} />
         )) : <p className="propiedades__empty">No hay propiedades que coincidan con la búsqueda.</p>}
       </section>
 

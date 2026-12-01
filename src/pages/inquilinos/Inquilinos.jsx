@@ -1,4 +1,4 @@
-import { assetUrl } from "../../utils/assetUrl.js";
+import { assetUrl, avatarClass, initials } from "../../utils/index.js";
 import { useEffect, useState } from "react";
 import useListadoPaginado from "../../hooks/useListadoPaginado.js";
 import useTotalListado from "../../hooks/useTotalListado.js";
@@ -10,8 +10,6 @@ import InquilinoModal from "./InquilinoModal";
 import "./Inquilinos.css";
 import { api } from "../../services/api.js";
 
-import avatarClass from "../../utils/avatarClass";
-import initials from "../../utils/initials.js";
 
 const OPCIONES_ESTADO = [{ valor: "activo", etiqueta: "Activo" }, { valor: "inactivo", etiqueta: "Inactivo" }];
 const OPCIONES_VENCIMIENTO = [{ valor: "mes", etiqueta: "Este mes" }, { valor: "30dias", etiqueta: "Próximos 30 días" }];

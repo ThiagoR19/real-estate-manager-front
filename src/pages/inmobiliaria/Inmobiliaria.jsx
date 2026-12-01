@@ -2,8 +2,7 @@ import { useRef } from "react";
 import { cameraIcon, checkIcon, imageIcon, locationDotIcon, phoneIcon, plusIcon, userIcon } from "../../assets/icons";
 import { Boton } from "../../components";
 import useMiInmobiliaria, { FORMATOS_IMAGEN } from "../../hooks/useMiInmobiliaria";
-import initials from "../../utils/initials";
-import avatarClass from "../../utils/avatarClass";
+import { initials, avatarClass } from "../../utils/index.js";
 import "./Inmobiliaria.css";
 
 const CAMPOS = [

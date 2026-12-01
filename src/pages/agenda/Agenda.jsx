@@ -6,7 +6,7 @@ import { api } from "../../services/api.js";
 import useListadoPaginado from "../../hooks/useListadoPaginado.js";
 import EstadoListado from "../../components/paginacion/EstadoListado.jsx";
 import PaginacionServidor from "../../components/paginacion/PaginacionServidor.jsx";
-import { PERSONAL, ROLES, rolActual } from "../../utils/roles.js";
+import { PERSONAL, ROLES, rolActual } from "../../utils/index.js";
 import propertyImage from "/images (1).jpg";
 import "./Agenda.css";
 

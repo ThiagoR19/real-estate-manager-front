@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { registrarDescargador } from "../../utils/descargarArchivo.js";
+import { registrarDescargador } from "../../utils/index.js";
 
 const TIEMPO_LIBERAR = 1000;
 

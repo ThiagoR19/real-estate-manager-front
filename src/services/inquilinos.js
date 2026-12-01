@@ -1,6 +1,5 @@
 import { crearListadoPaginado } from "./listadoPaginado.js";
-import { request } from "../utils/request.js";
-import { descargarArchivo } from "../utils/descargarArchivo.js";
+import { request, descargarArchivo } from "../utils/index.js";
 
 export const inquilinos = crearListadoPaginado("/inquilinos", { filtrosPermitidos: ["idPropiedad", "estado", "contrato", "vencimiento"] });
 export const propiedadesConInquilinos = () => request("/inquilinos/propiedades").then(({ data }) => data);

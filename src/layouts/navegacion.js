@@ -1,5 +1,5 @@
 import { briefcaseIcon, buildingColumnsIcon, calendarIcon, chartColumnIcon, commentsIcon, fileLinesIcon, houseIcon, peopleIcon, walletIcon, userIcon } from "../assets/icons";
-import { PERSONAL, ROLES, TODOS_LOS_ROLES } from "../utils/roles.js";
+import { PERSONAL, ROLES, TODOS_LOS_ROLES } from "../utils/index.js";
 
 export function inicioDelRol(rol) {
   const numero = Number(rol);

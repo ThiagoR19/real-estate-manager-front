@@ -1,4 +1,4 @@
-import { descargarArchivo } from "../utils/descargarArchivo.js";
+import { descargarArchivo } from "../utils/index.js";
 import { crearListadoPaginado } from "./listadoPaginado.js";
 
 export const documentosContrato = crearListadoPaginado("/documentos", {

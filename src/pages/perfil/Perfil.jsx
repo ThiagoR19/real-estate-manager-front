@@ -1,13 +1,11 @@
 import useImagenPrivada from "../../hooks/useImagenPrivada.js";
-import { obtenerSesion, guardarSesion } from "../../utils/sesion.js";
+import { obtenerSesion, guardarSesion, initials, avatarClass } from "../../utils/index.js";
 import { memo, useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { addressCardIcon, cameraIcon, checkIcon, envelopeIcon, eyeIcon, eyeSlashIcon, locationDotIcon, lockIcon, phoneIcon, trashCanIcon, userIcon, infoToastIcon } from "../../assets/icons/index.js";
 import "./Perfil.css";
 import { Boton, mostrarAviso } from "../../components/index.js";
 import { api } from "../../services/api.js";
-import initials from "../../utils/initials.js";
-import avatarClass from "../../utils/avatarClass.js";
 
 const personalFields = [
   { id: "nombre", label: "Nombre", icon: userIcon },
@@ -103,7 +101,7 @@ export default function Perfil() {
   const [photoLoadError, setPhotoLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [cambios, setCambios] = useState(CAMBIOS_VACIOS);
-  const [, navigate] = useLocation();
+  const [, setLocation] = useLocation();
 
   const cambiarCampo = useCallback((id, valor) => {
     setCambios((actuales) => ({ ...actuales, [id]: valor }));
@@ -134,7 +132,7 @@ export default function Perfil() {
     setLoggingOut(true);
     try {
       await api.cerrarSesion();
-      navigate("/login");
+      setLocation("/login");
     } catch (error) {
       mostrarAviso({ tipo: "error", titulo: "No se pudo cerrar la sesión", mensaje: error.message });
       setLoggingOut(false);

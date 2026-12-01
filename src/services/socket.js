@@ -1,5 +1,4 @@
-import { obtenerSesion } from "../utils/sesion.js";
-import { apiBase } from "../utils/request.js";
+import { obtenerSesion, apiBase } from "../utils/index.js";
 import { io } from "socket.io-client";
 
 const servidor = /^https?:\/\//.test(apiBase) ? new URL(apiBase).origin : undefined;

@@ -59,6 +59,8 @@
 
 .acciones-entidad__menu {
   position: fixed;
+  top: var(--acciones-menu-y);
+  left: var(--acciones-menu-x);
   z-index: 120;
   width: 176px;
   max-width: calc(100vw - 16px);
@@ -69,6 +71,11 @@
   box-shadow: 0 3px 10px #17235e26;
   color: #17235e;
   font-family: "Inter", "Segoe UI", Arial, sans-serif;
+}
+
+.acciones-entidad__menu--arriba {
+  top: auto;
+  bottom: var(--acciones-menu-y);
 }
 
 .acciones-entidad__menu button {

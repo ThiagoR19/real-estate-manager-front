@@ -166,6 +166,7 @@
 }
 
 .Aviso__flecha {
+  --aviso-simbolo: url("../../assets/icons/angle-down-solid-full.svg");
   --aviso-color: currentColor;
   width: 10px;
   height: 10px;
@@ -192,6 +193,7 @@
 }
 
 .Aviso__x {
+  --aviso-simbolo: url("../../assets/icons/x-solid-full.svg");
   --aviso-color: var(--azulOsc);
   width: 15px;
   height: 15px;

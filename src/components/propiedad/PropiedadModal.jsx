@@ -1,4 +1,4 @@
-import { assetUrl } from "../../utils/assetUrl.js";
+import { assetUrl, bloquearScroll } from "../../utils/index.js";
 import { bathIcon, bedIcon, calendarIcon, carIcon, boltIcon, dropletIcon, fireFlameSimpleIcon, locationDotIcon, plusIcon, rulerCombinedIcon, userIcon, xIcon, } from "../../assets/icons";
 import useClosingTransition from "../../hooks/useClosingTransition.js";
 import { useEffect, useRef, useState } from "react";
@@ -82,14 +82,13 @@ export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onC
 
   useEffect(() => {
     if (!isOpen) return undefined;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const desbloquearScroll = bloquearScroll();
     const escape = (event) => {
       if (event.key === "Escape" && !guardando) close();
     };
     document.addEventListener("keydown", escape);
     return () => {
-      document.body.style.overflow = previous;
+      desbloquearScroll();
       document.removeEventListener("keydown", escape);
     };
   }, [isOpen, close, guardando]);

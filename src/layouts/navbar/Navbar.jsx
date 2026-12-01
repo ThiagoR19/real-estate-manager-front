@@ -1,19 +1,16 @@
 import useImagenPrivada from "../../hooks/useImagenPrivada.js";
-import { obtenerSesion } from "../../utils/sesion.js";
+import { obtenerSesion, NOMBRE_ROL, initials, avatarClass, bloquearScroll } from "../../utils/index.js";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { xIcon } from "../../assets/icons";
+import { cerrarIcono } from "../../assets/icons";
 import brandLogo from "../../assets/logoAGI.png";
 import { elementoActivo, menuPorRol } from "../navegacion";
-import { NOMBRE_ROL } from "../../utils/roles.js";
 import { api } from "../../services/api.js";
-import initials from "../../utils/initials.js";
-import avatarClass from "../../utils/avatarClass.js";
 import { mostrarAviso } from "../../components";
 import "./Navbar.css";
 
-function ElementoNavegacion({ item, pathname, onNavigate }) {
-  const active = elementoActivo(pathname, item.href);
+function ElementoNavegacion({ item, location, onNavigate }) {
+  const active = elementoActivo(location, item.href);
 
   return (
     <Link
@@ -29,7 +26,7 @@ function ElementoNavegacion({ item, pathname, onNavigate }) {
 }
 
 export default function Navbar({ menuOpen = false, onClose = () => {} }) {
-  const [pathname] = useLocation();
+  const [location] = useLocation();
   const [user, setUser] = useState(() => obtenerSesion()?.usuario);
   const [photoLoadError, setPhotoLoadError] = useState(false);
   const fotoPerfilUrl = useImagenPrivada(user?.urlFotoPerfil);
@@ -75,12 +72,7 @@ export default function Navbar({ menuOpen = false, onClose = () => {} }) {
 
   useEffect(() => {
     if (!rendered) return undefined;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
+    return bloquearScroll();
   }, [rendered]);
 
   useEffect(() => {
@@ -133,26 +125,26 @@ export default function Navbar({ menuOpen = false, onClose = () => {} }) {
             aria-label="Cerrar menú"
             onClick={onClose}
           >
-            <img src={xIcon} alt="" />
+            <img src={cerrarIcono} alt="" />
           </button>
         </div>
 
         <nav className="navbar__drawer-nav navbar__drawer-nav--desktop">
           {desktopItems.principales.map((item) => (
-            <ElementoNavegacion key={item.href} item={item} pathname={pathname} onNavigate={onClose} />
+            <ElementoNavegacion key={item.href} item={item} location={location} onNavigate={onClose} />
           ))}
           <span className="navbar__drawer-divider" aria-hidden="true" />
           {desktopItems.secundarios.map((item) => (
-            <ElementoNavegacion key={item.href} item={item} pathname={pathname} onNavigate={onClose} />
+            <ElementoNavegacion key={item.href} item={item} location={location} onNavigate={onClose} />
           ))}
         </nav>
         <nav className="navbar__drawer-nav navbar__drawer-nav--mobile">
           {mobileItems.principales.map((item) => (
-            <ElementoNavegacion key={item.href} item={item} pathname={pathname} onNavigate={onClose} />
+            <ElementoNavegacion key={item.href} item={item} location={location} onNavigate={onClose} />
           ))}
           <span className="navbar__drawer-divider" aria-hidden="true" />
           {mobileItems.secundarios.map((item) => (
-            <ElementoNavegacion key={item.href} item={item} pathname={pathname} onNavigate={onClose} />
+            <ElementoNavegacion key={item.href} item={item} location={location} onNavigate={onClose} />
           ))}
         </nav>
         <Link href="/perfil" className="navbar__drawer-account" onClick={onClose}>

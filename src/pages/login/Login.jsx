@@ -1,4 +1,4 @@
-import { guardarSesion } from "../../utils/sesion.js";
+import { guardarSesion } from "../../utils/index.js";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Skeleton, PanelImagen, CampoTexto, BotonPrincipal, TextoLegal, AccesoGoogle, mostrarAviso } from "../../components";
@@ -9,7 +9,7 @@ import { api } from "../../services/api.js";
 import "./Login.css";
 
 export default function Login() {
-  const [, navigate] = useLocation();
+  const [, setLocation] = useLocation();
   const [submitState, setSubmitState] = useState("inactivo");
   const [googleCredential, setGoogleCredential] = useState("");
   const [cuentasGoogle, setCuentasGoogle] = useState([]);
@@ -36,7 +36,7 @@ export default function Login() {
       }
       guardarSesion(session);
       setSubmitState("listo");
-      navigate(inicioDelRol(Number(session.usuario?.rol)), { replace: true });
+      setLocation(inicioDelRol(Number(session.usuario?.rol)), { replace: true });
     } catch (error) {
       mostrarAviso({ tipo: "error", titulo: "No se pudo iniciar sesión", mensaje: error.message });
       setSubmitState("inactivo");
@@ -48,7 +48,7 @@ export default function Login() {
     try {
       const session = await api.login(credenciales.usuario.trim(), credenciales.password, idUsuario);
       guardarSesion(session);
-      navigate(inicioDelRol(Number(session.usuario?.rol)), { replace: true });
+      setLocation(inicioDelRol(Number(session.usuario?.rol)), { replace: true });
     } catch (error) {
       mostrarAviso({ tipo: "error", titulo: "No se pudo iniciar sesión", mensaje: error.message });
       setSubmitState("inactivo");
@@ -64,11 +64,11 @@ export default function Login() {
         return;
       }
       guardarSesion(result);
-      navigate(inicioDelRol(Number(result.usuario?.rol)), { replace: true });
+      setLocation(inicioDelRol(Number(result.usuario?.rol)), { replace: true });
     } catch (error) {
       mostrarAviso({ tipo: "error", titulo: "No se pudo iniciar sesión con Google", mensaje: error.message });
     }
-  }, [navigate]);
+  }, [setLocation]);
 
   return (
     <Skeleton as="main" className="login">

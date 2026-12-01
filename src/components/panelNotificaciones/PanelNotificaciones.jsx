@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Notificacion from "./Notificacion";
-import { ROLES } from "../../utils/roles.js";
+import { ROLES } from "../../utils/index.js";
 
 import { campanaIcono, cerrarIcono } from "../../assets/icons";
 import "./PanelNotificaciones.css";

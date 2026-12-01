@@ -38,7 +38,7 @@ export default function Indec() {
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(String(currentYear));
   const [records, setRecords] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
   const yearOptions = Array.from(
@@ -61,7 +61,7 @@ export default function Indec() {
     }
 
     setError("");
-    setLoading(true);
+    setCargando(true);
 
     try {
       await api.crearIndec({ anio, mes, porcentaje });
@@ -80,7 +80,7 @@ export default function Indec() {
       setError(requestError.message);
       mostrarAviso({ tipo: "error", titulo: "No se pudo guardar el porcentaje", mensaje: requestError.message });
     } finally {
-      setLoading(false);
+      setCargando(false);
     }
   }
 
@@ -99,7 +99,7 @@ export default function Indec() {
         }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setCargando(false);
       });
 
     return () => {
@@ -107,7 +107,7 @@ export default function Indec() {
     };
   }, [year]);
 
-  if (loading) return <PageSkeleton variant="indec" />;
+  if (cargando) return <PageSkeleton variant="indec" />;
 
   return (
     <main id="indec">
@@ -134,7 +134,7 @@ export default function Indec() {
               onChange={(event) => {
                 setRecords([]);
                 setError("");
-                setLoading(true);
+                setCargando(true);
                 setYear(event.target.value);
               }}
             >

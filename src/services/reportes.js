@@ -1,4 +1,4 @@
-import { request } from "../utils/request.js";
+import { request } from "../utils/index.js";
 
 export const catalogosReportes = () => request("/reportes/catalogos").then(({ data }) => data);
 export const crearReporte = (body) => request("/reportes", { method: "POST", body }).then(({ data }) => data);
