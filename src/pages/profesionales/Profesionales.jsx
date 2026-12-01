@@ -12,11 +12,10 @@ import { ROLES, tieneRol } from "../../utils/roles.js";
 import avatarClass from "../../utils/avatarClass.js";
 
 export default function Profesionales() {
-  const [busqueda, setBusqueda] = useState("");
   const [profesion, setProfesion] = useState();
   const [opcionesProfesion, setOpcionesProfesion] = useState([]);
   const [version, setVersion] = useState(0);
-  const listado = useListadoPaginado(api.profesionales, { busqueda, filtros: { profesion }, version });
+  const listado = useListadoPaginado(api.profesionales, { filtros: { profesion }, version });
   const profesionales = listado.datos;
   const recargarTodo = () => setVersion((actual) => actual + 1);
 
@@ -105,8 +104,6 @@ export default function Profesionales() {
         </div>
 
         <div className="profesionales__toolbar">
-          <input type="search" value={busqueda} maxLength={255} aria-label="Buscar profesionales"
-            placeholder="Buscar profesional o profesión..." onChange={(evento) => setBusqueda(evento.target.value)} />
           <FiltroListado etiqueta="Tipo" todos="Todos los tipos" opciones={opcionesProfesion} icono={peopleIcon} prefijo="profesionales"
             valor={profesion} alCambiar={setProfesion}
             chevronClassName="profesionales__filter-arrow" optionsClassName="profesionales__filter-options" />
