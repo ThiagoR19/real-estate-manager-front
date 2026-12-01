@@ -8,7 +8,7 @@ export default function useImagenPrivada(ruta) {
   const [imagen, setImagen] = useState(null);
 
   useEffect(() => {
-    if (!token || !/^\/uploads\/(perfiles|reportes)\/[^/?#\\]+$/.test(ruta ?? "")) return;
+    if (!token || !/^\/api\/(?:perfil\/foto|reportes\/imagenes)\/[^/?#\\]+$/.test(ruta ?? "")) return;
 
     const controller = new AbortController();
     let src;

@@ -113,7 +113,7 @@ function TarjetaReportes({ reportes }) {
         {reportes.items.map((reporte) => (
           <Link className="dashboard-agente__report-item" href="/reportes-agente" key={reporte.id}>
             <ImagenPrivada
-              ruta={reporte.imagen ? `/uploads/reportes/${reporte.imagen}` : null}
+              ruta={reporte.urlImagen}
               alt=""
               alternativa={<img src={fotoPorDefecto} alt="" />}
             />
