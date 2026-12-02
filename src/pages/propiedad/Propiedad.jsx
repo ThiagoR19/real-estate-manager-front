@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { bathIcon, bedIcon, calendarIcon, cameraIcon, clockIcon, houseIcon, locationDotIcon, rulerCombinedIcon, userIcon } from "../../assets/icons";
 import { PropiedadModal, AccionesPropiedad, ConfirmarEliminacionModal, mostrarAviso } from "../../components";
-import PageSkeleton from "../../components/skeleton/PageSkeleton";
+import Skeleton from "../../components/skeleton/Skeleton";
 import houseImage from "/images (1).jpg";
 import { api } from "../../services/api.js";
 import "./Propiedad.css";
@@ -127,7 +127,7 @@ export default function Propiedad() {
     }
   }
 
-  if (cargando) return <PageSkeleton variant="property" />;
+  if (cargando) return <Skeleton variant="property" />;
   if (!datosPropiedad)
     return (
       <main id="propiedad">

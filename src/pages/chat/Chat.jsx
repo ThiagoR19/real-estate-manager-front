@@ -9,7 +9,7 @@ import {
 import SelectDesplegable from "../../components/select/SelectDesplegable";
 import { mostrarAviso } from "../../components";
 import { api } from "../../services/api.js";
-import PageSkeleton from "../../components/skeleton/PageSkeleton";
+import Skeleton from "../../components/skeleton/Skeleton";
 import { obtenerSesion } from "../../utils/index.js";
 import { obtenerSocket } from "../../services/socket.js";
 import "./Chat.css";
@@ -225,7 +225,7 @@ export default function Chat() {
     }
   }
 
-  if (cargando) return <PageSkeleton variant="chat" />;
+  if (cargando) return <Skeleton variant="chat" />;
 
   return (
     <main id="chat" className="chat-page">

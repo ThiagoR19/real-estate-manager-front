@@ -5,7 +5,7 @@ import { calendarIcon, plusIconWhite, toolboxIcon, userIcon } from "../../assets
 import { TarjetaActividad, TarjetaRendimiento, mostrarAviso } from "../../components";
 import ImagenPrivada from "../../components/ImagenPrivada.jsx";
 import { api } from "../../services/api";
-import PageSkeleton from "../../components/skeleton/PageSkeleton";
+import Skeleton from "../../components/skeleton/Skeleton";
 import fotoPorDefecto from "/images (1).jpg";
 import "./DashboardAgente.css";
 
@@ -174,7 +174,7 @@ export default function DashboardAgente() {
   }, []);
 
   if (error) return null;
-  if (!datos) return <PageSkeleton variant="dashboard" title="agente" />;
+  if (!datos) return <Skeleton variant="dashboard" title="agente" />;
 
   return (
     <main id="dashboard-agente">

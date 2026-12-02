@@ -2,7 +2,7 @@ import ImagenPrivada from "../../components/ImagenPrivada.jsx";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { api } from "../../services/api";
-import PageSkeleton from "../../components/skeleton/PageSkeleton";
+import Skeleton from "../../components/skeleton/Skeleton";
 
 import { TarjetaActividad, TarjetaRendimiento } from "../../components";
 import { initials, avatarClass as avatar } from "../../utils/index.js";
@@ -90,7 +90,7 @@ export default function Dashboard() {
     return () => { activo = false; };
   }, []);
   if (error) return <main className="dashboard-page"><p role="alert">{error}</p></main>;
-  if (cargando) return <PageSkeleton variant="dashboard" title="administrador" />;
+  if (cargando) return <Skeleton variant="dashboard" title="administrador" />;
 
   return (
     <main className="dashboard-page">

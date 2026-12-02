@@ -1,13 +1,13 @@
 import { briefcaseIcon, buildingColumnsIcon, calendarIcon, chartColumnIcon, commentsIcon, fileLinesIcon, houseIcon, peopleIcon, walletIcon, userIcon } from "../assets/icons";
 import { PERSONAL, ROLES, TODOS_LOS_ROLES } from "../utils/index.js";
 
+const SIN_SUPERADMIN = [ROLES.ADMIN, ROLES.AGENTE, ROLES.PROPIETARIO, ROLES.INQUILINO];
+
 export function inicioDelRol(rol) {
   const numero = Number(rol);
   if (numero === ROLES.SUPERADMIN) return "/super-admin";
-  return TODOS_LOS_ROLES.includes(numero) ? "/dashboard" : "/inicio";
+  return SIN_SUPERADMIN.includes(numero) ? "/dashboard" : "/inicio";
 }
-
-const SIN_SUPERADMIN = [ROLES.ADMIN, ROLES.AGENTE, ROLES.PROPIETARIO, ROLES.INQUILINO];
 
 export const elementosMenu = [
   { href: "/dashboard", etiqueta: "Dashboard", icono: chartColumnIcon, roles: SIN_SUPERADMIN, grupo: "principal", movil: "principal" },

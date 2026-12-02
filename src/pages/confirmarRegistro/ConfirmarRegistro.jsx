@@ -10,14 +10,16 @@ export default function ConfirmarRegistro() {
   const [, setLocation] = useLocation();
   const [status, setStatus] = useState("inactivo");
   const [error, setError] = useState("");
+
   const [dniIngresado, setDniIngresado] = useState("");
+
   const codigo = new URLSearchParams(window.location.search).get("codigo") || "";
 
   async function enviarFormulario(event) {
     event.preventDefault();
     if (!/^[a-f0-9]{64}$/i.test(codigo)) return;
     const dni = dniIngresado.replace(/\D/g, "");
-    if (!/^\d{7,8}$/.test(dni)) {
+    if (dni.length < 7 || dni.length > 8) {
       setError("Ingresá un DNI válido de 7 u 8 números.");
       return;
     }
@@ -36,7 +38,7 @@ export default function ConfirmarRegistro() {
   }
 
   return (
-    <Skeleton as="main" className="confirmar-registro">
+    <Skeleton variant="content" as="main" className="confirmar-registro">
       <PanelImagen conMarca className="confirmar-registro__background" />
       <section className="confirmar-registro__card" aria-labelledby="confirmar-registro-title">
         <form className="confirmar-registro__form" onSubmit={enviarFormulario}>

@@ -8,16 +8,6 @@ import { api } from "../../services/api";
 
 const CANTIDAD_DESTACADAS = 8;
 
-const TARJETAS_RELLENO = Array.from({ length: 4 }, (_, indice) => ({
-  id: `relleno-${indice}`,
-  titulo: "Propiedad destacada",
-  direccion: "Dirección de la propiedad",
-  dormitorios: "-",
-  banos: "-",
-  superficie: "-",
-  operacion: "Venta",
-}));
-
 export default function Inicio({ cargando: cargandoInmobiliaria, datos, navegacion }) {
   const [cargandoPropiedades, setCargandoPropiedades] = useState(true);
   const [propiedades, setPropiedades] = useState([]);
@@ -40,7 +30,7 @@ export default function Inicio({ cargando: cargandoInmobiliaria, datos, navegaci
   useEffect(() => cargar(), [cargar]);
 
   return (
-    <Skeleton cargando={cargando}>
+    <Skeleton variant="content" cargando={cargando}>
       <section
         className="Inicio"
         data-sk-fondo
@@ -74,7 +64,7 @@ export default function Inicio({ cargando: cargandoInmobiliaria, datos, navegaci
 
           {cargando || propiedades.length ? (
             <div className="Propiedades__lista">
-              {(cargando ? TARJETAS_RELLENO : propiedades).map((propiedad) => (
+              {cargando ? <Skeleton variant="featured-properties" tarjeta={TarjetaPropiedad} /> : propiedades.map((propiedad) => (
                 <TarjetaPropiedad key={propiedad.id} propiedad={propiedad} />
               ))}
             </div>

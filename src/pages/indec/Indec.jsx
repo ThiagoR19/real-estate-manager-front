@@ -4,7 +4,7 @@ import { Boton, mostrarAviso } from "../../components";
 import AumentoModal from "./AumentoModal";
 import "./Indec.css";
 import { api } from "../../services/api";
-import PageSkeleton from "../../components/skeleton/PageSkeleton";
+import Skeleton from "../../components/skeleton/Skeleton";
 
 const monthNames = [
   "Enero",
@@ -107,7 +107,7 @@ export default function Indec() {
     };
   }, [year]);
 
-  if (cargando) return <PageSkeleton variant="indec" />;
+  if (cargando) return <Skeleton variant="indec" />;
 
   return (
     <main id="indec">

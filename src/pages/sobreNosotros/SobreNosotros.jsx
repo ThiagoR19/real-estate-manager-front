@@ -5,7 +5,7 @@ import "./SobreNosotros.css";
 
 export default function SobreNosotros({ datos, cargando, navegacion }) {
   return (
-    <Skeleton className="Nosotros" cargando={cargando}>
+    <Skeleton variant="content" className="Nosotros" cargando={cargando}>
       <section className="Portada" data-sk-fondo style={datos?.urlBanner != null ? { "--portada-imagen": `url("${datos.urlBanner}")` } : undefined}>
         {navegacion}
         <div className="Portada__contenido">

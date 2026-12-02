@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "wouter";
 import { TarjetaPropiedadSimple, Paginacion, Skeleton, mostrarAviso } from "../../components";
-import { PublicPropertiesSkeleton, PublicSkeletonBar } from "../../components/skeleton/PublicSkeletons";
 import { api } from "../../services/api";
 import { optionsIcon } from "../../assets/icons";
 import { bloquearScroll } from "../../utils/index.js";
@@ -127,11 +126,7 @@ function BarraLateralFiltros({ params, cambiarFiltros, tipos, cargandoTipos, ope
 
       <fieldset>
         <legend>Tipo de propiedad</legend>
-        {cargandoTipos && (
-          <div className="public-loading__filters" role="status" aria-label="Cargando tipos de propiedad">
-            {Array.from({ length: 4 }, (_, index) => <PublicSkeletonBar key={index} />)}
-          </div>
-        )}
+        {cargandoTipos && <Skeleton variant="public-filters" />}
         {tipos.map((tipo) => (
           <label className="propiedades-publicas__checkbox" key={tipo}>
             <input
@@ -278,7 +273,7 @@ export default function PropiedadesPublicas() {
               <h1 id="propiedades-publicas-title">
                 Propiedades en {operation === "buy" ? "venta" : "alquiler"}
               </h1>
-              {cargando ? <PublicSkeletonBar className="public-loading__result-count" /> : <span>{total} propiedades encontradas</span>}
+              {cargando ? <Skeleton variant="public-result-count" /> : <span>{total} propiedades encontradas</span>}
             </div>
             <label>
               Ordenar por:
@@ -316,8 +311,8 @@ export default function PropiedadesPublicas() {
             <p className="propiedades-publicas__vacio">No encontramos propiedades con esos filtros.</p>
           )}
 
-          {cargando ? <PublicPropertiesSkeleton /> : (
-            <Skeleton key={busqueda} className="propiedades-publicas__grid">
+          {cargando ? <Skeleton variant="public-properties" /> : (
+            <Skeleton variant="content" key={busqueda} className="propiedades-publicas__grid">
               {resultado.propiedades.map((property) => (
                 <TarjetaPropiedadSimple key={property.id} propiedad={property} variant="public" />
               ))}

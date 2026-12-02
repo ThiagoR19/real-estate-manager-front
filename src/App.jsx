@@ -15,7 +15,7 @@ let yaSeHizo = false;
 
 const validar = ["/", "/propiedades-publicas", "/propiedad-publica", "/sobre-nosotros", "/inicio"]
 const RUTAS_LANDING = /^\/(inicio|sobre-nosotros|propiedades-publicas|propiedad-publica)?\/?$/
-  
+
 const dashboardsPorRol = {
   [ROLES.ADMIN]: Dashboard,
   [ROLES.AGENTE]: DashboardAgente,
@@ -24,12 +24,8 @@ const dashboardsPorRol = {
 };
 
 function DashboardPorRol() {
-  const rol = rolActual();
-  if (rol === ROLES.SUPERADMIN) return <Redirect to="/super-admin" replace />;
-
-  const DashboardDelRol = dashboardsPorRol[rol];
+  const DashboardDelRol = dashboardsPorRol[rolActual()];
   if (!DashboardDelRol) return <Redirect to="/login" replace />;
-
   return <DashboardDelRol />;
 }
 

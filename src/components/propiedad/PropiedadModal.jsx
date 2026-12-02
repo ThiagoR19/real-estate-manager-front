@@ -1,84 +1,27 @@
-import { assetUrl, bloquearScroll } from "../../utils/index.js";
-import { bathIcon, bedIcon, calendarIcon, carIcon, boltIcon, dropletIcon, fireFlameSimpleIcon, locationDotIcon, plusIcon, rulerCombinedIcon, userIcon, xIcon, } from "../../assets/icons";
-import useClosingTransition from "../../hooks/useClosingTransition.js";
-import { useEffect, useRef, useState } from "react";
-import { Boton, mostrarAviso } from "../index";
-import { api } from "../../services/api.js";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { bloquearScroll } from "../../utils/index.js";
+import useClosingTransition from "../../hooks/useClosingTransition.js";
+import { api } from "../../services/api.js";
+import Boton from "../boton/Boton.jsx";
 import HistorialContratos from "./contratos/HistorialContratos.jsx";
 import GestionContrato from "./contratos/GestionContrato.jsx";
+import FormularioPropiedad from "./formulario/FormularioPropiedad.jsx";
+import useFormularioPropiedad from "./formulario/useFormularioPropiedad.js";
+
 import "./PropiedadModal.css";
 import "./contratos/Contratos.css";
 
-function prepararDatosPropiedad(formulario) {
-  return {
-    nombre: formulario.nombre.trim(),
-    idTipo: Number(formulario.idTipo),
-    idEstadoComercial: Number(formulario.idEstadoComercial),
-    idAgente: formulario.idAgente ? Number(formulario.idAgente) : null,
-    idPropietario: formulario.idPropietario ? Number(formulario.idPropietario) : null,
-    servicios: formulario.servicios,
-    descripcion: formulario.descripcion.trim() || null,
-    ubicacion: formulario.ubicacion.trim() || null,
-    habitaciones: Number(formulario.habitaciones),
-    banos: Number(formulario.banos),
-    tamano: Number(formulario.tamano) > 0 ? Number(formulario.tamano) : null,
-    antiguedad: Number(formulario.antiguedad),
-    precio: formulario.precio === "" ? null : Number(formulario.precio),
-    moneda: formulario.moneda,
-    publicada: formulario.publicada,
-  };
-}
-
-function formularioInicial(propiedad, catalogos) {
-  return {
-    nombre: propiedad?.nombre || "",
-    idTipo: propiedad?.idTipo || catalogos.tipos[0]?.id || "",
-    idEstadoComercial: propiedad?.idEstadoComercial || catalogos.estados[0]?.id || "",
-    idAgente: propiedad?.idAgente || "",
-    idPropietario: propiedad?.idPropietario || "",
-    servicios: propiedad?.servicios || [],
-    tituloDocumento: "",
-    descripcion: propiedad?.descripcion || "",
-    ubicacion: propiedad?.ubicacion || "",
-    antiguedad: propiedad?.antiguedad ?? 0,
-    habitaciones: propiedad?.habitaciones ?? 0,
-    banos: propiedad?.banos ?? 0,
-    tamano: propiedad?.tamano ?? "",
-    precio: propiedad?.precio ?? "",
-    moneda: propiedad?.moneda || "ARS",
-    publicada: Boolean(propiedad?.publicada),
-    fotos: (propiedad?.imagenes || []).map((imagen) => ({
-      ...imagen,
-      src: assetUrl(imagen.url),
-      alt: `Foto de ${propiedad.nombre}`,
-    })),
-    documentos: (propiedad?.documentos || []).map((documento) => ({
-      ...documento,
-      nombreArchivo: documento.nombreArchivo,
-      titulo: documento.titulo || documento.nombreArchivo,
-    })),
-  };
-}
-
-function Campo({ label, children, className = "" }) {
-  return (
-    <label className={`propiedad-modal__field ${className}`}>
-      <span className="propiedad-modal__label">{label}</span>
-      {children}
-    </label>
-  );
-}
-
 export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onClose, onSubmit }) {
-  const [formulario, setFormulario] = useState(() => formularioInicial(propiedad, catalogos));
-  const [section, setSection] = useState("information");
+  const [seccion, setSeccion] = useState("information");
   const [versionContratos, setVersionContratos] = useState(0);
-  const [guardando, setGuardando] = useState(false);
   const { isClosing, close } = useClosingTransition(onClose);
-  const photoInput = useRef(null);
-  const documentInput = useRef(null);
-  const objectUrls = useRef([]);
+  const {formulario, guardando, acciones, enviarFormulario, actualizarEstadoComercial} = useFormularioPropiedad({
+    propiedad,
+    catalogos,
+    onSubmit,
+    alDetectarDocumentoSinTitulo: () => setSeccion("document"),
+  });
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -93,170 +36,21 @@ export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onC
     };
   }, [isOpen, close, guardando]);
 
-  useEffect(() => {
-    const urls = objectUrls.current;
-    return () => {
-      for (const url of urls) {
-        URL.revokeObjectURL(url);
-      }
-    };
-  }, []);
   if (!isOpen) return null;
-
-  function actualizarCampo(event) {
-    const { name: nombre, value, type, checked } = event.target;
-    const valor = type === "checkbox" ? checked : value;
-
-    setFormulario((actual) => ({ ...actual, [nombre]: valor }));
-  }
 
   async function contratoCambiado() {
     setVersionContratos((actual) => actual + 1);
     if (!propiedad) return;
     try {
       const actualizada = await api.propiedad(propiedad.id);
-      setFormulario((actual) => ({ ...actual, idEstadoComercial: actualizada.idEstadoComercial }));
+      actualizarEstadoComercial(actualizada.idEstadoComercial);
     } catch (error) {
       console.error(error);
     }
   }
 
-  function alternarServicio(id) {
-    setFormulario((actual) => {
-      let servicios;
-
-      if (actual.servicios.includes(id)) {
-        servicios = actual.servicios.filter((idServicio) => idServicio !== id);
-      } else {
-        servicios = [...actual.servicios, id];
-      }
-
-      return { ...actual, servicios };
-    });
-  }
-
-  function agregarFotos(event) {
-    const archivos = Array.from(event.target.files || []);
-    const fotos = archivos.map((archivo) => {
-      const src = URL.createObjectURL(archivo);
-      objectUrls.current.push(src);
-      return { archivo, src, alt: archivo.name };
-    });
-
-    setFormulario((actual) => ({ ...actual, fotos: [...actual.fotos, ...fotos] }));
-    event.target.value = "";
-  }
-
-  function agregarDocumentos(event) {
-    const archivos = Array.from(event.target.files || []);
-    const documentos = archivos.map((archivo) => ({
-      archivo,
-      nombreArchivo: archivo.name,
-      titulo: formulario.tituloDocumento.trim() || archivo.name.replace(/\.pdf$/i, ""),
-    }));
-
-    setFormulario((actual) => ({
-      ...actual,
-      tituloDocumento: "",
-      documentos: [...actual.documentos, ...documentos],
-    }));
-    event.target.value = "";
-  }
-
-  function quitarFoto(indice) {
-    setFormulario((actual) => ({
-      ...actual,
-      fotos: actual.fotos.filter((_, i) => i !== indice),
-    }));
-  }
-
-  function quitarDocumento(indice) {
-    setFormulario((actual) => ({ ...actual, documentos: actual.documentos.filter((_, i) => i !== indice) }));
-  }
-
-  function validarFormulario() {
-    const documentoSinTitulo = formulario.documentos.some((documento) => !documento.titulo.trim());
-    if (documentoSinTitulo) {
-      setSection("document");
-      mostrarAviso({ tipo: "error", titulo: "Falta un nombre", mensaje: "Cada documento debe tener un nombre." });
-      return false;
-    }
-
-    return true;
-  }
-
-  async function subirArchivosNuevos(idPropiedad) {
-    const fotos = formulario.fotos.filter((foto) => foto.archivo).map((foto) => foto.archivo);
-    const documentos = formulario.documentos.filter((documento) => documento.archivo);
-
-    for (let i = 0; i < fotos.length; i += 10) {
-      const lote = fotos.slice(i, i + 10);
-      await api.subirArchivosPropiedad(idPropiedad, "imagenes", lote);
-    }
-
-    for (const documento of documentos) {
-      await api.subirArchivosPropiedad(idPropiedad, "documentos", [documento.archivo], documento.titulo.trim());
-    }
-  }
-
-  async function eliminarArchivosQuitados(idPropiedad) {
-    if (!propiedad) return;
-
-    const idsFotosConservadas = new Set(formulario.fotos.map((foto) => foto.id));
-    const idsDocumentosConservados = new Set(formulario.documentos.map((documento) => documento.id));
-
-    for (const foto of propiedad.imagenes || []) {
-      if (!idsFotosConservadas.has(foto.id)) {
-        await api.eliminarArchivoPropiedad(idPropiedad, "imagenes", foto.id);
-      }
-    }
-
-    for (const documento of propiedad.documentos || []) {
-      if (!idsDocumentosConservados.has(documento.id)) {
-        await api.eliminarArchivoPropiedad(idPropiedad, "documentos", documento.id);
-      }
-    }
-  }
-
-  async function enviarFormulario(event) {
-    event.preventDefault();
-    if (!validarFormulario()) return;
-
-    setGuardando(true);
-    let propiedadGuardada;
-
-    try {
-      const datos = prepararDatosPropiedad(formulario);
-      if (propiedad) {
-        propiedadGuardada = await api.actualizarPropiedad(propiedad.id, datos);
-      } else {
-        propiedadGuardada = await api.crearPropiedad(datos);
-      }
-
-      await subirArchivosNuevos(propiedadGuardada.id);
-      await eliminarArchivosQuitados(propiedadGuardada.id);
-
-      const propiedadActualizada = await api.obtenerPropiedad(propiedadGuardada.id);
-      await onSubmit(propiedadActualizada);
-    } catch (error) {
-      if (propiedadGuardada) {
-        let propiedadActualizada = propiedadGuardada;
-        try {
-          propiedadActualizada = await api.obtenerPropiedad(propiedadGuardada.id);
-        } catch (errorRecarga) {
-          console.error(errorRecarga);
-        }
-        await onSubmit(propiedadActualizada, error.message);
-      } else {
-        mostrarAviso({
-          tipo: "error",
-          titulo: propiedad ? "No se pudo actualizar la propiedad" : "No se pudo crear la propiedad",
-          mensaje: error.message,
-        });
-      }
-    } finally {
-      setGuardando(false);
-    }
+  function cerrarAlPulsarFondo(event) {
+    if (event.target === event.currentTarget && !guardando) close();
   }
 
   return createPortal(
@@ -265,7 +59,7 @@ export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onC
       aria-hidden={isClosing}
       inert={isClosing}
       role="presentation"
-      onMouseDown={(event) => { if (event.target === event.currentTarget && !guardando) close(); }}
+      onMouseDown={cerrarAlPulsarFondo}
     >
       <section
         className={`propiedad-modal${isClosing ? " is-closing" : ""}`}
@@ -289,9 +83,9 @@ export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onC
             <Boton
               type="button"
               role="tab"
-              aria-selected={section === "information"}
-              className={section === "information" ? "is-active" : ""}
-              onClick={() => setSection("information")}
+              aria-selected={seccion === "information"}
+              className={seccion === "information" ? "is-active" : ""}
+              onClick={() => setSeccion("information")}
             >
               Información
             </Boton>
@@ -300,305 +94,30 @@ export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onC
                 key={clave}
                 type="button"
                 role="tab"
-                aria-selected={section === clave}
-                className={section === clave ? "is-active" : ""}
+                aria-selected={seccion === clave}
+                className={seccion === clave ? "is-active" : ""}
                 disabled={!propiedad || guardando}
                 title={propiedad ? undefined : "Guardá la propiedad para gestionar sus contratos"}
-                onClick={() => setSection(clave)}
+                onClick={() => setSeccion(clave)}
               >
                 {texto}
               </Boton>
             ))}
           </div>
         </header>
-        {section === "information" ? (
-        <form onSubmit={enviarFormulario}>
-            <div className="propiedad-modal__information" role="tabpanel" aria-label="Información">
-              <div className="propiedad-modal__column propiedad-modal__column--main">
-                <section className="propiedad-modal__card propiedad-modal__card--main">
-                  <div className="propiedad-modal__card-heading">
-                    <span>1</span>
-                    <h3>Datos principales</h3>
-                  </div>
-                  <div className="propiedad-modal__card-body propiedad-modal__main-fields">
-                    <Campo label="Nombre">
-                      <input
-                        className="propiedad-modal__plain-input"
-                        name="nombre"
-                        value={formulario.nombre}
-                        onChange={actualizarCampo}
-                        placeholder="Nombre de la propiedad"
-                      />
-                    </Campo>
-                    <Campo label="Tipo">
-                      <select
-                        className="propiedad-modal__plain-input"
-                        name="idTipo"
-                        value={formulario.idTipo}
-                        onChange={actualizarCampo}
-                      >
-                        {catalogos.tipos.map((type) => (
-                          <option key={type.id} value={type.id}>
-                            {type.nombre}
-                          </option>
-                        ))}
-                      </select>
-                    </Campo>
-                    <Campo label="Descripción" className="propiedad-modal__field--full">
-                      <div className="propiedad-modal__textarea-wrap">
-                        <textarea
-                          name="descripcion"
-                          value={formulario.descripcion}
-                          onChange={actualizarCampo}
-                          placeholder="Descripción de la propiedad"
-                        />
-                        <span>{formulario.descripcion.length}</span>
-                      </div>
-                    </Campo>
-                    <Campo label="Ubicación">
-                      <span className="propiedad-modal__input-wrap">
-                        <img src={locationDotIcon} alt="" />
-                        <input name="ubicacion" value={formulario.ubicacion} onChange={actualizarCampo} placeholder="Ubicación de la propiedad" />
-                      </span>
-                    </Campo>
-                    <Campo label="Dueño / Propietario">
-                      <span className="propiedad-modal__input-wrap">
-                        <img src={userIcon} alt="" />
-                        <select name="idPropietario" value={formulario.idPropietario} onChange={actualizarCampo} aria-label="Dueño o propietario">
-                          <option value="">Sin asignar</option>
-                          {(catalogos.propietarios || []).map((propietario) => (
-                            <option key={propietario.id} value={propietario.id}>{propietario.nombre}</option>
-                          ))}
-                        </select>
-                      </span>
-                    </Campo>
-                    <Campo label="Agente">
-                      <select
-                        className="propiedad-modal__plain-input"
-                        name="idAgente"
-                        value={formulario.idAgente}
-                        onChange={actualizarCampo}
-                      >
-                        <option value="">Sin asignar</option>
-                        {catalogos.agentes.map((agente) => (
-                          <option key={agente.id} value={agente.id}>
-                            {agente.nombre}
-                          </option>
-                        ))}
-                      </select>
-                    </Campo>
-                  </div>
-                </section>
-                <section className="propiedad-modal__card propiedad-modal__card--photos">
-                  <div className="propiedad-modal__card-heading">
-                    <span>4</span>
-                    <h3>Fotos de la propiedad</h3>
-                  </div>
-                  <div className="propiedad-modal__photos-body">
-                    <div className="propiedad-modal__photos-list">
-                      {formulario.fotos.map((foto, index) => (
-                        <figure className="propiedad-modal__photo" key={foto.id || foto.src}>
-                          <img src={foto.src} alt={foto.alt} />
-                          <button
-                            type="button"
-                            aria-label={`Quitar foto ${index + 1}`}
-                            onClick={() => quitarFoto(index)}
-                          >
-                            ×
-                          </button>
-                        </figure>
-                      ))}
-                      <button
-                        className="propiedad-modal__add-photo"
-                        type="button"
-                        onClick={() => photoInput.current?.click()}
-                      >
-                        <img src={plusIcon} alt="" />
-                        <span>Agregar fotos</span>
-                      </button>
-                    </div>
-                    <input
-                      ref={photoInput}
-                      className="propiedad-modal__hidden-input"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      multiple
-                      onChange={agregarFotos}
-                    />
-                  </div>
-                </section>
-              </div>
-              <div className="propiedad-modal__column propiedad-modal__column--side">
-                <section className="propiedad-modal__card propiedad-modal__card--features">
-                  <div className="propiedad-modal__card-heading">
-                    <span>2</span>
-                    <h3>Características</h3>
-                  </div>
-                  <div className="propiedad-modal__card-body propiedad-modal__feature-grid">
-                    {[
-                      ["Antigüedad", "antiguedad", calendarIcon],
-                      ["Habitaciones", "habitaciones", bedIcon],
-                      ["Superficie (m²)", "tamano", rulerCombinedIcon],
-                      ["Baños", "banos", bathIcon],
-                    ].map(([label, nombre, icon]) => (
-                      <Campo label={label} key={nombre}>
-                        <span className="propiedad-modal__input-wrap propiedad-modal__input-wrap--counter">
-                          <img src={icon} alt="" />
-                          <input
-                            type="number"
-                            min="0"
-                            step={nombre === "tamano" ? "0.01" : "1"}
-                            name={nombre}
-                            value={formulario[nombre]}
-                            placeholder={nombre === "tamano" ? "0" : undefined}
-                            onChange={actualizarCampo}
-                          />
-                        </span>
-                      </Campo>
-                    ))}
-                  </div>
-                </section>
-                <section className="propiedad-modal__card propiedad-modal__card--commercial">
-                  <div className="propiedad-modal__card-heading">
-                    <span>3</span>
-                    <h3>Comercialización</h3>
-                  </div>
-                  <div className="propiedad-modal__card-body propiedad-modal__feature-grid">
-                    <Campo label="Estado">
-                      <select
-                        className="propiedad-modal__plain-input"
-                        name="idEstadoComercial"
-                        value={formulario.idEstadoComercial}
-                        onChange={actualizarCampo}
-                      >
-                        {catalogos.estados.map((status) => (
-                          <option key={status.id} value={status.id}>
-                            {status.nombre}
-                          </option>
-                        ))}
-                      </select>
-                    </Campo>
-                    <Campo label="Precio">
-                      <input
-                        className="propiedad-modal__plain-input"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        name="precio"
-                        value={formulario.precio}
-                        placeholder="0"
-                        onChange={actualizarCampo}
-                      />
-                    </Campo>
-                    <Campo label="Moneda">
-                      <select
-                        className="propiedad-modal__plain-input"
-                        name="moneda"
-                        value={formulario.moneda}
-                        onChange={actualizarCampo}
-                      >
-                        <option value="ARS">ARS</option>
-                        <option value="USD">USD</option>
-                      </select>
-                    </Campo>
-                    <Campo label="Publicada">
-                      <input
-                        type="checkbox"
-                        name="publicada"
-                        checked={formulario.publicada}
-                        onChange={actualizarCampo}
-                      />
-                    </Campo>
-                  </div>
-                </section>
-              </div>
-              <section className="propiedad-modal__card propiedad-modal__card--services">
-                <div className="propiedad-modal__card-heading">
-                  <span>5</span>
-                  <h3>Servicios</h3>
-                </div>
-                <div className="propiedad-modal__card-body propiedad-modal__services-grid">
-                  {(catalogos.servicios || []).map((service) => {
-                    const icon = {
-                      Agua: dropletIcon, Gas: fireFlameSimpleIcon,
-                      Luz: boltIcon, Estacionamiento: carIcon
-                    }[service.nombre];
-                    const checked = formulario.servicios.includes(service.id);
-                    return (
-                      <label className={`propiedad-modal__service${checked ? " is-checked" : ""}${icon ? "" : " no-icon"}`} key={service.id}>
-                        <input type="checkbox" checked={checked} onChange={() => alternarServicio(service.id)} />
-                        <span className="propiedad-modal__fake-checkbox" aria-hidden="true" />
-                        {icon && <img src={icon} alt="" />}
-                        <span>{service.nombre}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </section>
-              <section className="propiedad-modal__card propiedad-modal__card--documents">
-                <div className="propiedad-modal__card-heading">
-                  <span>6</span>
-                  <h3>Otros documentos de la propiedad</h3>
-                </div>
-                <div className="propiedad-modal__card-body propiedad-modal__documents-body">
-                  <div className="propiedad-modal__document-add-row">
-                    <button className="propiedad-modal__add-document" type="button" onClick={() => documentInput.current?.click()}>
-                      <img src={plusIcon} alt="" />
-                      <span>Agregar archivo</span>
-                    </button>
-                    <Campo label="Nombre" className="propiedad-modal__document-name">
-                      <input className="propiedad-modal__plain-input" maxLength={255} name="tituloDocumento"
-                        value={formulario.tituloDocumento} onChange={actualizarCampo} placeholder="Contrato de alquiler" />
-                    </Campo>
-                  </div>
-                  {formulario.documentos.map((doc, index) => (
-                    <div
-                      className="propiedad-modal__document-row"
-                      key={doc.id || `${doc.nombreArchivo}-${index}`}
-                    >
-                      <span title={doc.nombreArchivo}>{doc.nombreArchivo}</span>
-                      <button
-                        className="propiedad-modal__remove-document"
-                        type="button"
-                        aria-label={`Quitar documento ${index + 1}`}
-                        onClick={() => quitarDocumento(index)}
-                      >
-                        <img src={xIcon} alt="" />
-                      </button>
-                    </div>
-                  ))}
-                  <input
-                    ref={documentInput}
-                    className="propiedad-modal__hidden-input"
-                    type="file"
-                    accept="application/pdf"
-                    onChange={agregarDocumentos}
-                  />
-                </div>
-              </section>
-            </div>
-          <footer className="propiedad-modal__actions">
-            <button
-              className="propiedad-modal__cancel"
-              type="button"
-              disabled={guardando}
-              onClick={close}
-            >
-              Cancelar
-            </button>
-            <Boton
-              className="propiedad-modal__submit"
-              type="submit"
-              disabled={guardando}
-              text={
-                guardando ? "Guardando..." : mode === "edit" ? "Guardar cambios" : "Crear propiedad"
-              }
-            />
-          </footer>
-        </form>
+        {seccion === "information" ? (
+          <FormularioPropiedad
+            formulario={formulario}
+            catalogos={catalogos}
+            acciones={acciones}
+            guardando={guardando}
+            modo={mode}
+            alGuardar={enviarFormulario}
+            alCancelar={close}
+          />
         ) : (
           <div className="propiedad-modal__contratos">
-            {section === "history"
+            {seccion === "history"
               ? <HistorialContratos idPropiedad={propiedad.id} version={versionContratos} />
               : (
                 <div className="propiedad-modal__documentation" role="tabpanel" aria-label="Documento">

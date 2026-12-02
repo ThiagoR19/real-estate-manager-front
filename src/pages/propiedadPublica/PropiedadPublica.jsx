@@ -3,7 +3,6 @@ import { Link, useSearchParams } from "wouter";
 import { bathIcon, bedIcon, cameraIcon, calendarIcon, boltIcon, carIcon, checkIcon, clockIcon, dropletIcon, fireFlameSimpleIcon, houseIcon, locationDotIcon, rulerCombinedIcon, userIcon, whatsappIcon, angleDownIcon } from "../../assets/icons";
 import { api } from "../../services/api";
 import { Skeleton, mostrarAviso } from "../../components";
-import { PublicPropertySkeleton } from "../../components/skeleton/PublicSkeletons";
 import propertyImage from "../../assets/fondoCasa.png";
 import "./PropiedadPublica.css";
 
@@ -215,9 +214,9 @@ export default function PropiedadPublica() {
 
   function contenido() {
     if (!id) return <SinPropiedad mensaje="No se indicó qué propiedad mostrar." />;
-    if (cargando) return <PublicPropertySkeleton />;
+    if (cargando) return <Skeleton variant="public-property" />;
     if (!estado.propiedad) return <SinPropiedad mensaje="La propiedad no existe o ya no está publicada." />;
-    return <Skeleton key={estado.propiedad.id}><DetallePropiedad propiedad={estado.propiedad} /></Skeleton>;
+    return <Skeleton variant="content" key={estado.propiedad.id}><DetallePropiedad propiedad={estado.propiedad} /></Skeleton>;
   }
 
   return (

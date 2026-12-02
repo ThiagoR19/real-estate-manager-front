@@ -11,17 +11,24 @@ import "./Login.css";
 export default function Login() {
   const [, setLocation] = useLocation();
   const [submitState, setSubmitState] = useState("inactivo");
+
   const [googleCredential, setGoogleCredential] = useState("");
   const [cuentasGoogle, setCuentasGoogle] = useState([]);
   const [cuentasPassword, setCuentasPassword] = useState([]);
   const [credenciales, setCredenciales] = useState({ usuario: "", password: "" });
-  const cambiar = (campo) => (valor) => setCredenciales((actuales) => ({ ...actuales, [campo]: valor }));
 
   const [fromRegister] = useState(() => window.history.state?.fromRegister === true);
 
   useEffect(() => {
     if (fromRegister) window.history.replaceState(null, "");
   }, [fromRegister]);
+
+  function cambiarCredencial(campo, valor) {
+    setCredenciales((actuales) => ({
+      ...actuales,
+      [campo]: valor,
+    }));
+  }
 
   const enviarFormulario = async (e) => {
     e.preventDefault();
@@ -43,7 +50,7 @@ export default function Login() {
     }
   };
 
-  const completarPassword = async (idUsuario) => {
+  const completarLoginConIdUsuario = async (idUsuario) => {
     setSubmitState("enviando");
     try {
       const session = await api.login(credenciales.usuario.trim(), credenciales.password, idUsuario);
@@ -71,7 +78,7 @@ export default function Login() {
   }, [setLocation]);
 
   return (
-    <Skeleton as="main" className="login">
+    <Skeleton variant="content" as="main" className="login">
       <PanelImagen conMarca className={`login__hero ${fromRegister ? "Skeleton-no" : ""}`} />
       <section className="login__panel">
         <form className="login__form" onSubmit={enviarFormulario}>
@@ -90,7 +97,7 @@ export default function Login() {
             required
             className="login__field"
             valor={credenciales.usuario}
-            alCambiar={cambiar("usuario")}
+            alCambiar={(valor) => cambiarCredencial("usuario", valor)}
           />
 
           <CampoTexto
@@ -104,7 +111,7 @@ export default function Login() {
             conOjo
             className="login__field Login-pass"
             valor={credenciales.password}
-            alCambiar={cambiar("password")}
+            alCambiar={(valor) => cambiarCredencial("password", valor)}
           />
 
           <BotonPrincipal
@@ -120,7 +127,7 @@ export default function Login() {
           <div className="login__organizaciones">
             <p>Elegí la inmobiliaria para continuar:</p>
             {cuentasPassword.map((cuenta) => <button key={cuenta.idUsuario} type="button"
-              onClick={() => completarPassword(cuenta.idUsuario)} disabled={submitState === "enviando"}>{cuenta.inmobiliaria}</button>)}
+              onClick={() => completarLoginConIdUsuario(cuenta.idUsuario)} disabled={submitState === "enviando"}>{cuenta.inmobiliaria}</button>)}
           </div>}
 
         <AccesoGoogle texto="o continúa con" modo="/login" onCredential={completarGoogle} className="login__google" />

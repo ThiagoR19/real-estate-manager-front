@@ -114,7 +114,7 @@ export default function ReportesAgente() {
   }
 
   return (
-    <Skeleton as="main" id="reportes-agent" cargando={cargando}>
+    <Skeleton variant="content" as="main" id="reportes-agent" cargando={cargando}>
       <section className="reportes__hero" aria-labelledby="reportes-title">
         <div><h1 id="reportes-title">Reportes</h1><p>Gestioná los reportes de tus propiedades</p></div>
         {puedeCrearReporte && <button className="reportes__create-button" type="button"
@@ -140,15 +140,7 @@ export default function ReportesAgente() {
             </select>
           </label>
           <div className="reportes__list">
-            {cargando && Array.from({ length: REPORTES_POR_PAGINA }, (_, indice) => (
-              <div className="reportes__list-item" key={indice} aria-hidden="true">
-                <div className="reportes__list-photo" data-sk />
-                <div className="reportes__list-copy">
-                  <div className="reportes__skeleton-linea" data-sk />
-                  <div className="reportes__skeleton-linea reportes__skeleton-linea--corta" data-sk />
-                </div>
-              </div>
-            ))}
+            {cargando && <Skeleton variant="report-rows" cantidad={REPORTES_POR_PAGINA} />}
             {reportes.map((reporte) => (
               <button key={reporte.id} className={`reportes__list-item ${reporteActivo?.id === reporte.id ? "is-active" : ""}`}
                 type="button" onClick={() => setIdReporteActivo(reporte.id)}
