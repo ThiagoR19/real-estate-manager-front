@@ -7,6 +7,7 @@ import PropiedadModal from "./PropiedadModal.jsx";
 export default function GestionTarjetaPropiedad({ accion, catalogos, alCerrar, alCambiar }) {
   const { tipo, propiedad } = accion;
   const id = propiedad?.id;
+
   const [formulario, setFormulario] = useState(null);
   const [eliminando, setEliminando] = useState(false);
 

@@ -21,7 +21,9 @@ export default function Propiedades() {
   const [filtros, setFiltros] = useState({});
 
   const [accionPropiedad, setAccionPropiedad] = useState(null);
+
   const cerrarAccion = useCallback(() => setAccionPropiedad(null), []);
+
   const gestion = {
     idInmobiliaria,
     alEditar: (propiedad) => setAccionPropiedad({ tipo: "editar", propiedad }),
