@@ -1,25 +1,11 @@
 import { useEffect, useState } from "react";
+import { monthNames } from "../context/monthNames.js";
 import useListadoPaginado from "./useListadoPaginado.js";
 import useListadoInfinito from "./useListadoInfinito.js";
 import { api } from "../services/api.js";
 
-const MESES = [
-  "Enero",
-  "Febrero",
-  "Marzo",
-  "Abril",
-  "Mayo",
-  "Junio",
-  "Julio",
-  "Agosto",
-  "Septiembre",
-  "Octubre",
-  "Noviembre",
-  "Diciembre",
-];
-
 export function nombreMes(periodo) {
-  return MESES[Number(periodo.slice(5, 7)) - 1];
+  return monthNames[Number(periodo.slice(5, 7)) - 1];
 }
 
 export function nombrePeriodo(periodo) {
@@ -55,7 +41,8 @@ export function etiquetarContratos(contratos) {
   });
 }
 
-export default function useHistorialPeriodos(listar, consultar, tipo = "pagos") {
+export default function useHistorialPeriodos(listar, consultar, tipo = "pagos", opciones = {}) {
+  const { priorizarContratoConRegistros = false } = opciones;
   const [contratoElegido, setContratoElegido] = useState(null);
   const [periodoElegido, setPeriodoElegido] = useState(null);
   const [anio, setAnio] = useState("");
@@ -63,14 +50,20 @@ export default function useHistorialPeriodos(listar, consultar, tipo = "pagos") 
   const [estado, setEstado] = useState({ clave: null, detalle: null });
   const catalogo = useListadoPaginado(api.contratos);
   const contratos = etiquetarContratos(catalogo.datos.map((contrato) => ({ ...contrato, idContrato: contrato.id })));
-  const idContrato = contratoElegido ?? contratos[0]?.idContrato;
+  const registrosIniciales = useListadoPaginado(listar, {
+    limite: 1,
+    habilitada: priorizarContratoConRegistros,
+    version: recargas,
+  });
+  const contratoConRegistros = registrosIniciales.datos[0]?.idContrato;
+  const idContrato = contratoElegido ?? contratoConRegistros ?? contratos[0]?.idContrato;
   const filtros = { idContrato, anio: anio || undefined };
   const listado = useListadoInfinito(listar, { filtros, limite: 12, habilitada: Boolean(idContrato), version: recargas });
   const totalContrato = useListadoPaginado(listar, { filtros: { idContrato }, limite: 1, habilitada: Boolean(idContrato), version: recargas });
   const aprobados = useListadoPaginado(listar, { filtros: { idContrato, estado: tipo === "cobros" ? "Liquidado" : "Aprobado" }, limite: 1, habilitada: Boolean(idContrato), version: recargas });
   const rechazados = useListadoPaginado(listar, { filtros: { idContrato, estado: tipo === "cobros" ? "Pendiente" : "Rechazado" }, limite: 1, habilitada: Boolean(idContrato), version: recargas });
   const enviados = useListadoPaginado(listar, { filtros: { idContrato, enviados: "1" }, limite: 1, habilitada: Boolean(idContrato) && tipo === "pagos", version: recargas });
-  const cargando = catalogo.cargando || (listado.cargando && !listado.datos.length);
+  const cargando = catalogo.cargando || registrosIniciales.cargando || (listado.cargando && !listado.datos.length);
   const items = cargando ? null : listado.datos;
   const delContrato = listado.datos;
   const seleccionado = delContrato.find((item) => item.id === periodoElegido || item.periodo === periodoElegido) ?? delContrato[0] ?? null;

@@ -564,9 +564,8 @@
   line-height: 1;
 }
 
-.dashboard-kpi em {
+.dashboard-kpi__trend {
   font-size: 10px;
-  font-style: normal;
   font-weight: 500;
 }
 
@@ -871,7 +870,7 @@
     font-size: 17px;
   }
 
-  .dashboard-kpi em {
+  .dashboard-kpi__trend {
     position: absolute;
     top: 17px;
     right: -3px;

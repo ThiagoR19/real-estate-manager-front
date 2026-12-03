@@ -1,49 +1,31 @@
 import { useState } from "react";
 import { calendarIcon, percentIcon } from "../../assets/icons";
 import { GestionModal, AccionesModal, CampoModal, EntradaModal, ModalSelect } from "../../components";
+import { monthNames } from "../../context/monthNames.js";
+import { crearOpcionesAnio } from "../../utils/index.js";
 import "./AumentoModal.css";
 
-const monthNames = [
-  "Enero",
-  "Febrero",
-  "Marzo",
-  "Abril",
-  "Mayo",
-  "Junio",
-  "Julio",
-  "Agosto",
-  "Septiembre",
-  "Octubre",
-  "Noviembre",
-  "Diciembre",
-];
+export default function AumentoModal({ anio, error, onCerrar, onGuardar }) {
+  const [formulario, setFormulario] = useState({ anio, mes: "Mayo", porcentaje: "" });
+  const anioActual = new Date().getFullYear();
+  const opcionesAnio = crearOpcionesAnio(anioActual, anio);
 
-export default function AumentoModal({ year, error, onClose, onSubmit }) {
-  const [form, setForm] = useState({ year, month: "Mayo", percentage: "" });
-  const currentYear = new Date().getFullYear();
-  const years = Array.from(
-    { length: Math.max(1, currentYear + 2 - 2024) },
-    (_, index) => String(2024 + index),
-  );
-  if (!years.includes(year)) years.push(year);
-  years.sort();
-
-  function actualizarCampo(name, value) {
-    setForm((current) => ({ ...current, [name]: value }));
+  function actualizarCampo(campo, valor) {
+    setFormulario((anterior) => ({ ...anterior, [campo]: valor }));
   }
 
   return (
     <GestionModal
-      onClose={onClose}
+      onClose={onCerrar}
       title="Ingrese porcentaje de aumento"
       subtitle="Actualiza el monto del índice en el mes y año que desee"
       variant="compact"
     >
       <form
         className="aumento-modal"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onSubmit(form);
+        onSubmit={(evento) => {
+          evento.preventDefault();
+          onGuardar(formulario);
         }}
       >
         <div className="gestion-modal__card">
@@ -57,9 +39,9 @@ export default function AumentoModal({ year, error, onClose, onSubmit }) {
               <ModalSelect
                 label="Año"
                 icon={calendarIcon}
-                options={years}
-                value={form.year}
-                onChange={(value) => actualizarCampo("year", value)}
+                options={opcionesAnio}
+                value={formulario.anio}
+                onChange={(valor) => actualizarCampo("anio", valor)}
               />
             </CampoModal>
             <CampoModal label="Mes">
@@ -67,20 +49,20 @@ export default function AumentoModal({ year, error, onClose, onSubmit }) {
                 label="Mes"
                 icon={calendarIcon}
                 options={monthNames}
-                value={form.month}
-                onChange={(value) => actualizarCampo("month", value)}
+                value={formulario.mes}
+                onChange={(valor) => actualizarCampo("mes", valor)}
               />
             </CampoModal>
             <CampoModal label="Porcentaje">
               <EntradaModal
                 icon={percentIcon}
-                name="percentage"
+                name="porcentaje"
                 type="number"
                 min="0"
                 step="0.01"
                 placeholder="Porcentaje de aumento"
-                value={form.percentage}
-                onChange={(event) => actualizarCampo("percentage", event.target.value)}
+                value={formulario.porcentaje}
+                onChange={(evento) => actualizarCampo("porcentaje", evento.target.value)}
                 required
               />
             </CampoModal>
@@ -91,7 +73,7 @@ export default function AumentoModal({ year, error, onClose, onSubmit }) {
             </p>
           )}
         </div>
-        <AccionesModal onClose={onClose} />
+        <AccionesModal onClose={onCerrar} />
       </form>
     </GestionModal>
   );

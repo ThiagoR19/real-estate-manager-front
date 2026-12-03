@@ -1,60 +1,47 @@
 import { useEffect, useState } from "react";
 import { angleDownIcon, clockIcon, plusIcon } from "../../assets/icons";
 import { Boton, mostrarAviso } from "../../components";
+import { monthNames } from "../../context/monthNames.js";
 import AumentoModal from "./AumentoModal";
 import "./Indec.css";
 import { api } from "../../services/api";
 import Skeleton from "../../components/skeleton/Skeleton";
+import { crearOpcionesAnio } from "../../utils/index.js";
 
-const monthNames = [
-  "Enero",
-  "Febrero",
-  "Marzo",
-  "Abril",
-  "Mayo",
-  "Junio",
-  "Julio",
-  "Agosto",
-  "Septiembre",
-  "Octubre",
-  "Noviembre",
-  "Diciembre",
-];
-
-function currentIndecPeriod() {
-  const parts = new Intl.DateTimeFormat("en-US", {
+function obtenerPeriodoActual() {
+  const partes = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Argentina/Buenos_Aires",
     year: "numeric",
     month: "numeric",
   }).formatToParts(new Date());
 
   return {
-    year: Number(parts.find((part) => part.type === "year").value),
-    month: Number(parts.find((part) => part.type === "month").value),
+    anio: Number(partes.find((parte) => parte.type === "year").value),
+    mes: Number(partes.find((parte) => parte.type === "month").value),
   };
 }
 
 export default function Indec() {
-  const currentYear = new Date().getFullYear();
-  const [year, setYear] = useState(String(currentYear));
-  const [records, setRecords] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
-  const [showForm, setShowForm] = useState(false);
-  const yearOptions = Array.from(
-    { length: Math.max(1, currentYear + 2 - 2024) },
-    (_, index) => String(2024 + index),
-  );
 
-  async function addPercentage({ year: selectedYear, month, percentage }) {
-    const mes = monthNames.indexOf(month) + 1;
-    const porcentaje = Number(percentage);
+  const anioActual = new Date().getFullYear();
+  const [anioSeleccionado, setAnioSeleccionado] = useState(String(anioActual));
+  const [registros, setRegistros] = useState([]);
 
-    if (mes < 1 || percentage === "" || !Number.isFinite(porcentaje) || porcentaje < 0) return;
+  const [mostrarFormulario, setMostrarFormulario] = useState(false);
 
-    const periodoActual = currentIndecPeriod();
-    const anio = Number(selectedYear);
-    if (anio > periodoActual.year || (anio === periodoActual.year && mes > periodoActual.month)) {
+  const opcionesAnio = crearOpcionesAnio(anioActual);
+
+  async function agregarPorcentaje({ anio: anioFormulario, mes: nombreMes, porcentaje: porcentajeIngresado }) {
+    const mes = monthNames.indexOf(nombreMes) + 1;
+    const porcentaje = Number(porcentajeIngresado);
+
+    if (mes < 1 || porcentajeIngresado === "" || !Number.isFinite(porcentaje) || porcentaje < 0) return;
+
+    const periodoActual = obtenerPeriodoActual();
+    const anio = Number(anioFormulario);
+    if (anio > periodoActual.anio || (anio === periodoActual.anio && mes > periodoActual.mes)) {
       const mensaje = "No se puede cargar el porcentaje de un mes que todavía no empezó.";
       setError(mensaje);
       return;
@@ -65,47 +52,46 @@ export default function Indec() {
 
     try {
       await api.crearIndec({ anio, mes, porcentaje });
-      setYear(String(anio));
-      setShowForm(false);
-      mostrarAviso({ tipo: "exito", titulo: "Porcentaje guardado", mensaje: `Se guardó el porcentaje de ${month} ${anio}.` });
+      setAnioSeleccionado(String(anio));
+      setMostrarFormulario(false);
+      mostrarAviso({ tipo: "exito", titulo: "Porcentaje guardado", mensaje: `Se guardó el porcentaje de ${nombreMes} ${anio}.` });
       try {
-        const updatedRecords = await api.indec(anio);
-        setRecords(updatedRecords);
-      } catch (refreshError) {
-        const mensaje = `Se guardó, pero no se pudo actualizar la lista: ${refreshError.message}`;
+        const registrosActualizados = await api.indec(anio);
+        setRegistros(registrosActualizados);
+      } catch (errorActualizacion) {
+        const mensaje = `Se guardó, pero no se pudo actualizar la lista: ${errorActualizacion.message}`;
         setError(mensaje);
         mostrarAviso({ tipo: "advertencia", titulo: "Lista desactualizada", mensaje });
       }
-    } catch (requestError) {
-      setError(requestError.message);
-      mostrarAviso({ tipo: "error", titulo: "No se pudo guardar el porcentaje", mensaje: requestError.message });
+    } catch (errorSolicitud) {
+      setError(errorSolicitud.message);
+      mostrarAviso({ tipo: "error", titulo: "No se pudo guardar el porcentaje", mensaje: errorSolicitud.message });
     } finally {
       setCargando(false);
     }
   }
 
   useEffect(() => {
-    let active = true;
+    let consultaActiva = true;
 
-    api
-      .indec(year)
-      .then((data) => {
-        if (active) setRecords(data);
+    api.indec(anioSeleccionado)
+      .then((datos) => {
+        if (consultaActiva) setRegistros(datos);
       })
-      .catch((requestError) => {
-        if (active) {
-          setError(requestError.message);
-          mostrarAviso({ tipo: "error", titulo: "No se pudieron cargar los porcentajes", mensaje: requestError.message });
+      .catch((errorSolicitud) => {
+        if (consultaActiva) {
+          setError(errorSolicitud.message);
+          mostrarAviso({ tipo: "error", titulo: "No se pudieron cargar los porcentajes", mensaje: errorSolicitud.message });
         }
       })
       .finally(() => {
-        if (active) setCargando(false);
+        if (consultaActiva) setCargando(false);
       });
 
     return () => {
-      active = false;
+      consultaActiva = false;
     };
-  }, [year]);
+  }, [anioSeleccionado]);
 
   if (cargando) return <Skeleton variant="indec" />;
 
@@ -123,23 +109,23 @@ export default function Indec() {
             text="Nuevo porcentaje"
             onClick={() => {
               setError("");
-              setShowForm(true);
+              setMostrarFormulario(true);
             }}
           />
           <label className="indec__year">
             <img src={clockIcon} alt="" />
             <span className="sr-only">Año</span>
             <select
-              value={year}
-              onChange={(event) => {
-                setRecords([]);
+              value={anioSeleccionado}
+              onChange={(evento) => {
+                setRegistros([]);
                 setError("");
                 setCargando(true);
-                setYear(event.target.value);
+                setAnioSeleccionado(evento.target.value);
               }}
             >
-              {yearOptions.map((item) => (
-                <option key={item}>{item}</option>
+              {opcionesAnio.map((anio) => (
+                <option key={anio}>{anio}</option>
               ))}
             </select>
             <img src={angleDownIcon} alt="" />
@@ -152,24 +138,22 @@ export default function Indec() {
           <strong>Mes</strong>
           <strong>Porcentaje</strong>
         </div>
-        {records.map((record) => (
-          <div className="indec__row" key={record.id}>
-            <strong>{record.month ?? monthNames[record.mes - 1]}</strong>
-            <b>{record.porcentaje ?? record.percentage}%</b>
+        {registros.map((registro) => (
+          <div className="indec__row" key={registro.id}>
+            <strong>{registro.month ?? monthNames[registro.mes - 1]}</strong>
+            <b>{registro.porcentaje ?? registro.percentage}%</b>
           </div>
         ))}
         {error && <p className="indec__empty">{error}</p>}
-        {!error && !records.length && (
-          <p className="indec__empty">Todavía no hay porcentajes cargados para este año.</p>
-        )}
+        {!error && !registros.length && (<p className="indec__empty">Todavía no hay porcentajes cargados para este año.</p>)}
       </section>
 
-      {showForm && (
+      {mostrarFormulario && (
         <AumentoModal
-          year={year}
+          anio={anioSeleccionado}
           error={error}
-          onClose={() => setShowForm(false)}
-          onSubmit={addPercentage}
+          onCerrar={() => setMostrarFormulario(false)}
+          onGuardar={agregarPorcentaje}
         />
       )}
     </main>

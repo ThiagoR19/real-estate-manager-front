@@ -1,9 +1,15 @@
+import { TarjetaPropiedad, Paginacion, Skeleton, mostrarAviso } from "../../components";
+
+import { Link } from "wouter";
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "wouter";
-import { TarjetaPropiedadSimple, Paginacion, Skeleton, mostrarAviso } from "../../components";
-import { api } from "../../services/api";
+import useFiltrosUrl from "../../hooks/useFiltrosUrl.js";
+
 import { optionsIcon } from "../../assets/icons";
+
 import { bloquearScroll } from "../../utils/index.js";
+
+import { api } from "../../services/api";
+
 import "./PropiedadesPublicas.css";
 
 const DORMITORIOS = ["Todos", "1", "2", "3", "4+"];
@@ -19,36 +25,6 @@ const ORDENES = [
   { texto: "Mayor precio", valor: "mayorPrecio" },
 ];
 const PARAMS_FILTRO = ["ubicacion", "tipo", "moneda", "precioMin", "precioMax", "habitaciones"];
-
-function useFiltrosUrl() {
-  const [params, setParams] = useSearchParams();
-
-  const cambiarFiltros = (cambios) => {
-    setParams(
-      (actuales) => {
-        const siguientes = new URLSearchParams(actuales);
-        Object.entries(cambios).forEach(([clave, valor]) => {
-          if (valor === "" || valor == null) siguientes.delete(clave);
-          else siguientes.set(clave, valor);
-        });
-        siguientes.delete("pagina");
-        return siguientes;
-      },
-      { replace: true },
-    );
-  };
-
-  const cambiarPagina = (pagina) => {
-    setParams((actuales) => {
-      const siguientes = new URLSearchParams(actuales);
-      if (pagina === 1) siguientes.delete("pagina");
-      else siguientes.set("pagina", pagina);
-      return siguientes;
-    });
-  };
-
-  return { params, cambiarFiltros, cambiarPagina };
-}
 
 function BarraLateralFiltros({ params, cambiarFiltros, tipos, cargandoTipos, operation, open, onClose }) {
   const ubicacion = params.get("ubicacion") ?? "";
@@ -199,7 +175,7 @@ function BarraLateralFiltros({ params, cambiarFiltros, tipos, cargandoTipos, ope
   );
 }
 
-export default function PropiedadesPublicas() {
+export default function PropiedadesPublicas({ gestion, revisionPropiedades }) {
   const { params, cambiarFiltros, cambiarPagina } = useFiltrosUrl();
   const busqueda = params.toString();
   const operation = params.get("filter") === "rent" ? "rent" : "buy";
@@ -227,7 +203,7 @@ export default function PropiedadesPublicas() {
       activo = false;
       window.clearTimeout(espera);
     };
-  }, [busqueda]);
+  }, [busqueda, revisionPropiedades]);
 
   useEffect(() => {
     if (!filtersOpen) return undefined;
@@ -313,8 +289,8 @@ export default function PropiedadesPublicas() {
 
           {cargando ? <Skeleton variant="public-properties" /> : (
             <Skeleton variant="content" key={busqueda} className="propiedades-publicas__grid">
-              {resultado.propiedades.map((property) => (
-                <TarjetaPropiedadSimple key={property.id} propiedad={property} variant="public" />
+              {resultado.propiedades.map((propiedad) => (
+                <TarjetaPropiedad key={propiedad.id} propiedad={propiedad} gestion={gestion} />
               ))}
             </Skeleton>
           )}

@@ -1,11 +1,12 @@
-import useImagenPrivada from "../../hooks/useImagenPrivada.js";
+import { addressCardIcon, cameraIcon, checkIcon, envelopeIcon, eyeIcon, eyeSlashIcon, locationDotIcon, lockIcon, phoneIcon, trashCanIcon, userIcon, infoToastIcon } from "../../assets/icons/index.js";
 import { obtenerSesion, guardarSesion, initials, avatarClass } from "../../utils/index.js";
 import { memo, useCallback, useEffect, useState } from "react";
-import { useLocation } from "wouter";
-import { addressCardIcon, cameraIcon, checkIcon, envelopeIcon, eyeIcon, eyeSlashIcon, locationDotIcon, lockIcon, phoneIcon, trashCanIcon, userIcon, infoToastIcon } from "../../assets/icons/index.js";
-import "./Perfil.css";
 import { Boton, mostrarAviso } from "../../components/index.js";
+import useImagenPrivada from "../../hooks/useImagenPrivada.js";
 import { api } from "../../services/api.js";
+import { useLocation } from "wouter";
+
+import "./Perfil.css";
 
 const personalFields = [
   { id: "nombre", label: "Nombre", icon: userIcon },
@@ -16,17 +17,9 @@ const personalFields = [
 ];
 
 const passwordFields = [
-  {
-    id: "current-password",
-    label: "Contraseña actual",
-    placeholder: "Ingresa tu contraseña actual",
-  },
+  { id: "current-password", label: "Contraseña actual", placeholder: "Ingresa tu contraseña actual", },
   { id: "new-password", label: "Nueva contraseña", placeholder: "Ingresa una nueva contraseña" },
-  {
-    id: "confirm-password",
-    label: "Confirmar nueva contraseña",
-    placeholder: "Repite la nueva contraseña",
-  },
+  { id: "confirm-password", label: "Confirmar nueva contraseña", placeholder: "Repite la nueva contraseña", },
 ];
 
 const CAMBIOS_VACIOS = Object.fromEntries([...personalFields, ...passwordFields].map(({ id }) => [id, ""]));

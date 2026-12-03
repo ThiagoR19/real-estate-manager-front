@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { angleDownIcon, checkIcon, circleInfoIcon, fileLinesIcon, imageIcon, paperPlaneIcon, plusIconWhite, xIcon } from "../../assets/icons";
 import { PanelDeslizable, mostrarAviso } from "../../components";
+import { monthNames } from "../../context/monthNames.js";
 import useConsultaMedia from "../../hooks/useConsultaMedia";
 import usePagosYCobros, { CONCEPTO_ALQUILER, calcularLiquidacion, estaIncluida, parseAmount } from "../../hooks/usePagosYCobros";
 import { obtenerComprobanteCobro } from "../../services/cobros";
@@ -12,21 +13,6 @@ import "./PagosYCobros.css";
 const GRUPOS = [
   { tipo: "Locatario", titulo: "Locatarios" },
   { tipo: "Propietario", titulo: "Propietarios" },
-];
-
-const MESES = [
-  "Enero",
-  "Febrero",
-  "Marzo",
-  "Abril",
-  "Mayo",
-  "Junio",
-  "Julio",
-  "Agosto",
-  "Septiembre",
-  "Octubre",
-  "Noviembre",
-  "Diciembre",
 ];
 
 const ANIO_ACTUAL = new Date().getFullYear();
@@ -304,7 +290,7 @@ export default function PagosYCobros() {
                       onChange={(event) => elegirPeriodo(datos.anio, Number(event.target.value))}
                       disabled={guardando}
                     >
-                      {MESES.map((value, index) => (
+                      {monthNames.map((value, index) => (
                         <option key={value} value={index + 1}>
                           {value}
                         </option>

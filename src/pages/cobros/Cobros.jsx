@@ -32,8 +32,9 @@ function estadoDe(cobro) {
 }
 
 export default function Cobros() {
-  const historial = useHistorialPeriodos(cobros, cobro, "cobros");
+  const historial = useHistorialPeriodos(cobros, cobro, "cobros", { priorizarContratoConRegistros: true });
   const { items, contratos, contrato, anios, detalle: cobroSeleccionado } = historial;
+  const [propiedadCambiada, setPropiedadCambiada] = useState(false);
   const [openYears, setOpenYears] = useState({});
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -65,10 +66,14 @@ export default function Cobros() {
   }, [timelineOpen]);
 
   function elegirPropiedad(etiqueta) {
-    historial.elegirContrato(contratos.find((item) => item.etiqueta === etiqueta).idContrato);
+    const opcion = contratos.find((item) => item.etiqueta === etiqueta);
+    if (!opcion) return;
+    setPropiedadCambiada(true);
+    historial.elegirContrato(opcion.idContrato);
   }
 
   function cambiarPropiedad(direction) {
+    setPropiedadCambiada(true);
     historial.moverContrato(direction);
   }
 
@@ -97,7 +102,10 @@ export default function Cobros() {
               <span>Propiedad</span>
               <select
                 value={contrato?.idContrato ?? ""}
-                onChange={(event) => historial.elegirContrato(Number(event.target.value))}
+                onChange={(event) => {
+                  setPropiedadCambiada(true);
+                  historial.elegirContrato(Number(event.target.value));
+                }}
               >
                 {contratos.map((item) => (
                   <option key={item.idContrato} value={item.idContrato}>{item.etiqueta}</option>
@@ -105,7 +113,11 @@ export default function Cobros() {
               </select>
             </label>
           )}
-          <p role="status">{historial.error || (items ? "Todavía no tenés liquidaciones registradas en esta propiedad." : "Cargando cobros…")}</p>
+          {(historial.error || !items || (items.length === 0 && propiedadCambiada)) && (
+            <p role="status">
+              {historial.error || (!items ? "Cargando cobros…" : "Todavía no tenés liquidaciones registradas en esta propiedad.")}
+            </p>
+          )}
           {historial.error && <Boton text="Reintentar" onClick={historial.recargar} />}
         </section>
       </main>

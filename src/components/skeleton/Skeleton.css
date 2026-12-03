@@ -154,7 +154,7 @@
 }
 
 /* Variantes de página */
-.page-skeleton, .propiedades__card--skeleton { --page-sk-base: #e4eaf2; --page-sk-shine: #f3f6fa; }
+.page-skeleton, .tarjeta-propiedad--skeleton { --page-sk-base: #e4eaf2; --page-sk-shine: #f3f6fa; }
 .page-skeleton { min-height: calc(100dvh - 61px); background: #f7f9fc; padding: 26px max(24px, calc((100vw - 1456px)/2)); box-sizing: border-box; }
 .page-skeleton *, .page-skeleton *::before, .page-skeleton *::after { box-sizing: border-box; }
 .page-skeleton__bar {
@@ -181,10 +181,9 @@
 .page-skeleton__table-head { min-height: 48px; background: #f8fafd; }
 .page-skeleton__cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .page-skeleton__cell > div { flex: 1; }
-.propiedades__card.propiedades__card--skeleton { cursor: default; }
-.propiedades__card--skeleton .propiedades__card-image > .page-skeleton__bar { border-radius: 0; }
-.propiedades__card--skeleton .propiedades__card-metrics > :last-child { margin-left: auto; }
-.propiedades__card--skeleton .propiedades__card-actions > :first-child { flex: 1 1 0; }
+.tarjeta-propiedad--skeleton .tarjeta-propiedad__imagen > .page-skeleton__bar { border-radius: 0; }
+.tarjeta-propiedad--skeleton .tarjeta-propiedad__datos > :last-child { margin-left: auto; }
+.tarjeta-propiedad--skeleton .tarjeta-propiedad__acciones > :first-child { flex: 1 1 0; }
 #propiedad.page-skeleton { padding: 0; }
 .page-skeleton--property .propiedad__stat-card { gap: 12px; }
 .page-skeleton--property .propiedad__stat-card > :last-child { margin-left: auto; }
@@ -286,39 +285,39 @@
   width: 70px;
 }
 
-.propiedades__card--skeleton .propiedades__card-image > .page-skeleton__bar,
+.tarjeta-propiedad--skeleton .tarjeta-propiedad__imagen > .page-skeleton__bar,
 .page-skeleton--property .propiedad__gallery-main > .page-skeleton__bar,
 .page-skeleton--property .propiedad__thumbnail > .page-skeleton__bar {
   height: 100%;
 }
 
-.propiedades__card--skeleton .propiedades__card-title > .page-skeleton__bar {
+.tarjeta-propiedad--skeleton .tarjeta-propiedad__titulo > .page-skeleton__bar {
   width: 75%;
   height: 25px;
 }
 
-.propiedades__card--skeleton .propiedades__card-location > .page-skeleton__bar,
+.tarjeta-propiedad--skeleton .tarjeta-propiedad__ubicacion > .page-skeleton__bar,
 .page-skeleton--property .propiedad__due-card > .page-skeleton__bar {
   width: 60%;
   height: 20px;
 }
 
-.propiedades__card--skeleton .propiedades__card-metrics > :first-child {
+.tarjeta-propiedad--skeleton .tarjeta-propiedad__datos > :first-child {
   width: 40%;
   height: 18px;
 }
 
-.propiedades__card--skeleton .propiedades__card-metrics > :last-child {
+.tarjeta-propiedad--skeleton .tarjeta-propiedad__datos > :last-child {
   width: 38%;
   height: 29px;
 }
 
-.propiedades__card--skeleton .propiedades__card-actions > .page-skeleton__bar {
+.tarjeta-propiedad--skeleton .tarjeta-propiedad__acciones > .page-skeleton__bar {
   height: 47px;
 }
 
-.propiedades__card--skeleton .propiedades__card-actions > :last-child {
-  width: 47px;
+.tarjeta-propiedad--skeleton .tarjeta-propiedad__acciones > :last-child {
+  width: 56px;
 }
 
 .page-skeleton--property .propiedad__title-row > :first-child {
@@ -537,7 +536,6 @@
 }
 
 .public-loading__card-image {
-  height: 148px;
   border-radius: 0;
 }
 
@@ -685,10 +683,6 @@
 }
 
 @media (max-width: 620px) {
-  .public-loading__card-image {
-    height: 150px;
-  }
-
   .public-loading__detail-title {
     margin-inline: 4px;
   }

@@ -1,59 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "wouter";
-import { fileLinesIcon } from "../../assets/icons";
 import { sections } from "../../context/terminos.js";
 import "./Terminos.css";
 
 export default function Terminos({ publico = false }) {
-  const [activeSection, setActiveSection] = useState(sections[0].id);
-  const contentRef = useRef(null);
-  const sectionRefs = useRef({});
-
-  function irASeccion(event, id) {
-    event.preventDefault();
-    const section = sectionRefs.current[id];
-    const content = contentRef.current;
-
-    if (!section) return;
-
-    setActiveSection(id);
-    if (window.matchMedia("(max-width: 760px)").matches) {
-      section.scrollIntoView();
-    } else if (content) {
-      content.scrollTo({
-        top: Math.min(section.offsetTop, content.scrollHeight - content.clientHeight),
-      });
-    }
-    section.focus({ preventScroll: true });
-  }
-
-  const updateActiveSection = useCallback(() => {
-    const content = contentRef.current;
-    if (window.matchMedia("(max-width: 760px)").matches) {
-      const currentSection = [...sections].reverse().find(({ id }) => sectionRefs.current[id]?.getBoundingClientRect().top <= 140);
-      if (currentSection) setActiveSection(currentSection.id);
-      return;
-    }
-    if (!content) return;
-    if (content.scrollTop + content.clientHeight >= content.scrollHeight - 2) {
-      setActiveSection(sections.at(-1).id);
-      return;
-    }
-    const currentSection = sections.findLast(
-      ({ id }) => sectionRefs.current[id].offsetTop <= content.scrollTop + 24,
-    );
-
-    if (currentSection) setActiveSection(currentSection.id);
-  }, []);
-
-  useEffect(() => {
-    window.addEventListener("scroll", updateActiveSection, { passive: true });
-    window.addEventListener("resize", updateActiveSection);
-    return () => {
-      window.removeEventListener("scroll", updateActiveSection);
-      window.removeEventListener("resize", updateActiveSection);
-    };
-  }, [updateActiveSection]);
+  const [seccionActiva, setSeccionActiva] = useState(sections[0].id);
 
   return (
     <main id="terminos" className={publico ? "terminos--publico" : undefined}>
@@ -65,8 +16,8 @@ export default function Terminos({ publico = false }) {
                 key={id}
                 className="terminos__aside-nav-a"
                 href={`#terminos-${id}`}
-                aria-current={activeSection === id ? "location" : undefined}
-                onClick={(event) => irASeccion(event, id)}
+                aria-current={seccionActiva === id ? "location" : undefined}
+                onClick={() => setSeccionActiva(id)}
               >
                 <img src={icon} className="terminos__nav-a-img" alt="" />
                 <span className="terminos__nav-a-span">{title}</span>
@@ -86,33 +37,8 @@ export default function Terminos({ publico = false }) {
             </p>
           </header>
 
-          <label className="terminos__mobile-documentation">
-            <img src={fileLinesIcon} alt="" />
-            <span className="sr-only">Ir a sección</span>
-            <select
-              value={activeSection}
-              onChange={(event) => {
-                const section = sectionRefs.current[event.target.value];
-                if (section) {
-                  setActiveSection(event.target.value);
-                  section.scrollIntoView();
-                }
-              }}
-              aria-label="Ir a sección de términos"
-            >
-              {sections.map(({ id, title }) => (
-                <option key={id} value={id}>
-                  {title}
-                </option>
-              ))}
-            </select>
-            <span aria-hidden="true">⌄</span>
-          </label>
-
           <div
             className="terminos__div-section-div"
-            ref={contentRef}
-            onScroll={updateActiveSection}
             role="region"
             aria-label="Contenido de términos y condiciones"
             tabIndex={0}
@@ -124,9 +50,6 @@ export default function Terminos({ publico = false }) {
                 id={`terminos-${id}`}
                 aria-labelledby={`terminos-heading-${id}`}
                 tabIndex={-1}
-                ref={(element) => {
-                  sectionRefs.current[id] = element;
-                }}
               >
                 <span className="terminos__div-section-span" aria-hidden="true">
                   {index + 1}

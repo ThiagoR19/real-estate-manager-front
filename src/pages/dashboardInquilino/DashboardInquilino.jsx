@@ -11,7 +11,6 @@ const ZONA_HORARIA = "America/Argentina/Buenos_Aires";
 
 const ICONOS_POR_TIPO = {
   Contrato: fileLinesIcon,
-  Pago: "payment",
   Mantenimiento: toolboxIcon,
   Mensaje: commentsIcon,
   Visita: calendarIcon,
@@ -40,23 +39,7 @@ function fechaCorta(fecha) {
   return `${dia}/${mes}/${anio}`;
 }
 
-function meses(cantidad) {
-  return `${cantidad} ${cantidad === 1 ? "mes" : "meses"}`;
-}
-
-function IconoAgenda({ icon }) {
-  if (icon === "payment") {
-    return (
-      <span className="dashboard-inquilino__card-icon" aria-hidden="true">
-        <span />
-      </span>
-    );
-  }
-
-  return <img src={icon} alt="" />;
-}
-
-function TarjetaAgenda({ avisos }) {
+function TarjetaAgenda({ notificaciones }) {
   return (
     <section
       className="dashboard-inquilino__card dashboard-inquilino__agenda"
@@ -64,20 +47,26 @@ function TarjetaAgenda({ avisos }) {
     >
       <header className="dashboard-inquilino__card-heading">
         <img src={bellIcon} alt="" />
-        <h2 id="agenda-title">Avisos</h2>
-        {avisos.total > 0 && <span className="dashboard-inquilino__count">{avisos.total} sin leer</span>}
+        <h2 id="agenda-title">Notificaciones</h2>
+        {notificaciones.total > 0 && <span className="dashboard-inquilino__count">{notificaciones.total} sin leer</span>}
       </header>
 
       <div className="dashboard-inquilino__timeline">
-        {avisos.items.length === 0 && (
-          <p className="dashboard-inquilino__empty">No tenés avisos sin leer.</p>
+        {notificaciones.items.length === 0 && (
+          <p className="dashboard-inquilino__empty">No tenés notificaciones sin leer.</p>
         )}
-        {avisos.items.map((aviso) => (
+        {notificaciones.items.map((aviso) => (
           <article className="dashboard-inquilino__event" key={aviso.id}>
             <time dateTime={aviso.fechaCreacion}>{hora(aviso.fechaCreacion)}</time>
             <span className="dashboard-inquilino__event-marker" aria-hidden="true" />
             <span className="dashboard-inquilino__event-icon">
-              <IconoAgenda icon={ICONOS_POR_TIPO[aviso.tipo] ?? bellIcon} />
+              {aviso.tipo === "Pago" ? (
+                <span className="dashboard-inquilino__card-icon" aria-hidden="true">
+                  <span />
+                </span>
+              ) : (
+                <img src={ICONOS_POR_TIPO[aviso.tipo] ?? bellIcon} alt="" />
+              )}
             </span>
             <div className="dashboard-inquilino__event-copy">
               <strong title={aviso.contenido}>{aviso.titulo}</strong>
@@ -90,19 +79,7 @@ function TarjetaAgenda({ avisos }) {
   );
 }
 
-function ResumenPago({ item }) {
-  return (
-    <div className={`dashboard-inquilino__payment dashboard-inquilino__payment--${item.tone}`}>
-      <span className="dashboard-inquilino__payment-icon">
-        <img src={item.icon} alt="" />
-      </span>
-      <strong>{item.label}</strong>
-      <b>{item.value}</b>
-    </div>
-  );
-}
-
-function DetalleContrato({ alquiler }) {
+function BarraPorcentaje({ alquiler }) {
   if (!alquiler.fechaFin) {
     return (
       <>
@@ -117,8 +94,8 @@ function DetalleContrato({ alquiler }) {
   return (
     <>
       <h3>
-        Contrato de {meses(alquiler.duracionMeses)}{" "}
-        <span>(Restan {meses(alquiler.mesesRestantes)})</span>
+        Contrato de {alquiler.duracionMeses === 1 ? "mes " : "meses "}
+        <span>(Restan {alquiler.mesesRestantes === 1 ? "mes " : "meses "})</span>
       </h3>
       <div
         className="dashboard-inquilino__progress"
@@ -139,7 +116,7 @@ function DetalleContrato({ alquiler }) {
   );
 }
 
-function Alquiler({ alquiler }) {
+function ResumenDePagos({ alquiler }) {
   const { pagos } = alquiler;
   const habilitados = pagos?.habilitados ?? 0;
   const resumenes = [
@@ -154,12 +131,21 @@ function Alquiler({ alquiler }) {
         {alquiler.propiedad}
         {alquiler.propiedadUbicacion && <span> · {alquiler.propiedadUbicacion}</span>}
       </p>
-      <DetalleContrato alquiler={alquiler} />
+      <BarraPorcentaje alquiler={alquiler} />
 
       <h4>Resumen de pagos</h4>
       <div className="dashboard-inquilino__pagos">
-        {resumenes.map((item) => (
-          <ResumenPago item={item} key={item.label} />
+        {resumenes.map(({ label, value, icon, tone }) => (
+          <div
+            className={`dashboard-inquilino__payment dashboard-inquilino__payment--${tone}`}
+            key={label}
+          >
+            <span className="dashboard-inquilino__payment-icon">
+              <img src={icon} alt="" />
+            </span>
+            <strong>{label}</strong>
+            <b>{value}</b>
+          </div>
         ))}
       </div>
     </article>
@@ -182,22 +168,21 @@ function TarjetaEstadoAlquiler({ alquileres }) {
         </div>
       </header>
 
-      {alquileres.length ? (
-        <div className="dashboard-inquilino__status-content">
-          <p className="dashboard-inquilino__rental-label">{alquileres.length > 1 ? "Mis alquileres" : "Mi alquiler"}</p>
-          {alquileres.map((alquiler) => (
-            <Alquiler alquiler={alquiler} key={alquiler.id} />
-          ))}
-        </div>
-      ) : (
-        <div className="dashboard-inquilino__status-content">
-          <p className="dashboard-inquilino__rental-label">Mi alquiler</p>
+      <div className="dashboard-inquilino__status-content">
+        <p className="dashboard-inquilino__rental-label">
+          {alquileres.length > 1 ? "Mis alquileres" : "Mi alquiler"}
+        </p>
+        {alquileres.length > 0 ? (
+          alquileres.map((alquiler) => (
+            <ResumenDePagos alquiler={alquiler} key={alquiler.id} />
+          ))
+        ) : (
           <p className="dashboard-inquilino__empty">
             No tenés un contrato de alquiler vigente. Si creés que es un error, comunicate con la
             inmobiliaria.
           </p>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }
@@ -252,32 +237,26 @@ function TarjetaReportes({ reportes }) {
 
 export default function DashboardInquilino() {
   const [datos, setDatos] = useState(null);
-  const [avisos, setAvisos] = useState(null);
+  const [notificaciones, setNotificaciones] = useState(null);
   const [error, setError] = useState(false);
   const nombre = obtenerSesion()?.usuario?.nombre;
 
   useEffect(() => {
     let vigente = true;
-    const actualizarAvisos = (evento) => setAvisos(evento.detail);
-    window.addEventListener("notificaciones-actualizadas", actualizarAvisos);
-    api
-      .dashboard()
+    const actualizarNotificaciones = (evento) => setNotificaciones(evento.detail);
+    window.addEventListener("notificaciones-actualizadas", actualizarNotificaciones);
+    api.dashboard()
       .then((respuesta) => {
         if (vigente) setDatos(respuesta);
       })
       .catch((error) => {
         if (!vigente) return;
         setError(true);
-        mostrarAviso({
-          tipo: "error",
-          titulo: "No se pudo cargar el panel",
-          mensaje: error.mensaje ?? error.message,
-          accion: { texto: "Recargar", onClick: () => window.location.reload() },
-        });
+        mostrarAviso({ tipo: "error", titulo: "No se pudo cargar el panel", mensaje: error.mensaje ?? error.message, accion: { texto: "Recargar", onClick: () => window.location.reload() }, });
       });
     return () => {
       vigente = false;
-      window.removeEventListener("notificaciones-actualizadas", actualizarAvisos);
+      window.removeEventListener("notificaciones-actualizadas", actualizarNotificaciones);
     };
   }, []);
 
@@ -295,7 +274,7 @@ export default function DashboardInquilino() {
         </header>
 
         <div className="dashboard-inquilino__grid">
-          <TarjetaAgenda avisos={avisos ?? datos.notificaciones} />
+          <TarjetaAgenda notificaciones={notificaciones ?? datos.notificaciones} />
           <TarjetaEstadoAlquiler alquileres={datos.alquileres ?? []} />
           <TarjetaReportes reportes={datos.reportes} />
         </div>

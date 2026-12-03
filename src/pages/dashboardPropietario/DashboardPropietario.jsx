@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { circleInfoIcon, commentsIcon, paperPlaneIcon, smailing, toolplumbing } from "../../assets/icons";
 import { mostrarAviso } from "../../components";
 import { api } from "../../services/api";
+import { obtenerSocket } from "../../services/socket.js";
 import Skeleton from "../../components/skeleton/Skeleton";
 import "./DashboardPropietario.css";
 
@@ -54,14 +55,65 @@ function porcentaje(parte, total) {
   return total > 0 ? Math.round((parte / total) * 100) : 0;
 }
 
+function sumarMensajes(actuales, nuevos) {
+  const idsNuevos = new Set(nuevos.map((mensaje) => mensaje.id));
+  return [...actuales.filter((mensaje) => !idsNuevos.has(mensaje.id)), ...nuevos];
+}
+
 function ConversacionRapida({ chat }) {
   const idUsuario = obtenerSesion()?.usuario?.id;
   const [messages, setMessages] = useState(() => [...(chat?.mensajes ?? [])].reverse());
-  const [draft, setDraft] = useState("");
+  const [borrador, setBorrador] = useState("");
   const [enviando, setEnviando] = useState(false);
   const messagesRef = useRef(null);
   const conversacion = chat?.conversacion;
+  const idConversacion = conversacion?.id;
   const soloLectura = conversacion && !conversacion.idPersona;
+
+  useEffect(() => {
+    if (!idConversacion) return undefined;
+
+    let activa = true;
+    const socket = obtenerSocket();
+
+    async function actualizarMensajes() {
+      try {
+        const respuesta = await api.mensajesChat(idConversacion);
+        if (!activa) return;
+        setMessages((actuales) => sumarMensajes(actuales, [...respuesta.data].reverse()));
+      } catch {
+        return null
+      }
+    }
+
+    function unirseAConversacion() {
+      socket?.emit("chat:unirse", { idConversacion });
+    }
+
+    function alConectar() {
+      unirseAConversacion();
+      actualizarMensajes();
+    }
+
+    function alRecibirMensaje(mensaje) {
+      if (!activa || mensaje.idConversacion !== idConversacion) return;
+      setMessages((actuales) => sumarMensajes(actuales, [mensaje]));
+    }
+
+    unirseAConversacion();
+    socket?.on("connect", alConectar);
+    socket?.on("chat:mensaje", alRecibirMensaje);
+
+    const intervalo = window.setInterval(actualizarMensajes, 60000);
+
+    return () => {
+      activa = false;
+      window.clearInterval(intervalo);
+      socket?.off("connect", alConectar);
+      socket?.off("chat:mensaje", alRecibirMensaje);
+      socket?.emit("chat:salir", { idConversacion });
+    };
+  }, [idConversacion]);
 
   useEffect(() => {
     const messageList = messagesRef.current;
@@ -70,14 +122,14 @@ function ConversacionRapida({ chat }) {
 
   async function enviarMensaje(event) {
     event.preventDefault();
-    const text = draft.trim();
+    const text = borrador.trim();
     if (!text || enviando || !conversacion) return;
 
     setEnviando(true);
     try {
-      const mensaje = await api.enviarMensajeChat(conversacion.id, text);
-      setMessages((currentMessages) => [...currentMessages, mensaje]);
-      setDraft("");
+      const mensaje = await api.enviarMensajeChat(idConversacion, text);
+      setMessages((actuales) => sumarMensajes(actuales, [mensaje]));
+      setBorrador("");
     } catch (error) {
       mostrarAviso({ tipo: "error", titulo: "No se pudo enviar", mensaje: error.message });
     } finally {
@@ -134,8 +186,8 @@ function ConversacionRapida({ chat }) {
 
       <form className="dashboard-propietario__chat-form" onSubmit={enviarMensaje}>
         <input
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
+          value={borrador}
+          onChange={(event) => setBorrador(event.target.value)}
           placeholder={soloLectura ? "Conversación de solo lectura" : "Escribe un mensaje..."}
           aria-label="Escribe un mensaje"
           maxLength={5000}
@@ -144,7 +196,7 @@ function ConversacionRapida({ chat }) {
         <button
           type="submit"
           aria-label="Enviar mensaje"
-          disabled={!conversacion || soloLectura || enviando || !draft.trim()}
+          disabled={!conversacion || soloLectura || enviando || !borrador.trim()}
         >
           <img src={paperPlaneIcon} alt="" />
         </button>

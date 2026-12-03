@@ -279,29 +279,7 @@ body:has(#terminos) {
   }
 
   .terminos__div-aside {
-    min-width: 0;
-  }
-
-  .terminos__div-aside-nav {
-    flex-direction: row;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 5px;
-    scrollbar-width: thin;
-    scrollbar-color: #d5e6f7 transparent;
-  }
-
-  .terminos__aside-nav-a {
-    flex-shrink: 0;
-    gap: 9px;
-    min-height: 42px;
-    padding: 8px 12px;
-    font-size: 14px;
-  }
-
-  .terminos__nav-a-img {
-    width: 19px;
-    height: 20px;
+    display: none;
   }
 
   .terminos__div-section {
@@ -386,9 +364,6 @@ body:has(#terminos) {
     background: transparent;
     box-shadow: none;
   }
-  .terminos__div-aside {
-    display: none;
-  }
   .terminos__div-section {
     gap: 20px;
   }
@@ -439,10 +414,6 @@ body:has(#terminos) {
   }
 }
 
-.terminos__mobile-documentation {
-  display: none;
-}
-
 @media (max-width: 760px) {
   body:has(#terminos) .navbar__account {
     display: none;
@@ -478,10 +449,6 @@ body:has(#terminos) {
     box-shadow: none;
   }
 
-  .terminos__div-aside {
-    display: none;
-  }
-
   .terminos__div-section {
     gap: 14px;
     min-height: calc(100dvh - 89px);
@@ -506,48 +473,6 @@ body:has(#terminos) {
     max-width: none;
     font-size: 12px;
     line-height: 1.25;
-  }
-
-  .terminos__mobile-documentation {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: 43px;
-    padding: 0 14px;
-    border: 2px solid #e3edf5;
-    border-radius: 10px;
-    background: #fff;
-    color: #526485;
-    cursor: pointer;
-    font: inherit;
-    font-size: 14px;
-    text-align: left;
-  }
-
-  .terminos__mobile-documentation select {
-    width: 100%;
-    min-width: 0;
-    height: 100%;
-    border: 0;
-    outline: 0;
-    appearance: none;
-    background: transparent;
-    color: #526485;
-    font: inherit;
-    font-size: 14px;
-  }
-
-  .terminos__mobile-documentation img {
-    width: 20px;
-    height: 20px;
-  }
-
-  .terminos__mobile-documentation span:last-child {
-    margin-left: auto;
-    color: #0b285e;
-    font-size: 25px;
-    line-height: 1;
   }
 
   .terminos__div-section-div {

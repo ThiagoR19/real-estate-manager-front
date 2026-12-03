@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { angleDownIcon, chartColumnIcon, contractGraphicIcon, moneyGraphicIcon, reportGraphicIcon, userIcon } from "../../assets/icons";
+import { monthNames } from "../../context/monthNames.js";
 import "../../pages/dashboard/Dashboard.css";
 
 const chartSeries = [
@@ -15,8 +16,7 @@ const periods = {
 };
 
 const weekDays = ["Dom", "Lun", "Mar", "Mie", "Jue", "Vie", "Sab"];
-const months = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
-const fullMonths = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+const months = monthNames.map((name) => name.slice(0, 3));
 
 function porcentaje(actual, anterior) {
   if (anterior == null || anterior == 0) { anterior = 1 }
@@ -43,9 +43,9 @@ function pointLabel(point, period) {
 }
 
 function tooltipLabel(point, period) {
-  if (period === "anio") return fullMonths[point.mes - 1];
+  if (period === "anio") return monthNames[point.mes - 1];
   const [year, month, day] = point.fecha.split("-").map(Number);
-  return `${weekDays[new Date(year, month - 1, day).getDay()]} ${day} de ${fullMonths[month - 1].toLowerCase()}`;
+  return `${weekDays[new Date(year, month - 1, day).getDay()]} ${day} de ${monthNames[month - 1].toLowerCase()}`;
 }
 
 
@@ -185,24 +185,31 @@ export default function TarjetaRendimiento({ indicadores, grafico = {}, classNam
           </select><img className="dashboard-icon" src={angleDownIcon} alt="" aria-hidden="true" />
         </label>
       </div>
+
       <GraficoRendimiento points={grafico[period] ?? []} period={period} />
+
       <div className="dashboard-kpis">
+
         <div className={`dashboard-kpi dashboard-kpi--green`}>
           <span className="dashboard-kpi__icon"><img className="dashboard-icon" src={userIcon} alt="" aria-hidden="true" /></span>
-          <span><small>inquilinos</small><b className={indi[0].peor ? "Dashboard--green" : "Dashboard--red"}>{indicadores.inquilinosActivos.actual} <em>{indi[0].devolver}</em></b></span>
+          <span><small>inquilinos</small><b className={indi[0].peor ? "Dashboard--green" : "Dashboard--red"}>{indicadores.inquilinosActivos.actual} <span className="dashboard-kpi__trend">{indi[0].devolver}</span></b></span>
         </div>
+
         <div className="dashboard-kpi dashboard-kpi--red">
           <img className="dashboard-icon dashboard-icon--original" src={reportGraphicIcon} alt="" aria-hidden="true" />
-          <span><small>Reportes</small><b className={indi[1].peor ? "Dashboard--green" : "Dashboard--red"}>{indicadores.reportesVigentes.actual} <em>{indi[1].devolver}</em></b></span>
+          <span><small>Reportes</small><b className={indi[1].peor ? "Dashboard--green" : "Dashboard--red"}>{indicadores.reportesVigentes.actual} <span className="dashboard-kpi__trend">{indi[1].devolver}</span></b></span>
         </div>
+
         <div className="dashboard-kpi dashboard-kpi--orange">
           <span className="dashboard-kpi__symbol"><img className="dashboard-icon dashboard-icon--original" src={moneyGraphicIcon} alt="" aria-hidden="true" /></span>
-          <span><small>Cobros P.</small><b className={indi[2].peor ? "Dashboard--green" : "Dashboard--red"}>{indicadores.pagosAprobados.actual}<em>{indi[2].devolver}</em></b></span>
+          <span><small>Cobros P.</small><b className={indi[2].peor ? "Dashboard--green" : "Dashboard--red"}>{indicadores.pagosAprobados.actual}<span className="dashboard-kpi__trend">{indi[2].devolver}</span></b></span>
         </div>
+
         <div className="dashboard-kpi dashboard-kpi--purple">
           <img className="dashboard-icon dashboard-icon--original" src={contractGraphicIcon} alt="" aria-hidden="true" />
-          <span><small>Contratos</small><b className={indi[3].peor ? "Dashboard--green" : "Dashboard--red"}>{indicadores.contratosFirmados.actual} <em>{indi[3].devolver}</em></b></span>
+          <span><small>Contratos</small><b className={indi[3].peor ? "Dashboard--green" : "Dashboard--red"}>{indicadores.contratosFirmados.actual} <span className="dashboard-kpi__trend">{indi[3].devolver}</span></b></span>
         </div>
+
       </div>
     </section>
   );

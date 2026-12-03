@@ -17,6 +17,7 @@ function visitTime(fecha) {
 export default function TarjetaActividad({ className = "dashboard-agente__card dashboard-agente__activity-card" }) {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  
   const [visitas, setVisitas] = useState([]);
   const [vista, setVista] = useState({ pagina: 0, direccion: "siguiente" });
 

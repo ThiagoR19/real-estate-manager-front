@@ -300,104 +300,6 @@
   text-align: center;
 }
 
-.propiedades-publicas__card {
-  min-width: 0;
-  overflow: hidden;
-  border-radius: 15px;
-  background: #fff;
-  box-shadow: 0 4px 9px rgba(25, 37, 80, 0.18);
-}
-
-.propiedades-publicas__card > img {
-  display: block;
-  width: 100%;
-  height: 148px;
-  object-fit: cover;
-}
-
-.propiedades-publicas__card-body {
-  padding: 10px 19px 19px;
-}
-
-.propiedades-publicas__card-body h2 {
-  margin: 0 0 4px;
-  overflow: hidden;
-  font-size: 18px;
-  line-height: 1.45;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.propiedades-publicas__location {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 14px;
-}
-
-.propiedades-publicas__location img {
-  width: 17px;
-  height: 17px;
-}
-
-.propiedades-publicas__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 17px;
-  min-height: 31px;
-  margin-top: 8px;
-  font-size: 14px;
-}
-
-.propiedades-publicas__meta span {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-}
-
-.propiedades-publicas__meta img {
-  width: 18px;
-  height: 18px;
-}
-
-.propiedades-publicas__meta em {
-  margin-left: auto;
-  padding: 6px 13px;
-  border-radius: 11px;
-  background: #dcefff;
-  color: #2594db;
-  font-style: normal;
-  font-weight: 600;
-}
-
-.propiedades-publicas__details {
-  width: 100%;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 15px;
-  margin-top: 8px;
-  border: 2px solid #e3edf5;
-  border-radius: 9px;
-  background: #fff;
-  color: var(--ink);
-  font-size: 16px;
-}
-
-.propiedades-publicas__details:hover {
-  background: #f3faff;
-  border-color: #bfdced;
-}
-
-.propiedades-publicas__details img {
-  width: 21px;
-  height: 21px;
-}
-
 .propiedades-publicas__filter-toggle,
 .propiedades-publicas__filter-handle,
 .propiedades-publicas__filter-backdrop {
@@ -647,18 +549,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
     padding: 0 13px;
-  }
-
-  .propiedades-publicas__card > img {
-    height: 150px;
-  }
-
-  .propiedades-publicas__card-body {
-    padding: 10px 19px 19px;
-  }
-
-  .propiedades-publicas__card-body h2 {
-    font-size: 18px;
   }
 
   .propiedades-publicas__meta {

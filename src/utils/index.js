@@ -7,6 +7,7 @@ export { descargarArchivo, descargarBlob, obtenerArchivo, registrarDescargador }
 export { estadoReporte } from "./estadoReporte.js";
 export { default as initials } from "./initials.js";
 export { queryDe } from "./paginas.js";
+export { crearOpcionesAnio } from "./opcionesAnio.js";
 export { apiBase, request } from "./request.js";
 export { NOMBRE_ROL, PERSONAL, ROLES, TODOS_LOS_ROLES, rolActual, tieneRol } from "./roles.js";
 export { guardarSesion, limpiarSesion, obtenerSesion } from "./sesion.js";

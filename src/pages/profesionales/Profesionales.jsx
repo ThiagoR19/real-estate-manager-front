@@ -11,13 +11,24 @@ import { api } from "../../services/api.js";
 import { ROLES, tieneRol, avatarClass, initials } from "../../utils/index.js";
 
 export default function Profesionales() {
+  const [modal, setModal] = useState({ isOpen: false, mode: "create", profesional: null });
+  
   const [profesion, setProfesion] = useState();
   const [opcionesProfesion, setOpcionesProfesion] = useState([]);
+
   const [version, setVersion] = useState(0);
   const listado = useListadoPaginado(api.profesionales, { filtros: { profesion }, version });
   const profesionales = listado.datos;
+  
+  const [pendienteEliminar, setPendienteEliminar] = useState(null);
+  const [pendienteValorar, setPendienteValorar] = useState(null);
+  const [puntuacionSeleccionada, setPuntuacionSeleccionada] = useState(0);
+  const [enviandoValoracion, setEnviandoValoracion] = useState(false);
+  
+  const puedeValorar = tieneRol(ROLES.AGENTE);
+  
   const recargarTodo = () => setVersion((actual) => actual + 1);
-
+  
   useEffect(() => {
     let activa = true;
     api.profesiones()
@@ -25,15 +36,7 @@ export default function Profesionales() {
       .catch((error) => activa && mostrarAviso({ tipo: "advertencia", titulo: "No se pudo cargar el filtro de tipos", mensaje: error.message }));
     return () => { activa = false; };
   }, [version]);
-  const [modal, setModal] = useState({ isOpen: false, mode: "create", profesional: null });
-  const [pendienteEliminar, setPendienteEliminar] = useState(null);
-  const [pendienteValorar, setPendienteValorar] = useState(null);
-  const [puntuacionSeleccionada, setPuntuacionSeleccionada] = useState(0);
-  const [enviandoValoracion, setEnviandoValoracion] = useState(false);
-  const puedeValorar = tieneRol(ROLES.AGENTE);
-
-
-
+  
   function abrirModalCreacion() {
     setModal({ isOpen: true, mode: "create", profesional: null });
   }

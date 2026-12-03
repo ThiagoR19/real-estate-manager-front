@@ -1,19 +1,18 @@
-import { Skeleton, Estadisticas, TituloSeccion, mostrarAviso } from "../../components";
+import { Skeleton, Estadisticas, TarjetaPropiedad, TituloSeccion, mostrarAviso } from "../../components";
 import BuscadorPropiedades from "./BuscadorPropiedades";
-import TarjetaPropiedad from "./TarjetaPropiedad";
 
 import "./Inicio.css";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../../services/api";
 
 const CANTIDAD_DESTACADAS = 8;
 
-export default function Inicio({ cargando: cargandoInmobiliaria, datos, navegacion }) {
+export default function Inicio({ cargando: cargandoInmobiliaria, datos, navegacion, gestion, revisionPropiedades }) {
   const [cargandoPropiedades, setCargandoPropiedades] = useState(true);
   const [propiedades, setPropiedades] = useState([]);
   const cargando = cargandoInmobiliaria || cargandoPropiedades;
 
-  const cargar = useCallback(() => {
+  useEffect(() => {
     let activo = true;
     api.propiedadesDestacadas(CANTIDAD_DESTACADAS)
       .then((lista) => activo && setPropiedades(lista))
@@ -25,17 +24,11 @@ export default function Inicio({ cargando: cargandoInmobiliaria, datos, navegaci
     return () => {
       activo = false;
     };
-  }, []);
-
-  useEffect(() => cargar(), [cargar]);
+  }, [revisionPropiedades]);
 
   return (
     <Skeleton variant="content" cargando={cargando}>
-      <section
-        className="Inicio"
-        data-sk-fondo
-        style={datos?.urlPrincipal != null ? { "--inicio-imagen": `url("${datos.urlPrincipal}")` } : undefined}
-      >
+      <section className="Inicio" data-sk-fondostyle={datos?.urlPrincipal != null ? { "--inicio-imagen": `url("${datos.urlPrincipal}")` } : undefined}>
         {navegacion}
         <div className="Inicio__contenido">
           <h1 className="Inicio__titulo">
@@ -64,8 +57,8 @@ export default function Inicio({ cargando: cargandoInmobiliaria, datos, navegaci
 
           {cargando || propiedades.length ? (
             <div className="Propiedades__lista">
-              {cargando ? <Skeleton variant="featured-properties" tarjeta={TarjetaPropiedad} /> : propiedades.map((propiedad) => (
-                <TarjetaPropiedad key={propiedad.id} propiedad={propiedad} />
+              {cargando ? <Skeleton variant="featured-properties" /> : propiedades.map((propiedad) => (
+                <TarjetaPropiedad key={propiedad.id} propiedad={propiedad} gestion={gestion} encabezado="h3" />
               ))}
             </div>
           ) : (

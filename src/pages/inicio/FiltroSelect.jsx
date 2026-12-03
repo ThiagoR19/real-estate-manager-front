@@ -12,7 +12,7 @@ export default function FiltroSelect({ id, name, etiqueta, icono, opciones = [],
       </span>
 
       <select id={id} name={name} className="FiltroSelect__select" aria-label={etiqueta}
-        value={valor} onChange={(evento) => alCambiar(evento.target.value)}>
+        value={valor} onChange={alCambiar}>
         <option value="" disabled>
           {etiqueta}
         </option>

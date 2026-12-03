@@ -73,9 +73,7 @@ export default function BuscadorPropiedades({ className = "" }) {
   const elegir = (nombre) => {
     if (nombre === operacion) return;
 
-    setDireccion(
-      operaciones.indexOf(nombre) > operaciones.indexOf(operacion) ? "derecha" : "izquierda",
-    );
+    setDireccion(operaciones.indexOf(nombre) > operaciones.indexOf(operacion) ? "derecha" : "izquierda",);
     setOperacion(nombre);
     setFiltros({});
   };
@@ -84,6 +82,11 @@ export default function BuscadorPropiedades({ className = "" }) {
     e.preventDefault();
     setLocation(`/propiedades-publicas?${paramsDeBusqueda(operacion, filtros)}`);
   };
+
+  function cambiarFiltro(evento) {
+    const { name, value } = evento.target;
+    setFiltros((actuales) => ({ ...actuales, [name]: value }));
+  }
 
   return (
     <form
@@ -110,18 +113,16 @@ export default function BuscadorPropiedades({ className = "" }) {
         ))}
       </div>
 
-      <div
-        key={operacion}
-        className={`BuscadorPropiedades__campos BuscadorPropiedades__campos--desde-${direccion}`}
-      >
+      <div key={operacion} className={`BuscadorPropiedades__campos BuscadorPropiedades__campos--desde-${direccion}`}>
+
         {filtrosDe(operacion).map((filtro) => (
-          <FiltroSelect key={filtro.id} {...filtro} valor={filtros[filtro.name] ?? ""}
-            alCambiar={(valor) => setFiltros((actuales) => ({ ...actuales, [filtro.name]: valor }))} />
+          <FiltroSelect key={filtro.id} {...filtro} valor={filtros[filtro.name] ?? ""} alCambiar={cambiarFiltro} />
         ))}
 
         <button type="submit" className="BuscadorPropiedades__boton">
           Buscar
         </button>
+
       </div>
     </form>
   );

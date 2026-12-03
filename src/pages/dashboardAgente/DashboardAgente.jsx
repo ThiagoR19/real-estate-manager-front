@@ -151,22 +151,13 @@ export default function DashboardAgente() {
         const proximasVisitas = (respuesta.agenda ?? []).filter((visita) => new Date(visita.fecha).getTime() > Date.now());
         if (proximasVisitas.length) {
           const cantidad = proximasVisitas.length;
-          mostrarAviso({
-            tipo: "recordatorio",
-            titulo: cantidad === 1 ? "Te queda una visita hoy" : `Te quedan ${cantidad} visitas hoy`,
-            mensaje: `La próxima visita es a las ${hora(proximasVisitas[0].fecha)}.`,
-          });
+          mostrarAviso({ tipo: "recordatorio", titulo: cantidad === 1 ? "Te queda una visita hoy" : `Te quedan ${cantidad} visitas hoy`, mensaje: `La próxima visita es a las ${hora(proximasVisitas[0].fecha)}.`, });
         }
       })
       .catch((error) => {
         if (!vigente) return;
         setError(true);
-        mostrarAviso({
-          tipo: "error",
-          titulo: "No se pudo cargar el panel",
-          mensaje: error.mensaje ?? error.message,
-          accion: { texto: "Recargar", onClick: () => window.location.reload() },
-        });
+        mostrarAviso({ tipo: "error", titulo: "No se pudo cargar el panel", mensaje: error.mensaje ?? error.message, accion: { texto: "Recargar", onClick: () => window.location.reload() }, });
       });
     return () => {
       vigente = false;

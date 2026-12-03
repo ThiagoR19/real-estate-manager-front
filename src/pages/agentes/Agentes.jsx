@@ -11,7 +11,6 @@ import { avatarClass, initials } from "../../utils/index.js";
 import "./Agentes.css";
 
 function enlaceActivacion(activacion) {
-  if (activacion?.enlace) return activacion.enlace;
   return activacion?.codigo ? `${window.location.origin}/activar?codigo=${encodeURIComponent(activacion.codigo)}` : "";
 }
 
@@ -56,9 +55,7 @@ function FilaAgente({ agente, onEdit, onDelete, onGenerateActivation }) {
           onEdit={() => onEdit(agente)}
           onDelete={() => onDelete(agente)}
           onGenerateActivation={
-            agente.estadoCuenta === "PENDIENTE_ACTIVACION"
-              ? () => onGenerateActivation(agente)
-              : undefined
+            agente.estadoCuenta === "PENDIENTE_ACTIVACION" ? () => onGenerateActivation(agente) : undefined
           }
         />
       </td>

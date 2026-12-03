@@ -1,18 +1,16 @@
-import { PropiedadModal, ConfirmarEliminacionModal, Boton, FiltroListado, TarjetaPropiedadSimple, Paginacion, mostrarAviso } from "../../components";
+import { Boton, FiltroListado, TarjetaPropiedad, Paginacion } from "../../components";
+import GestionTarjetaPropiedad from "../../components/propiedad/GestionTarjetaPropiedad.jsx";
 import Skeleton from "../../components/skeleton/Skeleton";
 import { houseIcon, locationDotIcon, plusIcon, tagIcon } from "../../assets/icons";
+import useInmobiliariaGestion from "../../hooks/useInmobiliariaGestion.js";
 import usePropiedadesPaginadas from "../../hooks/usePropiedadesPaginadas.js";
 import { api } from "../../services/api.js";
-import { useEffect, useState } from "react";
-import { useLocation } from "wouter";
+import normalizarPropiedadTarjeta from "../../services/normalizarPropiedadTarjeta.js";
+import { useCallback, useEffect, useState } from "react";
 import "./Propiedades.css";
 
 export default function Propiedades() {
-  const [, setLocation] = useLocation();
-
-  const [eliminando, setEliminando] = useState(false);
-  const [pendienteEliminar, setPendienteEliminar] = useState(null);
-
+  const idInmobiliaria = useInmobiliariaGestion();
   const [cargandoCatalogos, setCargandoCatalogos] = useState(true);
   const [catalogos, setCatalogos] = useState({ tipos: [], estados: [], agentes: [], ubicaciones: [] });
   const [errorCatalogos, setErrorCatalogos] = useState("");
@@ -20,7 +18,13 @@ export default function Propiedades() {
 
   const [filtros, setFiltros] = useState({});
 
-  const [modal, setModal] = useState(null);
+  const [accionPropiedad, setAccionPropiedad] = useState(null);
+  const cerrarAccion = useCallback(() => setAccionPropiedad(null), []);
+  const gestion = {
+    idInmobiliaria,
+    alEditar: (propiedad) => setAccionPropiedad({ tipo: "editar", propiedad }),
+    alEliminar: (propiedad) => setAccionPropiedad({ tipo: "eliminar", propiedad }),
+  };
 
   const { propiedades, paginacion, error, cargando, cambiarBusqueda, cambiarPagina, recargar: recargarListado } = usePropiedadesPaginadas(filtros);
 
@@ -57,40 +61,9 @@ export default function Propiedades() {
     return () => { activa = false; };
   }, [revisionCatalogos]);
 
-  async function abrirEdicion(propiedad) {
-    try {
-      setModal({ mode: "edit", propiedad: await api.obtenerPropiedad(propiedad.id) });
-    } catch (error) {
-      mostrarAviso({ tipo: "error", titulo: "No se pudo abrir la propiedad", mensaje: error.message });
-    }
-  }
-
-  function guardarPropiedad(propiedad, errorArchivos) {
-    setModal(null);
-    recargar();
-    if (errorArchivos) {
-      mostrarAviso({ tipo: "advertencia", titulo: "Propiedad guardada con observaciones", mensaje: `La propiedad se guardó, pero hubo un problema con sus archivos: ${errorArchivos}` });
-    } else {
-      mostrarAviso({ tipo: "exito", titulo: "Propiedad guardada", mensaje: `${propiedad.nombre} se guardó correctamente.` });
-    }
-  }
-
-  async function eliminarPropiedad() {
-    if (!pendienteEliminar || eliminando) return;
-    setEliminando(true);
-    try {
-      await api.eliminarPropiedad(pendienteEliminar.id);
-      recargar();
-      mostrarAviso({ tipo: "exito", titulo: "Propiedad eliminada", mensaje: `${pendienteEliminar.nombre} se eliminó.` });
-    } catch (error) {
-      mostrarAviso({ tipo: "error", titulo: "No se pudo eliminar la propiedad", mensaje: error.message });
-    } finally {
-      setPendienteEliminar(null);
-      setEliminando(false);
-    }
-  }
-
   const puedeCrear = !cargandoCatalogos && !errorCatalogos && catalogos.tipos.length > 0 && catalogos.estados.length > 0;
+  const mostrarGestion = accionPropiedad?.tipo === "crear"
+    || (idInmobiliaria != null && idInmobiliaria === accionPropiedad?.propiedad?.idInmobiliaria);
 
   return (
     <main id="propiedades">
@@ -115,7 +88,7 @@ export default function Propiedades() {
 
           <Boton
             className="propiedades__new-button"
-            onClick={() => setModal({ mode: "create", propiedad: null })}
+            onClick={() => setAccionPropiedad({ tipo: "crear" })}
             disabled={!puedeCrear}
             icon={plusIcon}
             text="Nueva Propiedad"
@@ -143,8 +116,8 @@ export default function Propiedades() {
             <button type="button" onClick={recargar}>Reintentar</button>
           </div>
         ) : propiedades.length ? propiedades.map((propiedad) => (
-          <TarjetaPropiedadSimple key={propiedad.id} propiedad={propiedad} onEdit={abrirEdicion}
-            onDelete={setPendienteEliminar} onOpen={() => setLocation("/propiedad/" + propiedad.id)} />
+          <TarjetaPropiedad key={propiedad.id} propiedad={normalizarPropiedadTarjeta(propiedad)}
+            gestion={gestion} enlaceDetalle={`/propiedad/${propiedad.id}`} />
         )) : <p className="propiedades__empty">No hay propiedades que coincidan con la búsqueda.</p>}
       </section>
 
@@ -152,10 +125,15 @@ export default function Propiedades() {
         onPageChange={cambiarPagina} pageSize={paginacion.limite} mostrarTamanoPagina />}
       {paginacion?.total === 0 && <p className="propiedades__nota" role="status">Total: 0 propiedades</p>}
 
-      <ConfirmarEliminacionModal isOpen={Boolean(pendienteEliminar)} onClose={() => { if (!eliminando) setPendienteEliminar(null); }}
-        onConfirm={eliminarPropiedad} title="¿Seguro que desea eliminar esta propiedad?" />
-      {modal && <PropiedadModal isOpen mode={modal.mode} propiedad={modal.propiedad} catalogos={catalogos}
-        onClose={() => setModal(null)} onSubmit={guardarPropiedad} />}
+      {mostrarGestion && (
+        <GestionTarjetaPropiedad
+          key={`${accionPropiedad.tipo}-${accionPropiedad.propiedad?.id ?? ""}`}
+          accion={accionPropiedad}
+          catalogos={!cargandoCatalogos && !errorCatalogos ? catalogos : undefined}
+          alCerrar={cerrarAccion}
+          alCambiar={recargar}
+        />
+      )}
     </main>
   );
 }

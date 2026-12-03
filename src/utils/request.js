@@ -5,7 +5,7 @@ import { limpiarSesion, obtenerSesion } from "./sesion.js";
 export const apiBase = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 export const http = axios.create({ baseURL: apiBase });
 
-export async function request(path, { method = "GET", body, auth = true, signal } = {}) {
+export async function request(path, { method = "GET", body, auth = true, signal, redirigirSinSesion = true } = {}) {
   const headers = {};
   if (auth) {
     const token = obtenerSesion()?.token;
@@ -17,7 +17,7 @@ export async function request(path, { method = "GET", body, auth = true, signal 
   } catch (error) {
     if (axios.isCancel(error)) throw error;
     const status = error.response?.status;
-    if (status === 401 && auth) {
+    if (status === 401 && auth && redirigirSinSesion) {
       limpiarSesion();
       navigate("/login", { replace: true });
     }

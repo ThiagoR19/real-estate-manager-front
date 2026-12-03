@@ -107,8 +107,6 @@
   }
 
   .Propiedades {
-    --tarjeta-imagen: 138px;
-
     padding: 10px 0 30px;
   }
 
@@ -127,22 +125,5 @@
   .Propiedades__lista > * {
     flex: 0 0 min(306px, 82%);
     scroll-snap-align: start;
-  }
-
-  .Propiedades .TarjetaPropiedad__cuerpo {
-    padding: 12px 18px 18px;
-  }
-
-  .Propiedades .TarjetaPropiedad__direccion {
-    margin-top: 6px;
-  }
-
-  .Propiedades .TarjetaPropiedad__datos {
-    margin-top: 8px;
-  }
-
-  .Propiedades .TarjetaPropiedad__detalle {
-    height: 44px;
-    margin-top: 8px;
   }
 }

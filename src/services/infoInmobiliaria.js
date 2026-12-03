@@ -1,4 +1,5 @@
 import { request, assetUrl } from "../utils/index.js";
+import normalizarPropiedadTarjeta from "./normalizarPropiedadTarjeta.js";
 
 const ID_INMOBILIARIA = import.meta.env.VITE_ID_INMOBILIARIA;
 
@@ -19,20 +20,7 @@ export function propiedadesDestacadas(limite = 6, id = ID_INMOBILIARIA) {
     return Promise.reject(new Error("Falta VITE_ID_INMOBILIARIA en el .env"));
   }
   return request(`/infoInmobiliaria/${id}/propiedades?limit=${limite}`, { auth: false }).then(({ data }) =>
-    data.map((propiedad) => ({
-      id: propiedad.id,
-      titulo: propiedad.nombre,
-      direccion: propiedad.ubicacion || "Ubicación a consultar",
-      imagen: propiedad.urlImagen ? assetUrl(propiedad.urlImagen) : null,
-      dormitorios: propiedad.habitaciones ?? 0,
-      banos: propiedad.banios ?? 0,
-      superficie: propiedad.tamanio ?? "-",
-      operacion: propiedad.operacion,
-      estadoComercial: propiedad.estadoComercial,
-      tipo: propiedad.tipo,
-      precio: propiedad.precio,
-      moneda: propiedad.moneda,
-    })),
+    data.map((propiedad) => normalizarPropiedadTarjeta(propiedad, id)),
   );
 }
 
@@ -56,17 +44,7 @@ export function catalogoPropiedades(params, id = ID_INMOBILIARIA) {
   }
 
   return request(`/infoInmobiliaria/${id}/catalogo?${query}`, { auth: false }).then(({ data }) => ({
-    propiedades: data.items.map((propiedad) => ({
-      id: propiedad.id,
-      title: propiedad.nombre,
-      location: propiedad.ubicacion || "Ubicación a consultar",
-      image: assetUrl(propiedad.urlImagen),
-      rooms: propiedad.habitaciones ?? "-",
-      baths: propiedad.banios ?? "-",
-      area: propiedad.tamanio ?? "-",
-      operation: propiedad.operacion === "Alquiler" ? "rent" : "buy",
-      status: propiedad.estadoComercial,
-    })),
+    propiedades: data.items.map((propiedad) => normalizarPropiedadTarjeta(propiedad, id)),
     paginacion: data.paginacion,
     tipos: data.tipos,
   }));

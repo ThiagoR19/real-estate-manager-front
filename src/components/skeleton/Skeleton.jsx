@@ -107,18 +107,18 @@ function TableSkeleton({ title }) {
 
 function PropertiesSkeleton() {
   return Array.from({ length: 6 }, (_, index) => (
-    <div className="propiedades__card propiedades__card--skeleton" key={index} aria-hidden="true">
-      <div className="propiedades__card-image">
+    <div className="tarjeta-propiedad tarjeta-propiedad--skeleton" key={index} aria-hidden="true">
+      <div className="tarjeta-propiedad__imagen">
         <Bar />
       </div>
-      <div className="propiedades__card-content">
-        <div className="propiedades__card-title"><Bar /></div>
-        <div className="propiedades__card-location"><Bar /></div>
-        <div className="propiedades__card-metrics">
+      <div className="tarjeta-propiedad__cuerpo">
+        <div className="tarjeta-propiedad__titulo"><Bar /></div>
+        <div className="tarjeta-propiedad__ubicacion"><Bar /></div>
+        <div className="tarjeta-propiedad__datos">
           <Bar />
           <Bar />
         </div>
-        <div className="propiedades__card-actions">
+        <div className="tarjeta-propiedad__acciones">
           <Bar />
           <Bar />
         </div>
@@ -406,24 +406,28 @@ function PublicResultCountSkeleton() {
 function PublicPropertiesSkeleton() {
   return (
     <div className="propiedades-publicas__grid" role="status" aria-label="Cargando propiedades" aria-busy="true">
-      {Array.from({ length: 6 }, (_, index) => (
-        <article className="propiedades-publicas__card public-loading__property-card" key={index} aria-hidden="true">
-          <PublicBar className="public-loading__card-image" />
-          <div className="propiedades-publicas__card-body public-loading__card-body">
-            <PublicBar />
-            <PublicBar />
-            <div className="public-loading__card-meta">
-              <PublicBar />
-              <PublicBar />
-              <PublicBar />
-              <PublicBar />
-            </div>
-            <PublicBar />
-          </div>
-        </article>
-      ))}
+      <TarjetasPublicasSkeleton cantidad={6} />
     </div>
   );
+}
+
+function TarjetasPublicasSkeleton({ cantidad }) {
+  return Array.from({ length: cantidad }, (_, index) => (
+    <article className="tarjeta-propiedad Skeleton-no" key={index} aria-hidden="true">
+      <PublicBar className="tarjeta-propiedad__imagen public-loading__card-image" />
+      <div className="tarjeta-propiedad__cuerpo public-loading__card-body">
+        <PublicBar />
+        <PublicBar />
+        <div className="public-loading__card-meta">
+          <PublicBar />
+          <PublicBar />
+          <PublicBar />
+          <PublicBar />
+        </div>
+        <PublicBar />
+      </div>
+    </article>
+  ));
 }
 
 function PublicPropertySkeleton() {
@@ -476,21 +480,8 @@ function PublicPropertySkeleton() {
   );
 }
 
-function FeaturedPropertiesSkeleton({ tarjeta: Tarjeta }) {
-  return Array.from({ length: 4 }, (_, index) => (
-    <Tarjeta
-      key={index}
-      propiedad={{
-        id: `relleno-${index}`,
-        titulo: "Propiedad destacada",
-        direccion: "Dirección de la propiedad",
-        dormitorios: "-",
-        banos: "-",
-        superficie: "-",
-        operacion: "Venta",
-      }}
-    />
-  ));
+function FeaturedPropertiesSkeleton() {
+  return <TarjetasPublicasSkeleton cantidad={4} />;
 }
 
 function ReportRowsSkeleton({ cantidad }) {

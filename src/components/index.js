@@ -18,7 +18,7 @@ import TarjetaRendimiento from "./tarjetaRendimiento/TarjetaRendimiento";
 import BotonPrincipal from "./botonPrincipal/BotonPrincipal";
 import AccionesPropiedad from "./propiedad/AccionesPropiedad";
 import PropiedadModal from "./propiedad/PropiedadModal";
-import TarjetaPropiedadSimple from "./tarjetaPropiedadSimple/TarjetaPropiedadSimple";
+import TarjetaPropiedad from "./tarjetaPropiedad/TarjetaPropiedad";
 import TituloSeccion from "./tituloSeccion/TituloSeccion";
 import SelectDesplegable from "./select/SelectDesplegable";
 import FiltroListado from "./select/FiltroListado";
@@ -60,7 +60,7 @@ export {
   BotonPrincipal,
   AccionesPropiedad,
   PropiedadModal,
-  TarjetaPropiedadSimple,
+  TarjetaPropiedad,
   TituloSeccion,
   SelectDesplegable,
   FiltroListado,

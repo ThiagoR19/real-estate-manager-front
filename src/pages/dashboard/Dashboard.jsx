@@ -9,8 +9,8 @@ import { initials, avatarClass as avatar } from "../../utils/index.js";
 import { mostrarAviso } from "../../components"
 
 import "./Dashboard.css";
-import { hauseDashboardIcon, keyDashboardIcon, peopleIcon, penIcon, plusIconWhite, sellDashboardIcon } from "../../assets/icons";
 
+import { hauseDashboardIcon, keyDashboardIcon, peopleIcon, penIcon, plusIconWhite, sellDashboardIcon } from "../../assets/icons";
 
 function TarjetaAgentes({ agents }) {
   return (
@@ -71,7 +71,6 @@ export default function Dashboard() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
-
   useEffect(() => {
     let activo = true;
     api.dashboard()
@@ -79,12 +78,7 @@ export default function Dashboard() {
       .catch((error) => {
         if (!activo) return;
         setError(error.message)
-        mostrarAviso({
-          tipo: "error",
-          titulo: "No se pudo cargar el panel",
-          mensaje: error.mensaje ?? error.message,
-          accion: { texto: "Recargar", onClick: () => window.location.reload() },
-        });
+        mostrarAviso({ tipo: "error", titulo: "No se pudo cargar el panel", mensaje: error.mensaje ?? error.message, accion: { texto: "Recargar", onClick: () => window.location.reload() }, });
       })
       .finally(() => { if (activo) setCargando(false); });
     return () => { activo = false; };
