@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { bathIcon, bedIcon, eyeIcon, rulerCombinedIcon, locationDotIcon } from "../../assets/icons";
-import AccionesPropiedad from "../propiedad/AccionesPropiedad.jsx";
+import AccionesEntidad from "../accionesEntidad/AccionesEntidad.jsx";
 import imagenPorDefecto from "/images (1).jpg";
 import "./TarjetaPropiedad.css";
 
@@ -51,11 +51,13 @@ export default function TarjetaPropiedad({ propiedad, gestion, enlaceDetalle, en
             Ver detalle
           </Link>
           {puedeGestionar && (
-            <AccionesPropiedad
+            <AccionesEntidad
+              entidad="propiedad"
               className="tarjeta-propiedad__gestion"
               nombre={nombre}
               onEdit={() => gestion.alEditar(propiedad)}
               onDelete={() => gestion.alEliminar(propiedad)}
+              variant="propiedad"
             />
           )}
         </div>

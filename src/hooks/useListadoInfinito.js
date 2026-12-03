@@ -17,17 +17,20 @@ export default function useListadoInfinito(cargar, { filtros = {}, limite = 10, 
 
   useEffect(() => {
     if (!debePedir) return undefined;
-    const controlador = new AbortController();
+    let activa = true;
     const consulta = JSON.parse(clave);
-    cargar({ pagina: siguiente, limite: consulta.limite, filtros: consulta.filtros }, { signal: controlador.signal })
-      .then((resultado) => setEstado((previo) => (previo.clave !== clave ? previo : {
-        ...previo, datos: [...previo.datos, ...resultado.data], paginacion: resultado.paginacion,
-      })))
+    cargar({ pagina: siguiente, limite: consulta.limite, filtros: consulta.filtros })
+      .then((resultado) => {
+        if (!activa) return;
+        setEstado((previo) => (previo.clave !== clave ? previo : {
+          ...previo, datos: [...previo.datos, ...resultado.data], paginacion: resultado.paginacion,
+        }));
+      })
       .catch((error) => {
-        if (controlador.signal.aborted) return;
+        if (!activa) return;
         setEstado((previo) => (previo.clave !== clave ? previo : { ...previo, error: error.message }));
       });
-    return () => controlador.abort();
+    return () => { activa = false; };
   }, [cargar, clave, debePedir, siguiente]);
 
   const cargarMas = useCallback(() => {

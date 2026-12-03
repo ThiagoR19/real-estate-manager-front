@@ -13,18 +13,17 @@ async function mensajeDeError(error) {
   return payload?.error?.mensaje;
 }
 
-export async function obtenerArchivo(ruta, { signal } = {}) {
+export async function obtenerArchivo(ruta) {
+  const token = obtenerSesion()?.token;
   try {
     const { data } = await http.get(ruta, {
-      headers: { Authorization: `Bearer ${obtenerSesion()?.token || ""}` },
+      headers: { Authorization: `Bearer ${token || ""}` },
       responseType: "blob",
-      signal,
     });
     return data;
   } catch (error) {
-    if (signal?.aborted) throw error;
     const status = error.response?.status;
-    if (status === 401) {
+    if (status === 401 && obtenerSesion()?.token === token) {
       limpiarSesion();
       window.location.assign("/login");
     }

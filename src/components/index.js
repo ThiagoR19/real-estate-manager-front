@@ -16,7 +16,6 @@ import Paginacion from "./paginacion/Paginacion";
 import { usePaginacion, PAGE_SIZE, PROPERTY_PAGE_SIZE } from "./paginacion/usePaginacion";
 import TarjetaRendimiento from "./tarjetaRendimiento/TarjetaRendimiento";
 import BotonPrincipal from "./botonPrincipal/BotonPrincipal";
-import AccionesPropiedad from "./propiedad/AccionesPropiedad";
 import PropiedadModal from "./propiedad/PropiedadModal";
 import TarjetaPropiedad from "./tarjetaPropiedad/TarjetaPropiedad";
 import TituloSeccion from "./tituloSeccion/TituloSeccion";
@@ -58,7 +57,6 @@ export {
   PROPERTY_PAGE_SIZE,
   TarjetaRendimiento,
   BotonPrincipal,
-  AccionesPropiedad,
   PropiedadModal,
   TarjetaPropiedad,
   TituloSeccion,

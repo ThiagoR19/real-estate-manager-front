@@ -5,7 +5,7 @@ export const catalogosPropiedades = () => request("/propiedades/catalogos").then
 
 export const propiedades = crearListadoPaginado("/propiedades", { limitePredeterminado: 12, limiteMaximo: 12, filtrosPermitidos: ["idInmobiliaria", "idTipo", "idEstadoComercial", "ubicacion"] });
 
-export const propiedad = (id, { signal } = {}) => request(`/propiedades/${id}`, { signal }).then(({ data }) => data);
+export const propiedad = (id) => request(`/propiedades/${id}`).then(({ data }) => data);
 export const archivosPropiedad = (id) => request(`/propiedades/${id}/archivos`).then(({ data }) => data);
 export const crearPropiedad = (body) => request("/propiedades", { method: "POST", body }).then(({ data }) => data);
 export const actualizarPropiedad = (id, body) => request(`/propiedades/${id}`, { method: "PUT", body }).then(({ data }) => data);

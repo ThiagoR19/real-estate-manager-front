@@ -32,9 +32,7 @@ function enlaceActivacion(activacion) {
 
 function formatearFecha(value) {
   const date = interpretarFecha(value);
-  return date
-    ? date.toLocaleDateString("es-AR", { day: "2-digit", month: "short", year: "numeric" })
-    : "—";
+  return date ? date.toLocaleDateString("es-AR", { day: "2-digit", month: "short", year: "numeric" }) : "—";
 }
 
 function ImagenPropiedad({ src }) {
@@ -133,17 +131,22 @@ function FilaInquilino({ inquilino, imagenesPropiedades, onEdit, onDelete, onGen
 }
 
 export default function Inquilinos() {
-  const [imagenesPropiedades, setImagenesPropiedades] = useState({});
-  const [textoBusqueda, setTextoBusqueda] = useState("");
   const [modal, setModal] = useState({ isOpen: false, mode: "create", inquilino: null });
   const [aviso, setAviso] = useState("");
+  const [pendienteEliminar, setPendienteEliminar] = useState(null);
+
+  const [imagenesPropiedades, setImagenesPropiedades] = useState({});
+  const [textoBusqueda, setTextoBusqueda] = useState("");
   const [enlaceActivacionGenerado, setEnlaceActivacion] = useState("");
   const [filtros, setFiltros] = useState({});
+
   const [version, setVersion] = useState(0);
+
   const [opcionesPropiedad, setOpcionesPropiedad] = useState([]);
+
   const listado = useListadoPaginado(api.inquilinos, { busqueda: textoBusqueda, filtros, version });
   const inquilinos = listado.datos;
-  const [pendienteEliminar, setPendienteEliminar] = useState(null);
+
   const activos = useTotalListado(api.inquilinos, { estado: "activo" }, { version });
   const inactivos = useTotalListado(api.inquilinos, { estado: "inactivo" }, { version });
   const conContratoVigente = useTotalListado(api.inquilinos, { contrato: "Vigente" }, { version });
@@ -176,19 +179,22 @@ export default function Inquilinos() {
   useEffect(() => {
     if (!idsPropiedadesVisibles) return undefined;
     let activa = true;
-    const controlador = new AbortController();
-    // Solo las propiedades de esta página de inquilinos, sin recorrer el catálogo.
-    Promise.allSettled(idsPropiedadesVisibles.split(",").map((id) => api.propiedad(id, { signal: controlador.signal })))
-      .then((resultados) => {
+    Promise.all(idsPropiedadesVisibles.split(",").map((id) =>
+      api.propiedad(id).catch(() => null),
+    ))
+      .then((propiedades) => {
         if (!activa) return;
-        const imagenes = Object.fromEntries(resultados.flatMap((resultado) => resultado.status === "fulfilled"
-          ? [[resultado.value.id, assetUrl(resultado.value.imagenes?.[0]?.url)]] : []));
+
+        const imagenes = {};
+        propiedades.forEach((propiedad) => {
+          if (propiedad) imagenes[propiedad.id] = assetUrl(propiedad.imagenes?.[0]?.url);
+        });
         setImagenesPropiedades(imagenes);
-        if (resultados.some((resultado) => resultado.status === "rejected")) {
+        if (propiedades.some((propiedad) => !propiedad)) {
           mostrarAviso({ tipo: "advertencia", titulo: "Algunas imágenes de propiedades no están disponibles", mensaje: "Podés seguir gestionando los inquilinos." });
         }
       });
-    return () => { activa = false; controlador.abort(); };
+    return () => { activa = false; };
   }, [idsPropiedadesVisibles]);
 
   async function confirmarEliminacionInquilino() {
@@ -235,7 +241,7 @@ export default function Inquilinos() {
   }
 
   async function guardarInquilino(formulario) {
-    const existing = modal.mode === "edit" ? modal.inquilino : null;
+    const existe = modal.mode === "edit" ? modal.inquilino : null;
     const body = {
       nombre: formulario.nombre || null,
       apellido: formulario.apellido || null,
@@ -244,24 +250,16 @@ export default function Inquilinos() {
       telefono: formulario.telefono || null,
       direccion: formulario.direccion || null,
     };
-    const raw = existing
-      ? await api.actualizarInquilino(existing.id, {
-          ...body,
-          dni: undefined,
-          activo: formulario.activo,
-        })
-      : await api.crearInquilino(body);
-    const result = { inquilino: raw, activationUrl: enlaceActivacion(raw.activacion) };
+    const fila = existe ? await api.actualizarInquilino(existe.id, { ...body, dni: undefined, activo: formulario.activo, }) : await api.crearInquilino(body);
+    const result = { inquilino: fila, activationUrl: enlaceActivacion(fila.activacion) };
     recargarTodo();
-    const titular = `${raw.nombre || ""} ${raw.apellido || ""}`.trim() || `DNI ${raw.dni}`;
-    setAviso(!existing && result.activationUrl
-      ? `Se creó el acceso de ${titular}. Compartí el enlace con su titular.`
-      : "");
+    const titular = `${fila.nombre || ""} ${fila.apellido || ""}`.trim() || `DNI ${fila.dni}`;
+    setAviso(!existe && result.activationUrl ? `Se creó el acceso de ${titular}. Compartí el enlace con su titular.` : "");
     setEnlaceActivacion(result.activationUrl || "");
     mostrarAviso({
       tipo: "exito",
-      titulo: existing ? "Inquilino actualizado" : "Inquilino creado",
-      mensaje: existing ? `Se actualizó la información de ${titular}.` : `Se creó el acceso de ${titular}.`,
+      titulo: existe ? "Inquilino actualizado" : "Inquilino creado",
+      mensaje: existe ? `Se actualizó la información de ${titular}.` : `Se creó el acceso de ${titular}.`,
     });
     cerrarModalInquilino();
   }

@@ -3,7 +3,7 @@ import { request } from "../utils/index.js";
 export function crearListadoPaginado(ruta, { limitePredeterminado = 10, limiteMaximo = 10, admiteBusqueda = true, filtrosPermitidos = [], } = {}) {
   const configuracion = { limitePredeterminado, limiteMaximo, admiteBusqueda, filtrosPermitidos };
 
-  return (consulta, opciones) => listarPagina(ruta, configuracion, consulta, opciones);
+  return (consulta) => listarPagina(ruta, configuracion, consulta);
 }
 
 async function listarPagina(
@@ -15,7 +15,6 @@ async function listarPagina(
     busqueda = "",
     filtros = {},
   } = {},
-  { signal } = {},
 ) {
   const paginaValida = Number.isInteger(pagina) && pagina >= 1;
   const limiteValido = Number.isInteger(limite) && limite >= 1 && limite <= limiteMaximo;
@@ -34,7 +33,7 @@ async function listarPagina(
     if (tieneValor) { parametros.set(nombre, valor); }
   }
 
-  const { data, paginacion } = await request(`${ruta}?${parametros}`, { signal });
+  const { data, paginacion } = await request(`${ruta}?${parametros}`);
 
   validarRespuestaPaginada(data, paginacion);
 

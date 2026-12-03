@@ -5,14 +5,14 @@ export const visitas = crearListadoPaginado("/visitas", {
   admiteBusqueda: false, filtrosPermitidos: ["desde", "hasta", "idAgente", "idCliente", "idPropiedad", "estado"],
 });
 
-export async function visitasDelPeriodo({ filtros } = {}, { signal } = {}) {
+export async function visitasDelPeriodo({ filtros } = {}, { estaActiva } = {}) {
   if (!filtros?.desde || !filtros?.hasta) throw new Error("Indicá el período de la agenda.");
   const periodo = { desde: filtros.desde, hasta: filtros.hasta };
   const parametros = new URLSearchParams(periodo);
   let data;
 
   try {
-    ({ data } = await request(`/visitas/calendario?${parametros}`, { signal }));
+    ({ data } = await request(`/visitas/calendario?${parametros}`));
   } catch (error) {
     const respuesta = error.cause?.response;
     // Las versiones anteriores pueden interpretar "calendario" como el ID de una visita.
@@ -22,8 +22,8 @@ export async function visitasDelPeriodo({ filtros } = {}, { signal } = {}) {
     data = [];
     let paginas = 1;
     for (let pagina = 1; pagina <= paginas; pagina++) {
-      signal?.throwIfAborted();
-      const resultado = await visitas({ pagina, filtros: periodo }, { signal });
+      if (estaActiva?.() === false) throw error;
+      const resultado = await visitas({ pagina, filtros: periodo });
       data.push(...resultado.data);
       paginas = resultado.paginacion.paginas;
     }

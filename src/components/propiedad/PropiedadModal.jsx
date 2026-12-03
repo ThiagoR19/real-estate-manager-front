@@ -16,12 +16,7 @@ export default function PropiedadModal({ isOpen, mode, propiedad, catalogos, onC
   const [seccion, setSeccion] = useState("information");
   const [versionContratos, setVersionContratos] = useState(0);
   const { isClosing, close } = useClosingTransition(onClose);
-  const {formulario, guardando, acciones, enviarFormulario, actualizarEstadoComercial} = useFormularioPropiedad({
-    propiedad,
-    catalogos,
-    onSubmit,
-    alDetectarDocumentoSinTitulo: () => setSeccion("document"),
-  });
+  const { formulario, guardando, acciones, enviarFormulario, actualizarEstadoComercial } = useFormularioPropiedad({ propiedad, catalogos, onSubmit, alDetectarDocumentoSinTitulo: () => setSeccion("document"), });
 
   useEffect(() => {
     if (!isOpen) return undefined;

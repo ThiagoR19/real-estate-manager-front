@@ -5,25 +5,22 @@ import { limpiarSesion, obtenerSesion } from "./sesion.js";
 export const apiBase = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 export const http = axios.create({ baseURL: apiBase });
 
-export async function request(path, { method = "GET", body, auth = true, signal, redirigirSinSesion = true } = {}) {
+export async function request(path, { method = "GET", body, auth = true, redirigirSinSesion = true } = {}) {
+  const token = auth ? obtenerSesion()?.token : undefined;
   const headers = {};
-  if (auth) {
-    const token = obtenerSesion()?.token;
-    if (token) headers.Authorization = `Bearer ${token}`;
-  }
+  if (token) headers.Authorization = `Bearer ${token}`;
   let response;
   try {
-    response = await http.request({ url: path, method, data: body, headers, signal });
+    response = await http.request({ url: path, method, data: body, headers });
   } catch (error) {
-    if (axios.isCancel(error)) throw error;
     const status = error.response?.status;
-    if (status === 401 && auth && redirigirSinSesion) {
+    if (status === 401 && auth && redirigirSinSesion && obtenerSesion()?.token === token) {
       limpiarSesion();
       navigate("/login", { replace: true });
     }
     if (error instanceof Error && !axios.isAxiosError(error)) throw error;
     const mensajePorDefecto = status ? `Error HTTP ${status}` : "No se pudo conectar con el servidor.";
-    throw new Error((error.response?.data?.error, mensajePorDefecto), { cause: error },);
+    throw new Error(error.response?.data?.error || mensajePorDefecto, { cause: error },);
   }
 
   const result = response.data;

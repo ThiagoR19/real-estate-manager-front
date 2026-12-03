@@ -2,7 +2,8 @@ import { assetUrl } from "../../utils/index.js";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { bathIcon, bedIcon, calendarIcon, cameraIcon, clockIcon, houseIcon, locationDotIcon, rulerCombinedIcon, userIcon } from "../../assets/icons";
-import { PropiedadModal, AccionesPropiedad, ConfirmarEliminacionModal, mostrarAviso } from "../../components";
+import { PropiedadModal, ConfirmarEliminacionModal, mostrarAviso } from "../../components";
+import AccionesEntidad from "../../components/accionesEntidad/AccionesEntidad.jsx";
 import Skeleton from "../../components/skeleton/Skeleton";
 import houseImage from "/images (1).jpg";
 import { api } from "../../services/api.js";
@@ -145,11 +146,13 @@ export default function Propiedad() {
         {error && <p role="alert">{error}</p>}
         <header className="propiedad__title-row">
           <h1>{datosPropiedad.nombre}</h1>
-          <AccionesPropiedad
+          <AccionesEntidad
+            entidad="propiedad"
             className="propiedad-actions--header"
             nombre={datosPropiedad.nombre}
             onEdit={() => setModalPropiedadAbierto(true)}
             onDelete={() => setModalEliminarAbierto(true)}
+            variant="propiedad"
           />
         </header>
 

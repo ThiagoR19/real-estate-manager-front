@@ -8,21 +8,21 @@ export default function useImagenPrivada(ruta) {
   useEffect(() => {
     if (!token || !/^\/api\/(?:perfil\/foto|reportes\/imagenes)\/[^/?#\\]+$/.test(ruta ?? "")) return;
 
-    const controller = new AbortController();
+    let activa = true;
     let src;
 
-    obtenerArchivo(assetUrl(ruta), { signal: controller.signal })
+    obtenerArchivo(assetUrl(ruta))
       .then((archivo) => {
-        if (controller.signal.aborted) return;
+        if (!activa) return;
         src = URL.createObjectURL(archivo);
         setImagen({ ruta, token, src });
       })
       .catch(() => {
-        if (!controller.signal.aborted) setImagen(null);
+        if (activa) setImagen(null);
       });
 
     return () => {
-      controller.abort();
+      activa = false;
       if (src) URL.revokeObjectURL(src);
     };
   }, [ruta, token]);

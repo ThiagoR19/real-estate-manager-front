@@ -1,12 +1,14 @@
+import { useCallback, useEffect, useState } from "react";
+import { api } from "../../services/api.js";
+
 import { Boton, FiltroListado, TarjetaPropiedad, Paginacion } from "../../components";
 import GestionTarjetaPropiedad from "../../components/propiedad/GestionTarjetaPropiedad.jsx";
 import Skeleton from "../../components/skeleton/Skeleton";
 import { houseIcon, locationDotIcon, plusIcon, tagIcon } from "../../assets/icons";
 import useInmobiliariaGestion from "../../hooks/useInmobiliariaGestion.js";
 import usePropiedadesPaginadas from "../../hooks/usePropiedadesPaginadas.js";
-import { api } from "../../services/api.js";
 import normalizarPropiedadTarjeta from "../../services/normalizarPropiedadTarjeta.js";
-import { useCallback, useEffect, useState } from "react";
+
 import "./Propiedades.css";
 
 export default function Propiedades() {
@@ -62,8 +64,8 @@ export default function Propiedades() {
   }, [revisionCatalogos]);
 
   const puedeCrear = !cargandoCatalogos && !errorCatalogos && catalogos.tipos.length > 0 && catalogos.estados.length > 0;
-  const mostrarGestion = accionPropiedad?.tipo === "crear"
-    || (idInmobiliaria != null && idInmobiliaria === accionPropiedad?.propiedad?.idInmobiliaria);
+
+  const mostrarGestion = accionPropiedad?.tipo === "crear" || (idInmobiliaria != null && idInmobiliaria === accionPropiedad?.propiedad?.idInmobiliaria);
 
   return (
     <main id="propiedades">

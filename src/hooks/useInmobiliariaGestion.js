@@ -33,17 +33,15 @@ export default function useInmobiliariaGestion() {
   useEffect(() => {
     if (!token) return;
 
-    let consulta;
+    let ultimaConsulta = 0;
     let vencimiento;
 
     function validar() {
-      consulta?.abort();
+      const idConsulta = ++ultimaConsulta;
       if (obtenerToken() !== token) return;
 
-      consulta = new AbortController();
-      const { signal } = consulta;
-      perfil({ signal, redirigirSinSesion: false }).then((usuario) => {
-        if (signal.aborted) return;
+      perfil({ redirigirSinSesion: false }).then((usuario) => {
+        if (idConsulta !== ultimaConsulta || obtenerToken() !== token) return;
         window.clearTimeout(vencimiento);
         const idInmobiliaria = Number(usuario.idInmobiliaria);
         const expira = vencimientoDelToken(token);
@@ -57,7 +55,7 @@ export default function useInmobiliariaGestion() {
           vencimiento = window.setTimeout(() => setValidacion(null), restante);
         }
       }).catch(() => {
-        if (signal.aborted) return;
+        if (idConsulta !== ultimaConsulta || obtenerToken() !== token) return;
         window.clearTimeout(vencimiento);
         setValidacion(null);
       });
@@ -66,7 +64,7 @@ export default function useInmobiliariaGestion() {
     validar();
     window.addEventListener("focus", validar);
     return () => {
-      consulta?.abort();
+      ultimaConsulta += 1;
       window.clearTimeout(vencimiento);
       window.removeEventListener("focus", validar);
     };

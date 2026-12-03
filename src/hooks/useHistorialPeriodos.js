@@ -73,11 +73,10 @@ export default function useHistorialPeriodos(listar, consultar, tipo = "pagos", 
   useEffect(() => {
     if (!clave) return undefined;
     let activo = true;
-    const controlador = new AbortController();
-    consultar(idSeleccionado, { signal: controlador.signal })
+    consultar(idSeleccionado)
       .then((detalle) => { if (activo) setEstado({ clave, detalle }); })
-      .catch((error) => { if (activo && !controlador.signal.aborted) setEstado({ clave, detalle: null, error: error.message }); });
-    return () => { activo = false; controlador.abort(); };
+      .catch((error) => { if (activo) setEstado({ clave, detalle: null, error: error.message }); });
+    return () => { activo = false; };
   }, [consultar, clave, idSeleccionado]);
 
   const anios = [...new Set(delContrato.map((item) => item.periodo.slice(0, 4)))].map((anio) => ({
